@@ -135,12 +135,13 @@ function deck(m) {
       ${!m.today ? '<button data-do="today">回到今天</button>' : study ? `<small>今日已记录 ${m.completed} 次</small>` : `<div class="meter">${m.rows.map((_, i) => `<i class="${i < m.count ? "lit" : ""}"></i>`).join("")}<b>${m.count} / ${m.total}</b></div>`}
     </div>
     <p class="hint">${study ? "选择课程，今天首次记录学习得 10 积分" : m.count === m.total ? "任务全部完成，小九为你喝彩！" : m.today ? "今日任务 · 每项首次打卡得 10 积分" : "当天已完成 " + m.count + " / " + m.total + " 项"}</p>
+    ${!study && m.today ? `<button class="daily-guide" data-do="lesson" data-id="${m.featured.id}">今日小课堂 · ${m.featured.name}<span>去学习 ›</span></button>` : ""}
     <div class="journey ${study ? "books" : "trail"}">
     ${(study ? m.lessons : m.rows)
       .map(
         (t, i) => `
       <button class="gate ${t.done || t.count ? "sealed" : ""}" data-do="${study ? "lesson" : "new"}" data-id="${t.id}" ${m.today ? "" : "disabled"}>
-      ${icon(study ? ["leaf", "books", "apple", "orb"][i] : t.id)}
+      ${icon(study ? ["leaf", "books", "apple", "orb"][i % 4] : t.id)}
       <div><b>${t.name}</b><small>${escapeHTML(study ? t.hint : t.detail)}</small></div>
       <em class="${t.done || t.count ? "checked" : ""}">${t.done ? (m.today ? "再练" : "已记录") : t.count ? "✓ 已打卡" : !m.today ? "未完成" : study ? "↗" : "去打卡"}</em></button>`,
       )
@@ -172,6 +173,8 @@ async function home() {
     root.textContent = "无法读取记录，请允许浏览器使用本地存储并刷新。";
   }
 }
+let subjectLesson = false;
+let voice;
 function lesson() {
   reading++;
   practice = true;
@@ -179,9 +182,11 @@ function lesson() {
     '<header class="practice-top"><button data-do="home">‹ 书院</button><b>' +
     Daily.profiles[profile] +
     '</b><button class="primary" data-do="finish">记录学习</button></header>' +
-    { preschool: renderPreschool, grade3: renderGrade3, grade5: renderGrade5 }[
-      profile
-    ]();
+    (profile === "preschool"
+      ? renderPreschool()
+      : subjectLesson
+        ? renderGrade3()
+        : renderGrade5());
 }
 function popup(title, body) {
   sheet.innerHTML =
@@ -275,6 +280,14 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-do],[data-act]");
   if (!el) return;
   const { do: action, id, act, v } = el.dataset;
+  if (action === "listen") {
+    voice?.pause();
+    voice = new Audio("audio/" + id + ".mp3");
+    voice.play().catch(() => {
+      el.textContent = "点我重听";
+    });
+    return;
+  }
   if (act) {
     if (act === "close-game" && profile === "preschool") return home();
     handle(act, v);
@@ -286,6 +299,12 @@ document.addEventListener("click", async (e) => {
       return editor("study", Daily.course(profile, done)[1]);
     }
     lesson();
+    if (["answer", "pick-formula", "step2", "final", "next-step"].includes(act))
+      root
+        .querySelector(".action-row,.action-row-g5")
+        ?.scrollIntoView({ block: "end" });
+    if (["next-q", "next-formula", "switch-sub"].includes(act))
+      window.scrollTo(0, 0);
     return;
   }
   switch (action) {
@@ -347,6 +366,8 @@ document.addEventListener("click", async (e) => {
     case "close":
       return sheet.close();
     case "lesson":
+      subjectLesson = Daily.isSubject(profile, id);
+      tab = "study";
       Daily.start(profile, id, S, handle);
       window.scrollTo(0, 0);
       return lesson();

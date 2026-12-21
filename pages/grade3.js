@@ -1,4 +1,8 @@
 function renderGrade3() {
+  const subjects = SUBJECTS.map((s) => ({
+    ...s,
+    key: s.key + (profile === "grade5" ? "5" : ""),
+  }));
   const q = S.currentQuestion;
   let taskHtml;
   if (!S.taskFinished) {
@@ -13,11 +17,11 @@ function renderGrade3() {
       })
       .join("");
     taskHtml = `
-      <div class="subject-tabs">${SUBJECTS.map((s) => `<div class="subject-tab ${S.activeSubject === s.key ? "subject-tab--active" : ""}" data-act="switch-sub" data-v="${s.key}">${s.name}</div>`).join("")}</div>
+      <div class="subject-tabs">${subjects.map((s) => `<div class="subject-tab ${S.activeSubject === s.key ? "subject-tab--active" : ""}" data-act="switch-sub" data-v="${s.key}">${s.name}</div>`).join("")}</div>
       <div class="progress-bar"><div class="progress-fill" style="width:${S.progressPercent}%"></div></div>
       <span class="progress-text">第 ${S.currentIndex + 1} / ${S.questions.length} 题</span>
-      <div class="question-box"><span class="question-text">${q.stem}</span><div class="answer-options">${opts}</div></div>
-      ${S.answered ? `<div class="feedback-line"><span class="${S.isCorrect ? "fb-right" : "fb-wrong"}">${S.feedbackText}</span></div>` : ""}
+      <div class="guide"><strong>跟小九学 · ${q.topic}</strong>${q.guide}</div><div class="question-box"><span class="question-text">${q.stem}</span><div class="answer-options">${opts}</div></div>
+      ${S.answered ? `<div class="feedback-line"><span class="${S.isCorrect ? "fb-right" : "fb-wrong"}">${S.feedbackText}</span></div><div class="explain" role="status"><strong>解析 · ${q.options[q.answer]}</strong>${q.why}</div>` : ""}
       ${S.answered ? `<div class="action-row"><span class="action-btn action-btn--primary" data-act="next-q">${S.currentIndex < S.questions.length - 1 ? "下一题" : "完成"}</span></div>` : ""}`;
   } else {
     taskHtml = `
@@ -33,7 +37,7 @@ function renderGrade3() {
       <img class="hall-paint" alt="小九在书院里读书" src="art/library.jpg">
       <div class="hall-caption">
         <span class="hall-title">问道阁</span>
-        <span class="hall-sub">答对 ${S.correctCount} 题　·　${S.points} 练习分</span>
+        <span class="hall-sub">答对 ${S.correctCount} 题　·　${S.earned} 练习分</span>
       </div>
     </div>
     <div class="task-card">${taskHtml}</div>

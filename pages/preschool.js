@@ -1,6 +1,10 @@
 function renderPreschoolGame() {
   const g = S.currentGame;
   let body = "";
+  const listen = (id) =>
+    id == null
+      ? ""
+      : `<button class="listen" data-do="listen" data-id="${id}">▶ 听一听，跟我读</button>`;
   if (g === "pinyin") {
     body = `
       <span class="q-hint">点一点，把声母和韵母拼起来</span>
@@ -8,13 +12,13 @@ function renderPreschoolGame() {
       <span class="plus-sign">＋</span>
       <div class="pinyin-row">${S.yunmu.map((p) => `<div class="pinyin-block pinyin-block--yunmu" data-act="pick-ym" data-v="${p}">${p}</div>`).join("")}</div>
       <div class="result-box"><span class="result-label">拼出来是：</span><span class="result-value">${S.pinyinResult || "？"}</span><span class="result-char">${S.pinyinChar || ""}</span></div>
-      <span class="feedback ${S.pinyinFeedbackType}">${S.pinyinFeedback}</span>`;
+      <span class="feedback ${S.pinyinFeedbackType}">${S.pinyinFeedback}</span>${listen(S.sound)}`;
   } else if (g === "literacy") {
     const c = S.cards[S.cardIndex];
     body = `
-      <span class="q-hint">点卡片翻过来看看是什么字</span>
-      <div class="flip-card" data-act="flip-card"><span class="flip-card-text">${S.cardFlipped ? c.char : "?"}</span></div>
-      <span class="flip-pinyin">${S.cardFlipped ? c.pinyin : "点我翻卡"}</span>
+      <span class="q-hint">看图猜字 · 点卡片揭晓</span>
+      <div class="flip-card" data-act="flip-card"><span class="flip-card-text">${S.cardFlipped ? c.char : c.pic}</span></div>
+      <span class="flip-pinyin">${S.cardFlipped ? c.pinyin + " · " + c.word : "点我翻卡"}</span>${S.cardFlipped ? `<div class="kidline">${c.line}</div>${listen(c.sound)}` : ""}
       <div class="next-row"><span class="next-btn" data-act="next-card">下一张 →</span></div>`;
   } else if (g === "count") {
     body = `
@@ -25,9 +29,9 @@ function renderPreschoolGame() {
   } else if (g === "english") {
     body = `
       <span class="q-hint">看图，选出正确的单词</span>
-      <img class="word-picture" src="art/apple.svg" alt="苹果">
+      <div class="picture">${S.fruit.pic}</div>${listen(S.fruit.sound)}
       <div class="option-row">${S.englishOptions.map((w) => `<div class="option-btn ${S.englishFeedbackType === "feedback--right" && w === S.englishAnswer ? "option-btn--right" : ""}" data-act="pick-eng" data-v="${w}" style="font-size:13px">${w}</div>`).join("")}</div>
-      <span class="feedback ${S.englishFeedbackType}">${S.englishFeedback}</span>`;
+      <span class="feedback ${S.englishFeedbackType}">${S.englishFeedback}</span>${S.englishFeedbackType === "feedback--right" ? '<button class="listen" data-act="next-word">下一个单词 →</button>' : ""}`;
   }
   return `<div class="game-layer"><div class="game-panel">
     <div class="game-panel-head">

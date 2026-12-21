@@ -14,7 +14,7 @@ function renderGrade5Workspace() {
       <span class="ws-hint">选出合适的公式，不用计算。</span>
       <div class="stem-box"><span class="stem-text">${q.stem}</span></div>
       <div class="formula-options">${opts}</div>
-      ${S.formulaAnswered ? `<div class="feedback-line"><span class="${S.formulaCorrect ? "fb-right" : "fb-wrong"}">${S.formulaFeedback}</span></div>` : ""}
+      ${S.formulaAnswered ? `<div class="feedback-line"><span class="${S.formulaCorrect ? "fb-right" : "fb-wrong"}">${S.formulaFeedback}</span></div><div class="explain" role="status"><strong>解析 · ${q.options[q.answer]}</strong>${q.why}</div>` : ""}
       ${S.formulaAnswered ? `<div class="action-row-g5"><span class="action-btn-g5 action-btn-primary" data-act="next-formula">${S.formulaIndex < S.formulaQuestions.length - 1 ? "下一题" : "完成"}</span></div>` : ""}`;
   }
   if (S.mode === "read") {
@@ -45,7 +45,7 @@ function renderGrade5Workspace() {
       ${S.readFeedback ? `<div class="feedback-line"><span class="${S.readOk ? "fb-right" : "fb-wrong"}">${S.readFeedback}</span></div>` : ""}
       <div class="action-row-g5">
         ${S.readStep > 0 ? `<span class="action-btn-g5 action-btn-ghost" data-act="prev-step">上一步</span>` : ""}
-        ${S.readStep < 2 ? `<span class="action-btn-g5 action-btn-primary" data-act="next-step">下一步</span>` : ""}
+        ${S.readStep < 2 ? `<span class="action-btn-g5 action-btn-primary" data-act="next-step">${S.readStep === 0 && !S.readOk ? "检查条件" : "下一步"}</span>` : S.readOk ? `<span class="action-btn-g5 action-btn-primary" data-act="finish-read">看懂了，记录学习</span>` : ""}
       </div>`;
   }
   return `
