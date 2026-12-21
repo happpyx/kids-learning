@@ -1,5 +1,7 @@
 # 儿童学习小程序
 
+[在线体验](https://happpyx.github.io/kids-learning/)
+
 根据「儿童学习小程序-界面预览.html」整理，两个版本可独立使用，均无需安装 npm 依赖。
 
 ## 微信小程序
@@ -25,4 +27,4 @@
 
 ## GitHub Pages
 
-在 Settings → Pages 选择 Deploy from a branch，使用 main 分支的 /docs 目录。
+网站从 gh-pages 分支根目录发布。更新 main 分支的 docs 后，将 docs 内的文件同步到 gh-pages 根目录并推送即可重新发布。
