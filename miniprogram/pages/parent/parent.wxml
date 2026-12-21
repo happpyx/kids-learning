@@ -5,7 +5,25 @@
  <view class="hint">家长码仅防本机误操作，无法找回。开启后，学校作业、家务和自定义任务默认需审核。</view>
  <button form-type="submit" type="primary">进入家长中心</button>
 </form>
+<block wx:elif="{{backup}}">
+ <button bindtap="openBackup" disabled="{{working}}">返回家长中心</button>
+ <view>{{backupMsg}}</view>
+ <form class="box" data-mode="export" bindsubmit="transfer">
+ <view>加密备份三个孩子的记录、照片和计划，不含家长码及临时录音。请单独保管密码，遗忘后无法找回。</view>
+ <input name="pass" password placeholder="独立备份密码，至少 10 位"/>
+ <input name="repeat" password placeholder="再次输入备份密码"/>
+ <button type="primary" form-type="submit" disabled="{{working}}">生成加密备份</button>
+ <button wx:if="{{saved}}" bindtap="share">保存或转发加密文件</button>
+ </form>
+ <form class="box" data-mode="import" bindsubmit="transfer">
+ <view>换机恢复仅可用于没有计划和记录的空白设备。保留本机家长码。</view>
+ <button bindtap="chooseFile" disabled="{{working}}">{{fileName||'从微信选择 .shb 文件'}}</button>
+ <input name="pass" password placeholder="输入原备份密码"/>
+ <button form-type="submit" disabled="{{working || !fileName}}">验证并恢复</button>
+ </form>
+</block>
 <block wx:else>
+ <button bindtap="openBackup">家庭备份与换机</button>
  <view>本机家庭概览 · 选择孩子调整任务</view>
  <view wx:for="{{reports}}" wx:key="id" class="box {{item.id===profile?'chosen':''}}" bindtap="select" data-id="{{item.id}}">
  <view>{{item.name}} · {{item.grade}}</view>{{item.today}}
@@ -24,6 +42,9 @@
  <form class="box plan" bindsubmit="save">
  <view>{{grade}} · 今日起生效</view>
  <input name="name" maxlength="6" placeholder="昵称（选填）" value="{{plan.name}}"/>
+ <picker range="{{grades}}" value="{{gradeIndex}}" bindchange="setGrade" data-field="gradeIndex">在读年级 · {{grades[gradeIndex]}} ▾</picker>
+ <picker wx:if="{{gradeIndex!==0 && gradeIndex!==3 && gradeIndex!==5}}" range="{{levels}}" value="{{levelIndex}}" bindchange="setGrade" data-field="levelIndex">选用现有练习 · {{levels[levelIndex]}} ▾</picker>
+ <view class="hint">调整年级保留记录。幼儿园升小学后请再选择今日作业。</view>
  每日学习目标（次）<input type="number" name="goal" value="{{plan.goal}}"/>
  每日打卡项目
  <checkbox-group name="visible"><label wx:for="{{tasks}}" wx:key="id"><checkbox value="{{item.id}}" checked="{{item.on}}"/>{{item.name}}</label></checkbox-group>

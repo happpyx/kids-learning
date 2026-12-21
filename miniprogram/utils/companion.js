@@ -806,13 +806,16 @@ const Companion = (() => {
     if (picked !== q.options[q.answer]) miss(p, q, picked, day);
   }
   function list(profile, mode, term, subject, mastered) {
+    const stage = (
+      typeof module === "undefined" ? Daily : require("./daily")
+    ).level(profile);
     return mode === "errors"
       ? entries(profile)
           .filter((q) => q.mastered === mastered)
           .sort((a, b) => (a.next || a.day).localeCompare(b.next || b.day))
       : Chapters.filter(
           (q) =>
-            q.profile === profile && q.term === term && q.subject === subject,
+            q.profile === stage && q.term === term && q.subject === subject,
         );
   }
   return {

@@ -33,6 +33,24 @@ const Family = (() => {
       write(data);
     }
   }
+  // The three legacy storage keys remain stable even when a child changes grade.
+  const grades = [
+    "幼儿园",
+    "一年级",
+    "二年级",
+    "三年级",
+    "四年级",
+    "五年级",
+    "六年级",
+  ];
+  const original = { preschool: 0, grade3: 3, grade5: 5 };
+  function grade(p, day) {
+    return plan(p, day).grade ?? original[p];
+  }
+  function level(p, day) {
+    const current = plan(p, day);
+    return current.level || p;
+  }
   function plan(p, day) {
     const data = read();
     const saved = (data.plans[p] || []).filter((a) => a.start <= day).pop();
@@ -56,6 +74,32 @@ const Family = (() => {
     const data = read();
     if (!data.pin) throw Error("请先设置家长码");
     const old = plan(p, day);
+    const g = Number(input.grade ?? old.grade ?? original[p]);
+    if (!grades[g]) throw Error("请选择年级");
+    const course =
+      g === 0
+        ? "preschool"
+        : g === 3
+          ? "grade3"
+          : g === 5
+            ? "grade5"
+            : input.level === "grade5"
+              ? "grade5"
+              : "grade3";
+    const nickname = input.name.trim().slice(0, 6);
+    if (g !== original[p] && !nickname)
+      throw Error("调整年级前请给孩子设置昵称");
+    if (
+      Object.keys(original).some(
+        (id) =>
+          id !== p &&
+          (plan(id, day).name || grades[grade(id, day)]) ===
+            (nickname || grades[g]),
+      )
+    )
+      throw Error("请使用不同的昵称区分孩子");
+    if (!grade(p, day) && g && !input.review.includes("homework"))
+      input.review = [...input.review, "homework"];
     const titles = [
       ...new Set(
         input.text
@@ -81,12 +125,13 @@ const Family = (() => {
     const versions = (data.plans[p] || []).filter((x) => x.start !== day);
     versions.push({
       start: day,
-      homework:
-        p === "preschool"
-          ? []
-          : ["语文", "数学", "英语", "其他作业"].filter((s) =>
-              input.homework?.includes(s),
-            ),
+      grade: g,
+      level: course,
+      homework: !g
+        ? []
+        : ["语文", "数学", "英语", "其他作业"].filter((s) =>
+            input.homework?.includes(s),
+          ),
       name: input.name.trim().slice(0, 6),
       extra,
       goal,
@@ -151,7 +196,8 @@ const Family = (() => {
     return {
       id: p,
       studied: topics.length ? "近期学习 · " + topics.join("、") : "",
-      name: plan(p, day).name || D.profiles[p],
+      name: plan(p, day).name || grades[grade(p, day)],
+      grade: grades[grade(p, day)],
       today:
         "打卡 " +
         m.count +
@@ -201,14 +247,13 @@ const Family = (() => {
         category: D.tasks.find((t) => t.id === r.type)?.name || "家长任务",
       }));
     return {
-      homeworkOptions:
-        p === "preschool"
-          ? []
-          : ["语文", "数学", "英语", "其他作业"].map((name) => ({
-              id: name,
-              name,
-              on: a.homework?.includes(name) || false,
-            })),
+      homeworkOptions: !grade(p, D.date())
+        ? []
+        : ["语文", "数学", "英语", "其他作业"].map((name) => ({
+            id: name,
+            name,
+            on: a.homework?.includes(name) || false,
+          })),
       tasks,
       reviews,
       reports,
@@ -219,6 +264,9 @@ const Family = (() => {
     };
   }
   return {
+    grades,
+    grade,
+    level,
     dashboard,
     read,
     verify,

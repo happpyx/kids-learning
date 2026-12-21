@@ -22,7 +22,7 @@ Page({
     });
     wx.setNavigationBarTitle({
       title:
-        Daily.profiles[profile] +
+        Daily.label(profile) +
         " · " +
         (mode === "errors" ? "错题本" : "课本讲解"),
     });

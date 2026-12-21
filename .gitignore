@@ -1,0 +1,4 @@
+*.shb
+node_modules/
+.env
+.env.*

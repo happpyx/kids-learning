@@ -53,8 +53,8 @@
     </view>
     <block wx:else>
       <view class="ear-entry" wx:if="{{today}}" data-id="ear" bindtap="english">♫　英语磨耳朵<text>{{listening?'已听完 ✓':'情景连听　›'}}</text></view>
-      <view class="study-tools" wx:if="{{today}}"><view data-id="read" bindtap="english">单词跟读 · 听写</view><view wx:if="{{profile!=='preschool'}}" data-id="tutorial" bindtap="shelf">英语微课 ›</view><view wx:else bindtap="practice" data-id="english">看图学英语</view></view>
-    <view class="study-tools" wx:if="{{today}}"><view wx:if="{{profile!=='preschool'}}" bindtap="shelf" data-id="books">课本讲解　›</view><view bindtap="shelf" data-id="errors">错题本 · {{outstanding}} 题　›</view></view>
+      <view class="study-tools" wx:if="{{today}}"><view data-id="read" bindtap="english">单词跟读 · 听写</view><view wx:if="{{level!=='preschool'}}" data-id="tutorial" bindtap="shelf">英语微课 ›</view><view wx:else bindtap="practice" data-id="english">看图学英语</view></view>
+    <view class="study-tools" wx:if="{{today}}"><view wx:if="{{level!=='preschool'}}" bindtap="shelf" data-id="books">课本讲解　›</view><view bindtap="shelf" data-id="errors">错题本 · {{outstanding}} 题　›</view></view>
       <view class="books">
         <view class="journey book volume-{{index}}" wx:for="{{lessons}}" wx:key="id" data-id="{{item.id}}" bindtap="practice">
           <view class="line"><image class="badge" src="/art/{{index===0?'leaf':index===1?'books':index===2?'apple':'orb'}}.png"/><text class="muted">{{item.done?today?'再练':'已记录':today?'↗':'未完成'}}</text></view>

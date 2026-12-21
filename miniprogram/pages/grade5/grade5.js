@@ -2,8 +2,9 @@ const Daily = require("../../utils/daily");
 const { S, SUBJECTS, LETTERS, handle } = require("../../utils/learning");
 Page({
   onLoad(options) {
-    if (Daily.course("grade5", options.course))
-      Daily.start("grade5", options.course, S, handle);
+    this.profile = options.profile || "grade5";
+    if (Daily.course(this.profile, options.course))
+      Daily.start(this.profile, options.course, S, handle);
   },
   data: { S, SUBJECTS, LETTERS },
   onShow() {
@@ -29,13 +30,13 @@ Page({
       act === "next-step"
     )
       wx.nextTick(() => wx.pageScrollTo({ scrollTop: 9999, duration: 150 }));
-    const done = Daily.completion("grade5", S, act);
+    const done = Daily.completion(this.profile, S, act);
     if (done) {
       getApp().finishStudy = {
         id: done,
         score:
           act === "next-q" ? S.correctCount + "/" + S.questions.length : "",
-        course: Daily.course("grade5", done)[1],
+        course: Daily.course(this.profile, done)[1],
       };
 
       wx.navigateBack();

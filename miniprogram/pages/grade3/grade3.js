@@ -2,14 +2,14 @@ const Daily = require("../../utils/daily");
 const { S, SUBJECTS, LETTERS, handle } = require("../../utils/learning");
 Page({
   onLoad(options) {
-    this.profile = options.profile === "grade5" ? "grade5" : "grade3";
-    const name = Daily.profiles[this.profile];
+    this.profile = options.profile || "grade3";
+    const name = Daily.label(this.profile);
     wx.setNavigationBarTitle({ title: name + "练习" });
     this.setData({
       name,
       SUBJECTS: SUBJECTS.map((s) => ({
         ...s,
-        key: s.key + (this.profile === "grade5" ? "5" : ""),
+        key: s.key + (Daily.level(this.profile) === "grade5" ? "5" : ""),
       })),
     });
     if (

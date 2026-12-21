@@ -172,8 +172,7 @@ Page({
     wx.showModal({
       title: "确认认领" + Companion.pets.find((t) => t.id === id).name + "？",
       content:
-        Daily.profiles[profile] +
-        "只能认领一只，确认后无法更换。等级和积分保留。",
+        Daily.label(profile) + "只能认领一只，确认后无法更换。等级和积分保留。",
       confirmText: "确认认领",
       success: (r) => {
         if (r.confirm && profile === this.data.profile) {
@@ -214,7 +213,9 @@ Page({
     if (!this.data.today) return;
     const profile = this.data.profile,
       course = e.currentTarget.dataset.id;
-    const id = Daily.isSubject(profile, course) ? "grade3" : profile;
+    const id = Daily.isSubject(profile, course)
+      ? "grade3"
+      : Daily.level(profile);
     this.setData({ tab: "study" });
     this.refresh();
     wx.navigateTo({

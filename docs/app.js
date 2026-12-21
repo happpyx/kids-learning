@@ -218,7 +218,7 @@ function deck(m) {
     ${m.today && !study && m.revisit ? `<button class="daily-guide" data-do="revisit" data-id="${m.revisit}">${m.revisit} 有打卡待修改<span>去查看 ›</span></button>` : ""}
     ${m.today && Companion.due(profile, day) ? `<button class="daily-guide" data-do="shelf" data-id="errors">错题回顾 · 今天复习 ${Companion.due(profile, day)} 题<span>去订正 ›</span></button>` : ""}
     ${!study && m.today ? `<button class="daily-guide" data-do="lesson" data-id="${m.featured.id}">学习 ${m.completed}/${m.goal} · ${m.featured.name}<span>${m.completed >= m.goal ? "已达标" : "去学习"} ›</span></button>` : ""}
-    ${study && m.today ? '<button class="ear-entry" data-do="ear">♫　英语磨耳朵<span>' + (m.listening ? "已听完 ✓" : "情景连听　›") + '</span></button><div class="study-tools"><button data-do="follow">单词跟读 · 听写</button>' + (profile === "preschool" ? '<button data-do="lesson" data-id="english">看图学英语</button>' : '<button data-do="tutorial">英语微课　›</button>') + "</div>" + studyTools(profile) : ""}
+    ${study && m.today ? '<button class="ear-entry" data-do="ear">♫　英语磨耳朵<span>' + (m.listening ? "已听完 ✓" : "情景连听　›") + '</span></button><div class="study-tools"><button data-do="follow">单词跟读 · 听写</button>' + (Daily.level(profile) === "preschool" ? '<button data-do="lesson" data-id="english">看图学英语</button>' : '<button data-do="tutorial">英语微课　›</button>') + "</div>" + studyTools(profile) : ""}
     <div class="journey ${study ? "books" : "trail"}">
     ${(study ? m.lessons : m.rows)
       .map(
@@ -263,9 +263,9 @@ function lesson() {
   practice = true;
   root.innerHTML =
     '<header class="practice-top"><button data-do="home">‹ 书院</button><b>' +
-    Daily.profiles[profile] +
+    escapeHTML(Daily.label(profile)) +
     "</b><small>完成整组后记录</small></header>" +
-    (profile === "preschool"
+    (Daily.level(profile) === "preschool"
       ? renderPreschool()
       : subjectLesson
         ? renderGrade3()
@@ -390,7 +390,8 @@ document.addEventListener("click", async (e) => {
     return;
   }
   if (act) {
-    if (act === "close-game" && profile === "preschool") return home();
+    if (act === "close-game" && Daily.level(profile) === "preschool")
+      return home();
     Companion.capture(profile, S, act, v, Daily.date());
     handle(act, v);
     const done = Daily.completion(profile, S, act);
@@ -438,7 +439,7 @@ document.addEventListener("click", async (e) => {
       if (Companion.bound(profile)) break;
       if (
         !confirm(
-          Daily.profiles[profile] +
+          escapeHTML(Daily.label(profile)) +
             " · 确认认领" +
             Companion.pets.find((t) => t.id === id).name +
             "？每个孩子只能选一只，确认后无法更换。",

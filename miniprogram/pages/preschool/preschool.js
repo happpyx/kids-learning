@@ -2,8 +2,9 @@ const Daily = require("../../utils/daily");
 const { S, SUBJECTS, LETTERS, handle } = require("../../utils/learning");
 Page({
   onLoad(options) {
-    if (Daily.course("preschool", options.course))
-      Daily.start("preschool", options.course, S, handle);
+    this.profile = options.profile || "preschool";
+    if (Daily.course(this.profile, options.course))
+      Daily.start(this.profile, options.course, S, handle);
   },
   listen(e) {
     if (!this.voice) {

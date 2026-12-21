@@ -56,7 +56,7 @@ function drawEnglish(s) {
     "sound-main",
   );
   const speed = btn("speed", s.rate === 1 ? "常速 1×" : "慢速 0.75×");
-  let body = `<header>${btn("leave", "‹ 返回")}<b>${ear ? "英语磨耳朵" : "每日英语"}</b><small>${Daily.profiles[s.profile]}</small></header>
+  let body = `<header>${btn("leave", "‹ 返回")}<b>${ear ? "英语磨耳朵" : "每日英语"}</b><small>${escapeHTML(Daily.label(s.profile))}</small></header>
  <section class="soundbox"><div class="soundlabel">${ear ? "情景听力" : test ? (s.young ? "听音选图" : "单词听写") : summary ? (s.young ? "选图完成" : "听写完成") : "单词跟读"}　·　${s.pos + 1} / ${s.total}</div><h2>${ear ? "听一听，说一说" : read ? "听音模仿" : test ? "听音挑战" : s.topic.title}</h2>
  <progress max="${s.total}" value="${s.progress}"></progress>`;
   if (read || ear)

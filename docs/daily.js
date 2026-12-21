@@ -116,14 +116,21 @@ const Daily = (() => {
   function mission(day) {
     return missions[new Date(day + "T12:00:00").getDay()];
   }
+  function level(p, day = date()) {
+    return F.level(p, day);
+  }
+  function label(p, day = date()) {
+    return F.plan(p, day).name || F.grades[F.grade(p, day)];
+  }
   function choices(profile, day, all = false) {
+    const stage = level(profile, day);
     const plan = F.plan(profile, day);
     return tasks
       .concat(all ? [] : F.active(plan, day))
       .filter((t) => all || !plan.hidden.includes(t.id))
       .filter(
         (t) =>
-          t.id !== "study" && (profile !== "preschool" || t.id !== "homework"),
+          t.id !== "study" && (stage !== "preschool" || t.id !== "homework"),
       )
       .map((t) =>
         t.id === "system"
@@ -132,11 +139,11 @@ const Daily = (() => {
             ? {
                 ...t,
                 name:
-                  profile === "preschool" ? "英语跟读与选图" : "英语跟读与听写",
+                  stage === "preschool" ? "英语跟读与选图" : "英语跟读与听写",
                 hint:
-                  profile === "preschool"
+                  stage === "preschool"
                     ? "3 词 · 跟读和听音选图"
-                    : (profile === "grade3" ? 5 : 6) + " 词 · 跟读和听写",
+                    : (stage === "grade3" ? 5 : 6) + " 词 · 跟读和听写",
               }
             : t,
       );
@@ -220,7 +227,7 @@ const Daily = (() => {
         !t ||
         seen.has(key) ||
         (r.type === "homework" &&
-          (profile === "preschool" || incomplete.has(r.day)))
+          (level(profile, r.day) === "preschool" || incomplete.has(r.day)))
       )
         continue;
       seen.add(key);
@@ -253,16 +260,34 @@ const Daily = (() => {
     return { ...record(profile, date(), "study", action.name, 0, ""), type };
   }
   function course(profile, id) {
-    return courses[profile].find((c) => c[0] === id);
+    return courses[level(profile)].find((c) => c[0] === id);
   }
   function isSubject(profile, id) {
     return (
-      profile === "grade3" ||
-      (profile === "grade5" && ["math5", "chinese5", "english5"].includes(id))
+      level(profile) === "grade3" ||
+      (level(profile) === "grade5" &&
+        ["math5", "chinese5", "english5"].includes(id))
     );
   }
   function start(profile, id, S, handle) {
-    if (profile === "preschool") handle("open-game", id);
+    if (S.owner !== profile) {
+      if (S.owner) {
+        handle("switch-sub", "math");
+        S.formulaIndex = 0;
+        S.formulaQuestion = S.formulaQuestions[0];
+        S.formulaAnswered = false;
+        S.formulaSelected = -1;
+        S.formulaFeedback = "";
+        S.readStep = 0;
+        S.readFeedback = "";
+        S.readOk = false;
+        S.readStep2Picked = "";
+        S.chips = S.chips.map((c) => ({ ...c, on: false }));
+        S.stars = 0;
+      }
+      S.owner = profile;
+    }
+    if (level(profile) === "preschool") handle("open-game", id);
     else if (isSubject(profile, id)) {
       if (S.activeSubject !== id || S.taskFinished) handle("switch-sub", id);
     } else {
@@ -284,7 +309,7 @@ const Daily = (() => {
       isSubject(profile, S.activeSubject)
     )
       return S.activeSubject;
-    if (profile === "grade5") {
+    if (level(profile) === "grade5") {
       if (act === "next-formula" && S.formulaIndex === 0 && S.formulaComplete)
         return "formula";
       if (act === "finish-read" && S.readStep === 2 && S.readOk) return "read";
@@ -327,7 +352,7 @@ const Daily = (() => {
               : t.hint,
       };
     });
-    const lessons = courses[profile].map(([id, name, hint]) => ({
+    const lessons = courses[level(profile, day)].map(([id, name, hint]) => ({
       id,
       name,
       hint,
@@ -361,15 +386,16 @@ const Daily = (() => {
         lessons[
           Math.floor(
             Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000,
-          ) % (profile === "preschool" ? 4 : 3)
+          ) % (level(profile, day) === "preschool" ? 4 : 3)
         ],
+      level: level(profile, day),
       completed,
       listening,
       pet,
       total: rows.length,
       profiles: Object.keys(profiles).map((id) => ({
         id,
-        name: F.plan(id, date()).name || profiles[id],
+        name: label(id),
       })),
       profile,
       day,
@@ -461,6 +487,8 @@ const Daily = (() => {
         activity: "english:" + rec.type,
       };
     },
+    level,
+    label,
     choices,
     homework,
     manual,

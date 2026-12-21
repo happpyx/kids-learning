@@ -25,13 +25,91 @@ Page({
       ...data,
       locked: false,
       profile: p,
-      grade: D.profiles[p],
-      reports: data.reports.map((r) => ({ ...r, grade: D.profiles[r.id] })),
+      grade: F.grades[F.grade(p, D.date())],
+      grades: F.grades,
+      gradeIndex: F.grade(p, D.date()),
+      levels: ["三年级", "五年级"],
+      levelIndex: D.level(p) === "grade5" ? 1 : 0,
+      reports: data.reports.map((r) => ({ ...r, grade: r.grade })),
     });
+  },
+  clearFile() {
+    if (this.file)
+      wx.getFileSystemManager().unlink({
+        filePath: this.file.filePath,
+        fail() {},
+      });
+    this.file = null;
+  },
+  onUnload() {
+    this.gone = true;
+    this.clearFile();
+  },
+  openBackup() {
+    this.clearFile();
+    this.selected = null;
+    this.setData({
+      backup: !this.data.backup,
+      backupMsg: "",
+      saved: false,
+      fileName: "",
+    });
+  },
+  chooseFile() {
+    wx.chooseMessageFile({
+      count: 1,
+      type: "file",
+      extension: ["shb"],
+      success: (r) => {
+        this.selected = r.tempFiles[0];
+        this.setData({ fileName: this.selected.name });
+      },
+    });
+  },
+  share() {
+    if (this.file)
+      wx.shareFileMessage({
+        ...this.file,
+        fail: () => warn("未完成保存或转发"),
+      });
+  },
+  async transfer(e) {
+    if (this.data.working) return;
+    const { pass, repeat } = e.detail.value;
+    const T = require("../../utils/transfer");
+    this.setData({ working: true, backupMsg: "正在本机处理…", saved: false });
+    try {
+      this.clearFile();
+      if (e.currentTarget.dataset.mode === "export") {
+        this.file = await T.exportFile(pass, repeat);
+        if (this.gone) {
+          this.clearFile();
+          return;
+        }
+        this.setData({
+          saved: true,
+          backupMsg:
+            "备份已生成，请保存到自己的文件传输助手，退出后临时文件会清除。",
+        });
+      } else {
+        const ok = await T.importFile(pass, this.selected);
+        if (ok) this.refresh(this.data.profile);
+        this.setData({ backupMsg: ok ? "已恢复家庭档案" : "已取消" });
+      }
+    } catch (err) {
+      this.setData({
+        backupMsg: err.message || "操作失败，请检查本机空间和微信版本",
+      });
+    } finally {
+      if (!this.gone) this.setData({ working: false });
+    }
   },
   select(e) {
     this.refresh(e.currentTarget.dataset.id);
     wx.pageScrollTo({ selector: ".plan" });
+  },
+  setGrade(e) {
+    this.setData({ [e.currentTarget.dataset.field]: Number(e.detail.value) });
   },
   schedule(e) {
     this.setData({ "plan.schedule": Number(e.detail.value) });
@@ -41,6 +119,8 @@ Page({
     try {
       F.configure(this.data.profile, D.date(), {
         ...v,
+        grade: this.data.gradeIndex,
+        level: this.data.levelIndex ? "grade5" : "grade3",
         schedule: this.data.plan.schedule,
         hidden: this.data.tasks
           .filter((t) => !v.visible.includes(t.id))
