@@ -19,31 +19,32 @@ function renderPreschoolGame() {
   } else if (g === "count") {
     body = `
       <span class="q-hint">数一数，有几个苹果？</span>
-      <div class="apple-row">${S.apples.map(() => `<span class="apple">🍎</span>`).join("")}</div>
+      <div class="apple-row">${S.apples.map(() => `<img class="apple" src="art/apple.svg" alt="苹果">`).join("")}</div>
       <div class="option-row">${S.countOptions.map((n) => `<div class="option-btn ${S.countFeedbackType === "feedback--right" && n === S.countAnswer ? "option-btn--right" : ""}" data-act="pick-count" data-v="${n}">${n}</div>`).join("")}</div>
       <span class="feedback ${S.countFeedbackType}">${S.countFeedback}</span>`;
   } else if (g === "english") {
     body = `
       <span class="q-hint">看图，选出正确的单词</span>
-      <div class="word-picture">🍎</div>
+      <img class="word-picture" src="art/apple.svg" alt="苹果">
       <div class="option-row">${S.englishOptions.map((w) => `<div class="option-btn ${S.englishFeedbackType === "feedback--right" && w === S.englishAnswer ? "option-btn--right" : ""}" data-act="pick-eng" data-v="${w}" style="font-size:13px">${w}</div>`).join("")}</div>
       <span class="feedback ${S.englishFeedbackType}">${S.englishFeedback}</span>`;
   }
   return `<div class="game-layer"><div class="game-panel">
     <div class="game-panel-head">
-          <img class="hall-paint" alt="小九在昆仑书院读书" src="art/kunlun-reader.jpg"><span class="game-panel-title">${S.gameTitle}</span><span class="close-btn" data-act="close-game">✕ 关闭</span></div>
+          <img class="hall-paint" alt="小九在书院里读书" src="art/library.jpg"><span class="game-panel-title">${S.gameTitle}</span><button aria-label="关闭" class="close-btn" data-act="close-game">×</button></div>
     ${body}
-    <button class="primary" data-do="game-done">学完了，记录这节课</button>
+    <button class="primary" data-do="game-done">记录本次学习</button>
   </div></div>`;
 }
 
 function renderPreschool() {
   return `<div class="pre-page scroll-room">
     <div class="hall">
-      <img class="hall-paint" alt="小九在昆仑书院读书" src="art/kunlun-reader.jpg">
-      <span class="hall-over">昆 仑 书 院</span>
-      <span class="hall-title">启蒙林</span>
-      <span class="hall-sub">星星 · ${S.stars}</span>
+      <img class="hall-paint" alt="小九在书院里读书" src="art/library.jpg">
+      <div class="hall-caption">
+        <span class="hall-title">启蒙林</span>
+        <span class="hall-sub">收集了 ${S.stars} 颗星星</span>
+      </div>
     </div>
     <div class="game-grid">
       <div class="game-card game-card--orange" data-act="open-game" data-v="pinyin"><div class="game-icon">拼</div><span class="game-name">拼音拼一拼</span><span class="game-desc">b + a = ba（八）</span></div>
