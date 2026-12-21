@@ -40,8 +40,9 @@ function parentPanel(child, rows) {
   popup(
     "家长中心",
     `<section class="family">
+ <button type="button" class="daily-guide backup">家庭备份与换机<span>加密文件 ›</span></button>
  <small>本机家庭概览 · 选择孩子调整任务</small>
- ${reports.map((r) => `<button class="report" data-profile="${r.id}" aria-pressed="${child === r.id}"><b>${esc(r.name)} · ${Daily.profiles[r.id]}</b><strong>${r.today}</strong><small>${r.week}</small><small>${esc(r.studied)}</small><small>${esc(r.weak)}</small></button>`).join("")}
+ ${reports.map((r) => `<button class="report" data-profile="${r.id}" aria-pressed="${child === r.id}"><b>${esc(r.name)} · ${r.grade}</b><strong>${r.today}</strong><small>${r.week}</small><small>${esc(r.studied)}</small><small>${esc(r.weak)}</small></button>`).join("")}
  <h3>待审核 · ${pending.length}</h3>
  ${
    pending
@@ -56,8 +57,11 @@ function parentPanel(child, rows) {
      )
      .join("") || "<small>暂无需要审核的记录</small>"
  }
- <form class="plan"><h3>${Daily.profiles[child]} · 今日起生效</h3>
- <label>昵称<input name="nickname" maxlength="6" placeholder="${Daily.profiles[child]}" value="${esc(plan.name)}"></label>
+ <form class="plan"><h3>${Family.grades[Family.grade(child, Daily.date())]} · 今日起生效</h3>
+ <label>昵称<input name="nickname" maxlength="6" placeholder="${Family.grades[Family.grade(child, Daily.date())]}" value="${esc(plan.name)}"></label>
+ <label>在读年级<select name="grade">${Family.grades.map((name, i) => `<option value="${i}" ${Family.grade(child, Daily.date()) === i ? "selected" : ""}>${name}</option>`).join("")}</select></label>
+ <label class="level-picker">选用练习内容<select name="level"><option value="grade3">三年级</option><option value="grade5" ${Daily.level(child) === "grade5" ? "selected" : ""}>五年级</option></select><small>当前只提供幼儿园、三年级和五年级课程，可选择适合的材料复习。</small></label>
+ <small>改年级会保留原档案和积分。幼儿园升入小学后，请再选择今日作业。</small>
  <label>每日学习目标（次）<input name="goal" type="number" min="1" max="10" required value="${plan.goal}"></label>
  <b>每日打卡项目</b><div class="checks">${checks(tasks, "visible")}</div>
  <label>自定义任务<textarea name="extra" maxlength="185" placeholder="每行一个，最多 6 个。删除对应行即可取消任务。">${esc(text)}</textarea></label>
@@ -68,6 +72,7 @@ function parentPanel(child, rows) {
  <button class="primary">保存计划</button></form></section>`,
   );
   sheet.scrollTop = 0;
+  sheet.querySelector(".backup").onclick = backupPage;
   sheet.querySelectorAll(".report").forEach(
     (b) =>
       (b.onclick = () => {
@@ -75,12 +80,25 @@ function parentPanel(child, rows) {
         sheet.querySelector(".plan").scrollIntoView();
       }),
   );
+  const grades = sheet.querySelector('[name="grade"]');
+  grades.onchange = () => {
+    sheet.querySelector(".level-picker").style.display = [
+      "0",
+      "3",
+      "5",
+    ].includes(grades.value)
+      ? "none"
+      : "block";
+  };
+  grades.onchange();
   sheet.querySelector(".plan").onsubmit = (e) => {
     e.preventDefault();
     const data = new FormData(e.target);
     try {
       Family.configure(child, Daily.date(), {
         name: data.get("nickname"),
+        grade: data.get("grade"),
+        level: data.get("level"),
         goal: data.get("goal"),
         homework: data.getAll("homework"),
         text: data.get("extra"),
@@ -93,7 +111,7 @@ function parentPanel(child, rows) {
       home();
       parentPanel(child, rows);
       sheet.querySelector(".dialog-title b").textContent =
-        "计划已保存 · " + Daily.profiles[child];
+        "计划已保存 · " + Daily.label(child);
     } catch (err) {
       alert(err.message);
     }

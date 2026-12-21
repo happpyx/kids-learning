@@ -103,13 +103,16 @@ const English = (() => {
     return a;
   }
   function lesson(profile, day, mode, render, audio, onMiss, initial) {
-    const topics = library[profile];
+    const stage = (
+      typeof module === "undefined" ? Daily : require("./daily")
+    ).level(profile, day);
+    const topics = library[stage];
     const s = {
       mode,
       profile,
       day,
-      young: profile === "preschool",
-      index: topics[initial] ? Number(initial) : today(profile, day),
+      young: stage === "preschool",
+      index: topics[initial] ? Number(initial) : today(stage, day),
       titles: topics.map((t) => t.title),
       pos: 0,
       score: 0,

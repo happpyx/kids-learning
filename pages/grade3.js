@@ -1,7 +1,7 @@
 function renderGrade3() {
   const subjects = SUBJECTS.map((s) => ({
     ...s,
-    key: s.key + (profile === "grade5" ? "5" : ""),
+    key: s.key + (Daily.level(profile) === "grade5" ? "5" : ""),
   }));
   const q = S.currentQuestion;
   let taskHtml;

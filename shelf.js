@@ -9,7 +9,7 @@ const shelf = {
 };
 function studyTools(p) {
   const n = Companion.entries(p).filter((t) => !t.mastered).length;
-  return `<div class="study-tools">${p === "preschool" ? "" : '<button data-do="shelf" data-id="books">课本讲解　›</button>'}<button data-do="shelf" data-id="errors">错题本 · ${n} 题　›</button></div>`;
+  return `<div class="study-tools">${Daily.level(p) === "preschool" ? "" : '<button data-do="shelf" data-id="books">课本讲解　›</button>'}<button data-do="shelf" data-id="errors">错题本 · ${n} 题　›</button></div>`;
 }
 function showShelf() {
   practice = true;
@@ -20,7 +20,7 @@ function showShelf() {
   const filters = (name, values, active) =>
     `<div class="filters">${values.map((v) => `<button data-do="${name}" data-id="${v}" aria-pressed="${active === v}">${v}</button>`).join("")}</div>`;
   const text = escapeHTML;
-  let html = `<header><button data-do="shelf-back">‹ ${q ? "目录" : "书院"}</button><b>${Daily.profiles[profile]} · ${errors ? "错题本" : "课本讲解"}</b></header>`;
+  let html = `<header><button data-do="shelf-back">‹ ${q ? "目录" : "书院"}</button><b>${text(Daily.label(profile))} · ${errors ? "错题本" : "课本讲解"}</b></header>`;
   if (!q) {
     html += errors
       ? filters("status", ["待复习", "已掌握"], mastered ? "已掌握" : "待复习")
