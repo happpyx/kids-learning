@@ -75,3 +75,49 @@ test("错误答案才进错题本，答过的题不重复计错", () => {
   C.capture(other, s, "answer", "1", day);
   assert.equal(C.entries(other)[0].times, 1);
 });
+
+test("四只灵宠可选，确认凤凰后不可更换", () => {
+  const p = "preschool";
+  assert.equal(new Set(C.pets.map((x) => x.id)).size, 4);
+  assert.ok(C.choose(p, "phoenix"));
+  assert.equal(C.choose(p, "dragon"), false);
+  assert.equal(C.bound(p).id, "phoenix");
+});
+test("三科入口独立记忆，练习无遗漏，周安排独立展示", () => {
+  const D = require("../miniprogram/utils/daily");
+  for (const profile of ["preschool", other, g]) {
+    const m = D.summary(D.date(), profile, [], "study");
+    const ids = [];
+    for (const subject of C.subjects) {
+      C.selectField(profile, subject);
+      const a = C.academy(m);
+      assert.equal(a.active, subject);
+      assert.ok(a.items.length);
+      ids.push(...a.items.map((x) => x.id));
+    }
+    assert.deepEqual(
+      ids.sort(),
+      m.lessons
+        .map((x) => x.id)
+        .filter((x) => x !== "rotate")
+        .sort(),
+    );
+  }
+  C.selectField(other, "数学");
+  assert.equal(C.activeField(g), "英语");
+  assert.equal(C.activeField(other), "数学");
+});
+test("语数上下册主题覆盖全部 159 讲，拓展课与其他版次单列", () => {
+  let count = 0;
+  for (const p of [g, other])
+    for (const t of ["上册", "下册"])
+      for (const s of ["语文", "数学"]) {
+        for (const q of C.list(p, "books", t, s)) {
+          assert.ok(C.theme(q), q.clip);
+          if (q.extra) assert.equal(C.theme(q), "拓展练习");
+          if (q.variant) assert.equal(C.theme(q), "其他版次");
+          count++;
+        }
+      }
+  assert.equal(count, 159);
+});

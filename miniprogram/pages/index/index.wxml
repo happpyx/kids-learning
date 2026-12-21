@@ -13,7 +13,7 @@
   <block wx:if="{{tab==='pet'}}">
     <view class="line headline"><view class="heading">{{buddy.name}} <text class="muted">{{buddy.kind}}</text></view><text class="level">Lv.{{pet.level}} · {{pet.mood}}</text></view>
     <view class="line growth"><progress class="bar" stroke-width="8" border-radius="10" percent="{{pet.xp*100/30}}" backgroundColor="#e3e4f6" activeColor="#837cd2"/><text>{{pet.xp}} / 30</text></view>
-    <view class="guide" wx:if="{{adopted}}">已认领 · {{buddy.name}} 是你的专属灵宠</view><block wx:else><view class="pet-pick"><view wx:for="{{pets}}" wx:key="id" class="pet-item {{buddy.id===item.id?'chosen':''}}" data-id="{{item.id}}" bindtap="adopt"><image class="portrait" mode="aspectFill" src="/art/{{item.id}}.jpg"/>认领{{item.name}}</view></view>
+    <view class="guide" wx:if="{{adopted}}">已认领 · {{buddy.name}} 是你的专属灵宠</view><block wx:else><view class="pet-pick"><view wx:for="{{pets}}" wx:key="id" class="pet-item {{buddy.id===item.id?'chosen':''}}" data-id="{{item.id}}" bindtap="adopt"><image class="portrait" mode="aspectFill" src="/art/{{item.id}}.jpg"/><view>{{item.kind}}</view>认领{{item.name}}</view></view>
     <text class="muted">上方为预览。确认认领后不能更换，保留等级和积分。</text></block>
     <view class="panel nest">
       <view class="notice">{{notice||'喂过 '+pet.feeds+' 次灵果，陪玩 '+pet.plays+' 次'}}</view>
@@ -52,15 +52,22 @@
       </view>
     </view>
     <block wx:else>
-      <view class="ear-entry" wx:if="{{today}}" data-id="ear" bindtap="english">♫　英语磨耳朵<text>{{listening?'已听完 ✓':'情景连听　›'}}</text></view>
-      <view class="study-tools" wx:if="{{today}}"><view data-id="read" bindtap="english">单词跟读 · 听写</view><view wx:if="{{level!=='preschool'}}" data-id="tutorial" bindtap="shelf">英语微课 ›</view><view wx:else bindtap="practice" data-id="english">看图学英语</view></view>
-    <view class="study-tools" wx:if="{{today}}"><view wx:if="{{level!=='preschool'}}" bindtap="shelf" data-id="books">课本讲解　›</view><view bindtap="shelf" data-id="errors">错题本 · {{outstanding}} 题　›</view></view>
+      <view class="fields"><view wx:for="{{school.subjects}}" wx:key="*this" class="field {{school.active===item?'current':''}}" data-id="{{item}}" bindtap="field">{{item}}</view></view>
+      <block wx:if="{{today}}">
+        <view class="field-tip">{{school.tip}}</view>
+        <block wx:if="{{school.active==='英语'}}">
+          <view class="ear-entry" data-id="ear" bindtap="english">♫　英语磨耳朵<text>{{listening?'已听完 ✓':'情景连听　›'}}</text></view>
+          <view class="study-tools"><view data-id="read" bindtap="english">单词跟读 · 听写</view><view wx:if="{{level!=='preschool'}}" data-id="tutorial" bindtap="shelf">英语微课 ›</view></view>
+        </block>
+        <view wx:elif="{{level!=='preschool'}}" class="daily-guide" bindtap="shelf" data-id="books">{{school.active}}课本讲解<text>{{school.active==='语文'?'按主题读课文':'按知识点学习'}} ›</text></view>
+      </block>
       <view class="books">
-        <view class="journey book volume-{{index}}" wx:for="{{lessons}}" wx:key="id" data-id="{{item.id}}" bindtap="practice">
+        <view class="journey book volume-{{index}}" wx:for="{{school.items}}" wx:key="id" data-id="{{item.id}}" bindtap="practice">
           <view class="line"><image class="badge" src="/art/{{index===0?'leaf':index===1?'books':index===2?'apple':'orb'}}.png"/><text class="muted">{{item.done?today?'再练':'已记录':today?'↗':'未完成'}}</text></view>
           <view class="description">{{item.name}}<view class="muted">{{item.hint}}</view></view>
         </view>
       </view>
+      <view class="study-tools" wx:if="{{today}}"><view bindtap="shelf" data-id="errors">错题本 · {{outstanding}} 题　›</view><view wx:if="{{level==='grade5'}}" bindtap="practice" data-id="rotate">本周安排　›</view></view>
       <button class="extra" wx:if="{{today}}" data-id="study" bindtap="open">＋ 记录阅读或自主学习</button>
     </block>
     <view class="line section">

@@ -63,6 +63,7 @@ Page({
         ({ diary: "leaf", quote: "books", extra: "orb" })[F.kind(id)] || id;
       this.setData({
         ...m,
+        school: Companion.academy(m),
         rows: m.rows.map((t) => ({ ...t, icon: icon(t.id) })),
         records: m.records.map((r) => ({
           ...r,
@@ -183,6 +184,10 @@ Page({
       },
     });
   },
+  field(e) {
+    Companion.selectField(this.data.profile, e.currentTarget.dataset.id);
+    this.refresh();
+  },
   shelf(e) {
     wx.navigateTo({
       url:
@@ -216,6 +221,7 @@ Page({
     const id = Daily.isSubject(profile, course)
       ? "grade3"
       : Daily.level(profile);
+    Companion.selectField(profile, Companion.field(course));
     this.setData({ tab: "study" });
     this.refresh();
     wx.navigateTo({

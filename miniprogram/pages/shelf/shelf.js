@@ -2,6 +2,7 @@ const C = require("../../utils/companion");
 const Daily = require("../../utils/daily");
 Page({
   data: {
+    theme: "全部",
     terms: ["上册", "下册"],
     subjects: C.subjects,
     statuses: ["待复习", "已掌握"],
@@ -17,7 +18,7 @@ Page({
     this.setData({
       profile,
       mode: mode === "tutorial" ? "books" : mode,
-      subject: mode === "tutorial" ? "英语" : "语文",
+      subject: mode === "tutorial" ? "英语" : C.activeField(profile),
       errors: mode === "errors",
     });
     wx.setNavigationBarTitle({
@@ -35,19 +36,27 @@ Page({
   list(scroll = true) {
     this.onHide();
     const { profile, mode, term, subject, status } = this.data;
+    const books = C.list(profile, mode, term, subject, status === "已掌握");
     this.setData({
-      rows: C.list(profile, mode, term, subject, status === "已掌握")
+      edition: books[0]?.edition || "",
+      themes:
+        mode === "errors"
+          ? []
+          : ["全部", ...new Set(books.map(C.theme).filter(Boolean))],
+      rows: books
         .map((r, i) => ({
           ...r,
           number: i + 1,
+          theme: mode === "errors" ? "" : C.theme(r),
           progress: mode === "errors" ? C.progress(r, Daily.date()) : "",
         }))
         .filter(
           (r) =>
             mode === "errors" ||
-            (r.topic + r.guide + r.example)
-              .toLowerCase()
-              .includes(this.data.search.trim().toLowerCase()),
+            ((this.data.theme === "全部" || r.theme === this.data.theme) &&
+              (r.theme + r.topic + r.guide + r.example)
+                .toLowerCase()
+                .includes(this.data.search.trim().toLowerCase())),
         ),
       q: null,
       pick: -1,
@@ -56,7 +65,8 @@ Page({
   },
   filter(e) {
     const { field, id } = e.currentTarget.dataset;
-    this.setData({ [field]: id, search: "" });
+    if (field === "subject") C.selectField(this.data.profile, id);
+    this.setData({ theme: "全部", [field]: id, search: "" });
     this.list();
   },
   wordReplay(e) {

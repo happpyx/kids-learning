@@ -178,6 +178,7 @@ function deck(m) {
   const p = m.pet,
     buddy = Companion.pet(profile);
   const study = tab === "study";
+  const school = study && Companion.academy(m);
   const art = study
     ? "library"
     : tab === "pet"
@@ -197,7 +198,7 @@ function deck(m) {
     return `<div class="expanse">${scene}<section class="contents">
   <div class="headline"><h2>${buddy.name} <span>${buddy.kind}</span></h2><b>Lv.${p.level} · ${p.mood}</b></div>
   <div class="growth"><progress max="30" value="${p.xp}" aria-label="成长值"></progress><small>${p.xp} / 30</small></div>
-  ${Companion.bound(profile) ? `<p class="guide">已认领 · ${buddy.name} 是你的专属灵宠</p>` : `<div class="pet-pick">${Companion.pets.map((b) => `<button class="pet-item ${b.id === buddy.id ? "chosen" : ""}" aria-pressed="${b.id === buddy.id}" data-do="adopt" data-id="${b.id}"><img class="portrait" alt="" src="art/${b.id}.jpg">认领${b.name}</button>`).join("")}</div><small>上方为预览。点选并确认后不能更换，保留等级和积分。</small>`}
+  ${Companion.bound(profile) ? `<p class="guide">已认领 · ${buddy.name} 是你的专属灵宠</p>` : `<div class="pet-pick">${Companion.pets.map((b) => `<button class="pet-item ${b.id === buddy.id ? "chosen" : ""}" aria-pressed="${b.id === buddy.id}" data-do="adopt" data-id="${b.id}"><img class="portrait" alt="" src="art/${b.id}.jpg">${b.kind}<br>认领${b.name}</button>`).join("")}</div><small>上方为预览。点选并确认后不能更换，保留等级和积分。</small>`}
   <div class="nest">
     <p aria-live="polite">${notice || "喂过 " + p.feeds + " 次灵果，陪玩 " + p.plays + " 次"}</p>
     <div class="care">${p.care.map((a) => `<button class="primary" data-do="care" data-id="${a.id}" ${!Companion.bound(profile) || p.balance < a.cost ? "disabled" : ""}>${icon(a.id === "feed" ? "apple" : "orb")}<b>${a.name}</b><small>${a.cost} 积分</small></button>`).join("")}</div>
@@ -218,9 +219,9 @@ function deck(m) {
     ${m.today && !study && m.revisit ? `<button class="daily-guide" data-do="revisit" data-id="${m.revisit}">${m.revisit} 有打卡待修改<span>去查看 ›</span></button>` : ""}
     ${m.today && Companion.due(profile, day) ? `<button class="daily-guide" data-do="shelf" data-id="errors">错题回顾 · 今天复习 ${Companion.due(profile, day)} 题<span>去订正 ›</span></button>` : ""}
     ${!study && m.today ? `<button class="daily-guide" data-do="lesson" data-id="${m.featured.id}">学习 ${m.completed}/${m.goal} · ${m.featured.name}<span>${m.completed >= m.goal ? "已达标" : "去学习"} ›</span></button>` : ""}
-    ${study && m.today ? '<button class="ear-entry" data-do="ear">♫　英语磨耳朵<span>' + (m.listening ? "已听完 ✓" : "情景连听　›") + '</span></button><div class="study-tools"><button data-do="follow">单词跟读 · 听写</button>' + (Daily.level(profile) === "preschool" ? '<button data-do="lesson" data-id="english">看图学英语</button>' : '<button data-do="tutorial">英语微课　›</button>') + "</div>" + studyTools(profile) : ""}
+    ${study ? studyTools(m, school) : ""}
     <div class="journey ${study ? "books" : "trail"}">
-    ${(study ? m.lessons : m.rows)
+    ${(study ? school.items : m.rows)
       .map(
         (t, i) => `
       <button class="gate ${t.done || t.count ? "sealed" : ""}" data-do="${study ? "lesson" : t.id === "dictation" ? "dictation" : "new"}" data-id="${t.id}" ${m.today ? "" : "disabled"}>
@@ -229,6 +230,7 @@ function deck(m) {
       <em class="${t.done || t.count ? "checked" : ""}">${t.status || (t.done ? (m.today ? "再练" : "已记录") : t.count ? (t.id === "dictation" ? "✓ 再练" : "✓ 已打卡") : !m.today ? "未完成" : study ? "↗" : "去打卡")}</em></button>`,
       )
       .join("")}</div>
+    ${study && m.today ? `<div class="study-tools"><button data-do="shelf" data-id="errors">错题本 · ${Companion.entries(profile).filter((t) => !t.mastered).length} 题　›</button>${m.level === "grade5" ? '<button data-do="lesson" data-id="rotate">本周安排　›</button>' : ""}</div>` : ""}
     ${study && m.today ? '<button class="lesson extra" data-do="new" data-id="study">＋ 记录阅读或自主学习</button>' : ""}
     </section>
   </div>
@@ -449,6 +451,10 @@ document.addEventListener("click", async (e) => {
       Companion.choose(profile, id);
       notice = "";
       break;
+    case "field":
+      Companion.selectField(profile, id);
+      break;
+    case "theme":
     case "shelf":
     case "shelf-back":
     case "subject":
@@ -546,6 +552,7 @@ document.addEventListener("click", async (e) => {
       voice.play().catch(() => (el.textContent = "播放失败，点此重试"));
       return;
     case "lesson":
+      Companion.selectField(profile, Companion.field(id));
       subjectLesson = Daily.isSubject(profile, id);
       tab = "study";
       Daily.start(profile, id, S, handle);

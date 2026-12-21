@@ -609,3 +609,12 @@ page .entry-form.panel {
 .spell,.theme-pick{display:block;padding:0 14px;margin:14px auto;background:white;font-size:17px;border:1px solid #bfdad5;box-sizing:border-box;border-radius:15px;height:54px;line-height:52px;width:100%}
 .picturepick button{flex:1;font-size:40px;background:white;border-radius:20px;line-height:84px;padding:0}
 .sounderror{color:#9a3c18;font-size:14px}
+.fields{display:flex;gap:5px;background:#efe6d5;border-radius:18px;padding:5px;margin:14px 0 8px}
+.fields .field{flex:1;font-weight:800;font-size:17px;color:#765337;background:transparent;border-radius:14px;line-height:42px;padding:0}
+.fields .field.current{background:#20685c;color:#fff;box-shadow:0 3px 7px #17584428}
+.field-tip{font-size:14px;line-height:1.6;color:#735535;margin:10px 3px}
+.filters.theme{flex-wrap:wrap;gap:6px}
+.filters.theme .pill-filter{flex:none;font-size:13px;padding:7px 11px}
+.pet-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pet-item .portrait{height:76px}
+.books .book:last-child:nth-child(odd){width:100%}
