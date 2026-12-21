@@ -36,9 +36,9 @@ function renderPreschoolGame() {
 }
 
 function renderPreschool() {
-  return `<div class="pre-page">${banner}
+  return `<div class="pre-page">
     <div class="pre-header">
-      <div class="pre-title-wrap"><span class="pre-title">开心玩</span><span class="pre-sub">今天的星星：${S.stars} ⭐</span></div>
+      <div class="pre-title-wrap"><span class="pre-title">开心玩</span><span class="pre-sub">本次星星：${S.stars} ⭐</span></div>
       <div class="pre-avatar">小</div>
     </div>
     <div class="game-grid">
@@ -47,7 +47,7 @@ function renderPreschool() {
       <div class="game-card game-card--green" data-act="open-game" data-v="count"><div class="game-icon">数</div><span class="game-name">数苹果</span><span class="game-desc">10 以内加减启蒙</span></div>
       <div class="game-card game-card--blue" data-act="open-game" data-v="english"><div class="game-icon">A</div><span class="game-name">英语听一听</span><span class="game-desc">看图选单词</span></div>
     </div>
-    <div class="tip-card"><span class="tip-title">家长小贴士</span><span class="tip-text">识字快破百了，别只堆新字。拼音“会读不会拼”是当前重点，多玩“拼一拼”就通了。</span></div>
+
     ${S.currentGame ? renderPreschoolGame() : ""}
   </div>`;
 }

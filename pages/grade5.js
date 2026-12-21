@@ -56,13 +56,13 @@ function renderGrade5Workspace() {
 }
 
 function renderGrade5() {
-  return `<div class="g5-page">${banner}
+  return `<div class="g5-page">
     <div class="g5-header">
       <div><span class="g5-title">安静模式</span><span class="g5-sub">全屏单任务 · 一次一道 · 无弹窗无音效</span></div>
       <div class="g5-avatar">五</div>
     </div>
     <div class="mode-tabs">${S.modes.map((m) => `<div class="mode-tab ${S.mode === m.key ? "mode-tab--active" : ""}" data-act="switch-mode" data-v="${m.key}">${m.name}</div>`).join("")}</div>
     <div class="workspace">${renderGrade5Workspace()}</div>
-    <div class="tip-card"><span class="tip-title">关键：互动是手和脑的互动</span><span class="tip-text">不是花哨动画和音效——后者恰恰破坏她要的安静。答对轻微反馈，答错给提示不报错音，错题自动进本子周末回顾。</span></div>
+
   </div>`;
 }
