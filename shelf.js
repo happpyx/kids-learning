@@ -1,5 +1,6 @@
 const shelf = {
   mode: "",
+  search: "",
   term: "上册",
   subject: "语文",
   mastered: false,
@@ -25,12 +26,12 @@ function showShelf() {
       ? filters("status", ["待复习", "已掌握"], mastered ? "已掌握" : "待复习")
       : filters("term", ["上册", "下册"], term) +
         filters("subject", Companion.subjects, subject) +
-        `<p class="booknote">${rows[0].edition} · 常见知识点原创讲练</p>`;
+        `<p class="booknote">${rows[0].edition} · 共 ${rows.length} 讲 · 配音微课</p><input type="search" class="findlesson" placeholder="在本册搜索课名或知识点" aria-label="搜索本册课名或知识点" value="${text(shelf.search)}"><p hidden class="nomatch">没有找到，试试更短的关键词。</p>`;
     html +=
       rows
         .map(
           (r, i) =>
-            `<button class="entry-card" data-do="chapter" data-id="${i}"><small>${errors ? text(r.subject) + " · " + text(r.day) + " · 错 " + r.times + " 次" : "第 " + (i + 1) + " 讲"}</small><strong>${text(errors ? r.stem : r.topic)}　›</strong></button>`,
+            `<button class="entry-card" data-do="chapter" data-id="${i}"><small>${errors ? text(r.subject) + " · " + text(r.day) + " · 错 " + r.times + " 次" : r.extra ? "拓展练习" : r.variant ? "其他版次选文" : "第 " + (i + 1) + " 讲"}</small><strong>${text(errors ? r.stem : r.topic)}　›</strong></button>`,
         )
         .join("") ||
       `<p class="guide">${mastered ? "重做答对的题会出现在这里。" : "暂无待复习的错题，去书院练一练吧。"}</p>`;
@@ -38,13 +39,34 @@ function showShelf() {
       html += `<a class="source" href="${Companion.platform}" target="_blank" rel="noopener noreferrer">国家中小学智慧教育平台 · 同步课堂 ↗</a>`;
   } else {
     if (!errors)
-      html += `<small>${q.edition} · ${q.subject}${q.term}</small><h2>${q.topic}</h2><div class="guide">${q.guide}</div><div class="worked"><strong>一起读例子</strong>${q.example}</div>`;
+      html += `<small>${q.edition} · ${q.subject}${q.term}</small><h2>${q.topic}</h2><video class="micro" aria-label="${q.topic}讲解" controls playsinline preload="metadata" src="clips/${q.clip}.mp4"></video><small>原创配音微课 · 配合手边课本阅读</small><div class="guide"><strong>抓住重点</strong>${q.guide}</div><div class="worked"><strong>一起读例子</strong>${q.example}</div><div class="guide"><strong>动手练一练</strong>${q.task}</div>`;
     html += `<div class="worked"><strong>${errors ? "再试一次" : "随堂练习"}</strong>${text(q.stem)}
   ${q.options.map((o, i) => `<button class="bookopt ${pick < 0 ? "" : i === q.answer ? "right" : i === pick ? "wrong" : ""}" data-do="attempt" data-id="${i}" ${pick < 0 ? "" : "disabled"}>${text(String(o))}</button>`).join("")}</div>`;
     if (pick >= 0)
       html += `<div class="explain" role="status"><strong>${pick === q.answer ? (errors ? "已掌握" : "答对了") : "已收进错题本"} · ${text(String(q.options[q.answer]))}</strong>${errors ? "上次选了 " + text(q.choice) + "。" : ""}${text(q.why)}</div><button class="bookopt right" data-do="${errors ? "shelf-back" : "save-book"}">${errors ? "返回错题本" : "记录本次学习"}</button>`;
   }
+  const playing = pick >= 0 && root.querySelector("video.micro");
+  if (playing) playing.pause();
   root.innerHTML = '<section class="shelf">' + html + "</section>";
+  const input = root.querySelector(".findlesson");
+  if (input) {
+    input.oninput = () => {
+      shelf.search = input.value;
+      const key = input.value.trim().toLowerCase();
+      let hits = 0;
+      root.querySelectorAll(".entry-card").forEach((el, i) => {
+        const r = rows[i];
+        el.hidden = !(r.topic + r.guide + r.example)
+          .toLowerCase()
+          .includes(key);
+        if (!el.hidden) hits++;
+      });
+      root.querySelector(".nomatch").hidden = hits > 0;
+    };
+    input.oninput();
+  }
+  if (playing && root.querySelector("video.micro"))
+    root.querySelector("video.micro").replaceWith(playing);
   if (pick >= 0)
     root
       .querySelector(".shelf")
@@ -55,7 +77,13 @@ function shelfAction(action, id) {
   const s = shelf;
   switch (action) {
     case "shelf":
-      Object.assign(s, { mode: id, mastered: false, q: null, pick: -1 });
+      Object.assign(s, {
+        mode: id,
+        search: "",
+        mastered: false,
+        q: null,
+        pick: -1,
+      });
       break;
     case "shelf-back":
       if (!s.q) return home();
@@ -64,6 +92,7 @@ function shelfAction(action, id) {
       break;
     case "term":
     case "subject":
+      s.search = "";
       s[action] = id;
       break;
     case "status":

@@ -888,3 +888,26 @@ button {
   background: #ffe3d4;
   color: #8d3618;
 }
+.micro {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #153e38;
+  border-radius: 16px;
+  margin: 14px 0 6px;
+}
+.findlesson {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #ccded9;
+  border-radius: 13px;
+  background: #fff;
+  padding: 0 14px;
+  height: 46px;
+  font-size: 15px;
+  margin: 12px 0;
+}
+.entry-card[hidden] {
+  display: none;
+}
