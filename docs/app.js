@@ -100,7 +100,7 @@ function deck(m) {
   const p = m.pet;
   if (tab === "pet")
     return `
- <section class="land ${p.fed ? "fed" : ""}"><div>青丘 · 九尾狐</div><strong>小九</strong><span>Lv.${p.level} · ${p.mood}</span></section>
+ <section class="land companion ${p.fed ? "fed" : ""}"><div>青丘 · 九尾狐</div><strong>小九</strong><span>Lv.${p.level} · ${p.mood}</span></section>
  <h2>灵宠小筑 <small>成长值 ${p.xp} / 30</small></h2>
  <div class="list nest">
  <progress max="30" value="${p.xp}"></progress>
@@ -113,18 +113,21 @@ function deck(m) {
  ${p.ledger.map((r) => `<article><div>${r.name}<small>${r.day}</small></div><b>${r.delta}</b></article>`).join("") || "<p>完成第一项任务，给小九换颗灵果吧</p>"}</div>`;
   const study = tab === "study";
   return `
- <section class="land"><div>${study ? "昆仑书院" : "青丘 · " + (m.today ? "今日" : "当日") + "打卡"}</div>
+ <section class="land ${study ? "academy" : "mission"}">
+ <div class="where">${study ? "昆仑书院" : m.count === m.total ? "全部点亮" : "青丘探险"}</div>
  <strong>${study ? m.completed : m.count} <small>${study ? "条学习记录" : "/ " + m.total + " 项"}</small></strong>
- <p>${study ? (m.completed ? "积少成多，继续探索" : "选一课，开始吧") : m.count === m.total ? "任务全部完成！" : "小九陪你一起成长"}</p>
+ ${study ? "" : `<div class="stars" aria-hidden="true">${m.rows.map((_, i) => '<span class="' + (i < m.count ? "lit" : "") + '">★</span>').join("")}</div>`}
  </section>
- <h2>${study ? "分龄练习" : m.today ? "今日任务" : "打卡回顾"}<small>${study ? "每日首次记录 +10" : "每项首次 +10"}</small>${!m.today ? '<button data-do="today">回到今天</button>' : ""}</h2>
- <div class="journey">${(study ? m.lessons : m.rows)
+ <h2 class="map-label">${study ? "分龄练习" : m.today ? "今日任务" : "打卡回顾"}<small>${study ? "每日首次记录 +10" : "每项首次 +10"}</small>${!m.today ? '<button data-do="today">回到今天</button>' : ""}</h2>
+ <div class="journey ${study ? "books" : "trail"}">
+ ${study ? "" : `<img class="map-paint" alt="青丘山路穿过书院、鼓楼、茅屋和石桥" src="art/qingqiu-trail.jpg"><span aria-hidden="true" class="fireflies"></span>${m.total === 3 ? '<span class="guide">小九邀你去探险</span>' : ""}`}
+ ${(study ? m.lessons : m.rows)
    .map(
      (t, i) => `
- <button data-do="${study ? "lesson" : "new"}" data-id="${t.id}" ${m.today ? "" : "disabled"}>
- ${study ? "<i>卷" + "一二三四"[i] + "</i>" : icon(t.id)}
+ <button class="slot-${4 - (study ? m.lessons.length : m.total) + i} ${t.done || t.count ? "sealed" : ""}" data-do="${study ? "lesson" : "new"}" data-id="${t.id}" ${m.today ? "" : "disabled"}>
+ ${study ? "<i>卷" + "一二三四"[i] + "</i>" : '<i class="pin">' + (t.count ? "✓" : i + 1) + "</i>"}
  <div><b>${t.name}</b><small>${escapeHTML(study ? t.hint : t.detail)}</small></div>
- <em class="${t.done || t.count ? "checked" : ""}">${t.done ? "再练" : t.count ? "✓ 已打卡" : !m.today ? "未完成" : study ? "进入 ›" : "去打卡"}</em></button>`,
+ <em class="${t.done || t.count ? "checked" : ""}">${t.done ? (m.today ? "再练" : "已记录") : t.count ? "已打卡" : !m.today ? "未完成" : study ? "进入 ›" : "去打卡"}</em></button>`,
    )
    .join("")}</div>
  ${study && m.today ? '<button class="lesson extra" data-do="new" data-id="study">＋ 记录阅读或自主学习</button>' : ""}
@@ -140,9 +143,9 @@ async function home() {
     const m = Daily.summary(day, profile, data.reverse(), tab);
     records = m.records;
     root.innerHTML = `
- <header><b>山海成长记</b><button class="coin" data-do="tab" data-id="pet">✦ ${Math.max(0, m.pet.balance)} 积分</button></header>
- <nav>${m.profiles.map((p) => `<button data-do="child" data-id="${p.id}" aria-pressed="${p.id === profile}">${p.name}</button>`).join("")}</nav>
- ${tab === "pet" ? "" : `<button class="when" data-do="date">${m.today ? "今天" : day.slice(0, 4) + "年"} · ${m.label} ▾</button>`}
+ <header class="skyline"><b>山海成长记</b><button class="coin" data-do="tab" data-id="pet">✦ ${Math.max(0, m.pet.balance)} 积分</button></header>
+ <nav class="profiles">${m.profiles.map((p) => `<button data-do="child" data-id="${p.id}" aria-pressed="${p.id === profile}">${p.name}</button>`).join("")}</nav>
+ ${tab === "pet" ? "" : `<button class="when" data-do="date">${m.today ? m.label : day} ▾</button>`}
  ${deck(m)}
  <footer>照片和记录仅保存在本机，清除数据后将丢失</footer>
  <div class="dock">${m.menus.map((t) => `<button data-do="tab" data-id="${t.id}" aria-pressed="${tab === t.id}">${icon(t.id)}${t.name}</button>`).join("")}</div>`;

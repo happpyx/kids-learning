@@ -1089,3 +1089,393 @@ body {
     padding-inline: 4px;
   }
 }
+
+/* 昆仑书院 */
+.scroll-room {
+  color: #283f3c;
+  background: transparent;
+}
+.scroll-room .hall,
+.scroll-room .game-panel-head {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  padding-left: 18px;
+  border: 1px solid #dab579;
+  border-radius: 16px;
+  background: #fae4c7;
+  box-shadow: 0 3px 0 #ae794334;
+  margin-bottom: 16px;
+}
+.scroll-room .hall-paint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.scroll-room .hall-over,
+.scroll-room .hall-title,
+.scroll-room .hall-sub,
+.scroll-room .game-panel-title {
+  position: relative;
+  color: #703d22;
+  font-weight: 600;
+  font-size: 12px;
+}
+.scroll-room .hall-title,
+.scroll-room .game-panel-title {
+  font:
+    bold 25px/1.3 STKaiti,
+    KaiTi,
+    serif;
+  color: #173f3b;
+  letter-spacing: 3px;
+}
+.scroll-room .game-panel-title {
+  font-size: 18px;
+  letter-spacing: 0;
+  max-width: 40%;
+}
+.scroll-room .game-panel-head {
+  border-radius: 12px;
+  padding-left: 12px;
+}
+.scroll-room .game-panel {
+  border: 2px solid #d6ad6c;
+  border-radius: 21px;
+  background: #fff9ec;
+  box-shadow:
+    inset 0 0 0 4px #fffaed,
+    inset 0 0 0 5px #ebd9b8,
+    0 14px 40px #3a23183b;
+  padding: 16px;
+}
+.scroll-room .game-layer {
+  background: #153c39a8;
+}
+.scroll-room .close-btn {
+  position: absolute;
+  right: 6px;
+  top: 5px;
+  color: #194d46;
+  background: #fffbecf7;
+  padding: 7px 10px;
+  border-radius: 25px;
+  font-size: 13px;
+  font-weight: bold;
+}
+.scroll-room .game-card,
+.scroll-room .task-card,
+.scroll-room .workspace,
+.scroll-room .stat-card {
+  border: 1px solid #dfc69d;
+  border-radius: 14px;
+  background: #fffaf0;
+  box-shadow: 0 3px 0 #ac884123;
+}
+.scroll-room .task-card,
+.scroll-room .workspace {
+  padding: 16px;
+  border-top: 4px solid #ae7438;
+  border-bottom: 4px solid #ae7438;
+  border-radius: 8px;
+}
+.scroll-room .stat-num,
+.scroll-room .ws-title,
+.scroll-room .result-value,
+.scroll-room .pinyin-block--yunmu {
+  color: #185e54;
+}
+.scroll-room .stat-label,
+.scroll-room .section-head-note,
+.scroll-room .progress-text,
+.scroll-room .ws-hint,
+.scroll-room .ws-progress,
+.scroll-room .step-tip,
+.scroll-room .rotate-fixed,
+.scroll-room .game-desc,
+.scroll-room .q-hint,
+.scroll-room .result-label {
+  color: #756044;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.scroll-room .section-head-title,
+.scroll-room .ws-title {
+  font-family: STKaiti, KaiTi, serif;
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+.scroll-room .subject-tab,
+.scroll-room .mode-tab,
+.scroll-room .chip,
+.scroll-room .action-btn-ghost,
+.scroll-room .option-btn {
+  background: #f6e8ce;
+  color: #6f4320;
+  border: 1px solid #e2cca7;
+  border-radius: 12px;
+  padding: 11px 4px;
+  font-weight: 600;
+}
+.scroll-room .chip,
+.scroll-room .action-btn-ghost {
+  padding: 10px 12px;
+}
+.scroll-room .subject-tab--active,
+.scroll-room .mode-tab--active,
+.scroll-room .chip--on,
+.scroll-room .action-btn--primary,
+.scroll-room .action-btn-primary,
+.scroll-room .finish-study,
+.scroll-room .primary,
+.entry-form button[type="primary"] {
+  background: linear-gradient(#267369, #155048);
+  color: #fff7dc;
+  border: 1px solid #18564e;
+  box-shadow:
+    inset 0 0 0 2px #ffffff24,
+    0 3px 0 #113933;
+  border-radius: 12px;
+  font-weight: bold;
+}
+.scroll-room .action-btn,
+.scroll-room .action-btn-g5 {
+  padding: 11px 20px;
+  font-size: 15px;
+}
+.scroll-room .progress-bar {
+  background: #efe3c9;
+  height: 7px;
+}
+.scroll-room .progress-fill {
+  background: linear-gradient(90deg, #ba6626, #edb350);
+}
+.scroll-room .question-text,
+.scroll-room .stem-text {
+  font-size: 17px;
+  line-height: 1.6;
+  color: #2b4039;
+}
+.scroll-room .answer-opt,
+.scroll-room .formula-opt,
+.scroll-room .result-box,
+.scroll-room .stem-box,
+.scroll-room .check-note {
+  padding: 13px 12px;
+  border-radius: 12px;
+  background: #fffcf6;
+  border: 1px solid #e0ccaa;
+  box-shadow: 0 2px 0 #ab87471c;
+}
+.scroll-room .result-box,
+.scroll-room .stem-box,
+.scroll-room .check-note {
+  background: #f7edd9;
+}
+.scroll-room .opt-label {
+  width: 26px;
+  height: 26px;
+  color: #96501e;
+  background: #fff0d6;
+  border-color: #dabb87;
+  font-weight: bold;
+}
+.scroll-room .opt-text,
+.scroll-room .formula-opt-text,
+.scroll-room .q-hint,
+.scroll-room .step-label {
+  font-size: 15px;
+}
+.scroll-room .formula-opt--selected,
+.scroll-room .answer-opt--wrong {
+  background: #ffebe1;
+  border-color: #c55c3e;
+}
+.scroll-room .formula-opt--right,
+.scroll-room .answer-opt--right,
+.scroll-room .option-btn--right {
+  background: #ddf1df;
+  border-color: #378361;
+  color: #154f40;
+}
+.scroll-room .feedback-line {
+  font-size: 15px;
+}
+.scroll-room .fb-wrong,
+.scroll-room .check-note-title,
+.scroll-room .step-label,
+.scroll-room .plus-sign {
+  color: #9b422b;
+}
+.scroll-room .fb-right,
+.scroll-room .rotate-main,
+.scroll-room .check-note-text {
+  color: #215d50;
+}
+.scroll-room .pinyin-block {
+  border: 1px solid #c98435;
+  box-shadow: 0 3px 0 #c98435;
+}
+.scroll-room .pinyin-block--yunmu {
+  border-color: #5a9683;
+  box-shadow: 0 3px 0 #5a9683;
+}
+
+.scroll-room .hall,
+.scroll-room .game-panel-head {
+  aspect-ratio: 3/1;
+}
+#screen .scroll-room {
+  background: transparent;
+}
+#screen .scroll-room .game-layer {
+  backdrop-filter: blur(6px);
+  z-index: 80;
+}
+#screen .scroll-room .game-panel {
+  max-height: 94dvh;
+}
+#screen .scroll-room .game-panel-title {
+  font-size: clamp(15px, 4.5vw, 18px);
+}
+#screen .scroll-room [data-act]:active {
+  transform: translateY(2px);
+}
+#screen .scroll-room .game-panel .primary {
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px;
+}
+#screen .scroll-room .option-btn {
+  min-width: 0;
+}
+#sheet {
+  background: #fff9ec;
+  border: 2px solid #c49250;
+  padding: 22px;
+  box-shadow:
+    inset 0 0 0 4px #fff9ec,
+    inset 0 0 0 5px #e4c99a,
+    0 16px 42px #291e1647;
+  border-radius: 20px;
+}
+#sheet::backdrop {
+  background: #153c398c;
+  backdrop-filter: blur(5px);
+}
+#sheet header {
+  color: #1a4c42;
+  border-bottom: 1px solid #dec6a1;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+#sheet header b {
+  font:
+    700 21px STKaiti,
+    KaiTi,
+    serif;
+  letter-spacing: 1px;
+}
+#sheet header b:before {
+  content: "令";
+  display: inline-block;
+  margin-right: 10px;
+  font-size: 16px;
+  padding: 4px;
+  color: #fff6db;
+  background: #a54024;
+  border-radius: 5px;
+  transform: rotate(-5deg);
+}
+#sheet header button {
+  border: 1px solid #debc8f;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  color: #74431e;
+  background: #fffaf0;
+}
+#sheet label {
+  font-size: 15px;
+  color: #675035;
+  font-weight: 600;
+}
+#sheet input:not([hidden]) {
+  font-size: 16px;
+  border: 1px solid #d6b780;
+  background: #fffef9;
+  border-radius: 10px;
+  color: #233d36;
+  margin-top: 8px;
+  padding: 12px;
+  width: 100%;
+}
+#sheet input[readonly] {
+  font:
+    bold 21px STKaiti,
+    KaiTi,
+    serif;
+  text-align: center;
+  background: #faedd2;
+  border-top: 3px solid #bc8549;
+  border-bottom: 3px solid #bc8549;
+  padding: 22px 6px;
+}
+#sheet .options button,
+#sheet .options label {
+  font-size: 14px;
+  background: #f7ead0;
+  color: #784621;
+  border-radius: 9px;
+  border: 1px solid #e2c89f;
+  padding: 10px;
+}
+#sheet .options label {
+  flex: 1;
+  text-align: center;
+  border: 1px dashed #92805d;
+  padding: 20px 4px;
+}
+#sheet .options label:before {
+  content: "＋";
+  display: block;
+  font-size: 22px;
+}
+#sheet .primary {
+  margin-top: 20px;
+  color: #fff8da;
+  padding: 13px;
+  font-size: 16px;
+  background: linear-gradient(#286f65, #174f47);
+  box-shadow:
+    inset 0 0 0 3px #ffffff29,
+    0 3px 0 #133e37;
+}
+#sheet .options:empty {
+  display: none;
+}
+@media (max-width: 365px) {
+  #screen .scroll-room .hall {
+    padding-left: 10px;
+    gap: 1px;
+  }
+  #screen .scroll-room .game-panel {
+    padding: 13px;
+  }
+  #screen .scroll-room .game-panel-title {
+    max-width: 38%;
+  }
+  #screen .scroll-room .game-panel-head {
+    aspect-ratio: 2.6/1;
+  }
+  #sheet {
+    padding: 18px;
+  }
+}

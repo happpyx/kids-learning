@@ -284,3 +284,261 @@ page {
 .care button[disabled] {
   opacity: 0.55;
 }
+page {
+  padding: 30rpx 28rpx calc(188rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #e1f1de, #fcf2d6 430rpx, #f6e9cf);
+  min-height: 100vh;
+}
+.skyline .heading {
+  letter-spacing: 3rpx;
+  font-size: 44rpx;
+}
+.skyline .coin {
+  background: linear-gradient(#347462, #13483e);
+  box-shadow: 0 4rpx #79522d;
+  color: #ffeda4;
+  border: 4rpx solid #e0ac52;
+  font-weight: bold;
+}
+.tabs {
+  background: #dccba6;
+  padding: 6rpx;
+  border: 2rpx solid #d5b986;
+  border-radius: 48rpx;
+  margin: 24rpx 0 18rpx;
+  color: #5e4d2d;
+}
+.tabs .active,
+.waypoint .pill {
+  background: linear-gradient(#338370, #165449);
+  color: #fff5cb;
+  box-shadow: 0 3rpx 6rpx #6e46145c;
+  border-radius: 45rpx;
+}
+.route-head {
+  margin: 18rpx 0;
+  color: #725032;
+}
+.quests {
+  font-size: 28rpx;
+  color: #784823;
+}
+.map-label {
+  margin: 20rpx 0;
+  color: #705125;
+  font-size: 25rpx;
+}
+.map-label .heading {
+  color: #674c2b;
+  font-size: 27rpx;
+}
+.trail {
+  position: relative;
+  width: 100%;
+  height: 866rpx;
+  overflow: hidden;
+  border-radius: 42rpx;
+  border: 4rpx solid #bc8945;
+  box-shadow:
+    0 7rpx #a97846,
+    0 15rpx 26rpx #79552b30;
+  background: #d6eccf;
+}
+.map-paint {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.waypoint,
+.guide {
+  position: absolute;
+  transform: translateY(-50%);
+  width: 43%;
+  left: 5%;
+  margin: 0;
+  background: linear-gradient(#fffbea, #ffefc5);
+  border: 4rpx solid #ae6c2b;
+  border-radius: 23rpx;
+  box-shadow:
+    inset 0 0 0 4rpx #ffe497,
+    0 6rpx #814528,
+    0 9rpx 16rpx #59442a57;
+  padding: 16rpx 12rpx 30rpx;
+  text-align: center;
+}
+.waypoint .description {
+  font-size: 34rpx;
+  letter-spacing: 2rpx;
+  color: #60370d;
+  padding: 0;
+}
+.waypoint .muted {
+  font-size: 25rpx;
+  color: #715126;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.waypoint .pill {
+  position: absolute;
+  bottom: -26rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8rpx 24rpx;
+  font-size: 25rpx;
+  font-weight: bold;
+  border: 2rpx solid #ffdf84;
+  box-shadow: 0 3rpx #614628;
+  white-space: nowrap;
+}
+.waypoint .pin {
+  position: absolute;
+  top: -20rpx;
+  left: -20rpx;
+  height: 52rpx;
+  width: 52rpx;
+  border-radius: 50%;
+  font-size: 30rpx;
+  line-height: 44rpx;
+  background: #af431e;
+  color: #fff9d8;
+  border: 4rpx solid #ffdf84;
+  font-weight: bold;
+  box-shadow: 0 3rpx #894324;
+}
+.waypoint.sealed {
+  background: #ecffdd;
+  border-color: #16644c;
+  box-shadow:
+    inset 0 0 0 4rpx #b2d88b,
+    0 6rpx #0d5e42;
+}
+.sealed .pin {
+  background: #216d56;
+}
+.sealed .pill {
+  background: #fff6dc;
+  border: 3rpx solid #b4402a;
+  border-radius: 8rpx;
+  color: #a63c22;
+  transform: translateX(-50%) rotate(-6deg);
+}
+.slot-0,
+.guide {
+  top: 16%;
+}
+.slot-1,
+.slot-3 {
+  left: auto;
+  right: 5%;
+  top: 37%;
+}
+.slot-2 {
+  top: 58%;
+}
+.slot-3 {
+  top: 80%;
+}
+.guide {
+  width: 46%;
+  font-weight: bold;
+  color: #194b3c;
+  font-size: 26rpx;
+  border-radius: 42rpx 42rpx 4rpx 42rpx;
+  border-color: #568053;
+  box-shadow: 0 6rpx #295a3f;
+  padding: 20rpx 8rpx;
+}
+.portrait {
+  position: relative;
+  margin: -58rpx auto 8rpx;
+  width: 103rpx;
+  height: 103rpx;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 4rpx solid #dc8a31;
+}
+.guide .portrait image {
+  position: absolute;
+  right: -12rpx;
+  top: 0;
+  width: 224rpx;
+  height: 100rpx;
+}
+.academy,
+.companion {
+  border: 4rpx solid #c19449;
+  box-shadow: 0 6rpx #a3743f;
+}
+.academy {
+  height: 238rpx;
+  margin-bottom: 32rpx;
+}
+.academy .big {
+  font-size: 52rpx;
+}
+.academy::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    #fff2d8 8%,
+    #fff2d8d9 34%,
+    transparent 65%
+  );
+}
+.academy view {
+  z-index: 2;
+}
+.book {
+  border: 2rpx solid #bf914f;
+  border-left: 12rpx double #965529;
+  border-right: 12rpx double #965529;
+  border-radius: 10rpx;
+  padding: 24rpx;
+  box-shadow: 0 6rpx #cb9858;
+  background: linear-gradient(90deg, #f0d298, #fffbeb 6%, #fff4d2 91%, #ecd095);
+}
+.book .scroll {
+  color: #fff1dc;
+  border-radius: 8rpx;
+  background: #ab432b;
+  font-size: 26rpx;
+  padding: 10rpx 13rpx;
+}
+.nest {
+  box-shadow: 0 6rpx #cfaf7c;
+  border: 2rpx solid #d2a354;
+  background: linear-gradient(#fffdf6, #fff3ce);
+}
+.nest .care button {
+  border: 3rpx solid #eab85c;
+  box-shadow: 0 4rpx #774529;
+  background: linear-gradient(#418c73, #175e4e);
+  border-radius: 22rpx;
+}
+.nest .care button:first-child {
+  background: linear-gradient(#dc753a, #ad441c);
+}
+.dock {
+  z-index: 20;
+  background: linear-gradient(#255e54, #103e39);
+  border-top: 5rpx solid #d6a24a;
+  box-shadow: 0 -5rpx 14rpx #382c191f;
+}
+.dock view {
+  color: #f1e5cd;
+}
+.dock .chosen {
+  color: #ffe187;
+}
+.dock .chosen image {
+  box-shadow:
+    0 0 0 5rpx #f8c569,
+    0 0 22rpx #ffd8819c;
+  border-radius: 50%;
+}

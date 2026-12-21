@@ -1,13 +1,12 @@
-<view class="pre-page">
-  <button class="finish-study" bindtap="finishStudy">完成练习后，点这里学习打卡</button>
+<view class="pre-page scroll-room">
+  <view class="study-bar"><text>幼儿园 · 分龄练习</text><button class="finish-study" bindtap="finishStudy">记录学习</button></view>
 
-  <view class="pre-header">
-    <view class="pre-title-wrap">
-      <text class="pre-title">开心玩</text>
-      <text class="pre-sub">本次星星：{{S.stars}} ⭐</text>
+  <view class="hall">
+      <image class="hall-paint" mode="aspectFill" src="/art/kunlun-reader.jpg"/>
+      <text class="hall-over">昆 仑 书 院</text>
+      <text class="hall-title">启蒙林</text>
+      <text class="hall-sub">星星 · {{S.stars}}</text>
     </view>
-    <view class="pre-avatar">小</view>
-  </view>
   <view class="game-grid">
     <view class="game-card game-card--orange" bindtap="onAction" data-act="open-game" data-v="pinyin">
       <view class="game-icon">拼</view>
@@ -17,12 +16,12 @@
     <view class="game-card game-card--pink" bindtap="onAction" data-act="open-game" data-v="literacy">
       <view class="game-icon">字</view>
       <text class="game-name">识字翻翻卡</text>
-      <text class="game-desc">翻卡配对小游戏</text>
+      <text class="game-desc">翻卡认字</text>
     </view>
     <view class="game-card game-card--green" bindtap="onAction" data-act="open-game" data-v="count">
       <view class="game-icon">数</view>
       <text class="game-name">数苹果</text>
-      <text class="game-desc">10 以内加减启蒙</text>
+      <text class="game-desc">看图数一数</text>
     </view>
     <view class="game-card game-card--blue" bindtap="onAction" data-act="open-game" data-v="english">
       <view class="game-icon">A</view>
@@ -35,6 +34,7 @@
     <view class="game-layer">
       <view class="game-panel">
         <view class="game-panel-head">
+          <image class="hall-paint" mode="aspectFill" src="/art/kunlun-reader.jpg"/>
           <text class="game-panel-title">{{S.gameTitle}}</text>
           <text class="close-btn" bindtap="onAction" data-act="close-game">✕ 关闭</text>
         </view>

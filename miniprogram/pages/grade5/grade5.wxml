@@ -1,13 +1,12 @@
-<view class="g5-page">
-  <button class="finish-study" bindtap="finishStudy">完成练习后，点这里学习打卡</button>
+<view class="g5-page scroll-room">
+  <view class="study-bar"><text>五年级 · 分龄练习</text><button class="finish-study" bindtap="finishStudy">记录学习</button></view>
 
-  <view class="g5-header">
-    <view>
-      <text class="g5-title">安静模式</text>
-      <text class="g5-sub">全屏单任务 · 一次一道 · 无弹窗无音效</text>
+  <view class="hall">
+      <image class="hall-paint" mode="aspectFill" src="/art/kunlun-reader.jpg"/>
+      <text class="hall-over">昆 仑 书 院</text>
+      <text class="hall-title">静思堂</text>
+      <text class="hall-sub">潜心读题</text>
     </view>
-    <view class="g5-avatar">五</view>
-  </view>
   <view class="mode-tabs">
     <block wx:for="{{S.modes}}" wx:for-item="m" wx:for-index="i" wx:key="key">
       <view class="mode-tab {{S.mode === m.key ? 'mode-tab--active' : ''}}" bindtap="onAction" data-act="switch-mode" data-v="{{m.key}}">{{m.name}}</view>

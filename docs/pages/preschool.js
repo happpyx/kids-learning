@@ -30,22 +30,25 @@ function renderPreschoolGame() {
       <span class="feedback ${S.englishFeedbackType}">${S.englishFeedback}</span>`;
   }
   return `<div class="game-layer"><div class="game-panel">
-    <div class="game-panel-head"><span class="game-panel-title">${S.gameTitle}</span><span class="close-btn" data-act="close-game">✕ 关闭</span></div>
+    <div class="game-panel-head">
+          <img class="hall-paint" alt="小九在昆仑书院读书" src="art/kunlun-reader.jpg"><span class="game-panel-title">${S.gameTitle}</span><span class="close-btn" data-act="close-game">✕ 关闭</span></div>
     ${body}
     <button class="primary" data-do="game-done">学完了，记录这节课</button>
   </div></div>`;
 }
 
 function renderPreschool() {
-  return `<div class="pre-page">
-    <div class="pre-header">
-      <div class="pre-title-wrap"><span class="pre-title">开心玩</span><span class="pre-sub">本次星星：${S.stars} ⭐</span></div>
-      <div class="pre-avatar">小</div>
+  return `<div class="pre-page scroll-room">
+    <div class="hall">
+      <img class="hall-paint" alt="小九在昆仑书院读书" src="art/kunlun-reader.jpg">
+      <span class="hall-over">昆 仑 书 院</span>
+      <span class="hall-title">启蒙林</span>
+      <span class="hall-sub">星星 · ${S.stars}</span>
     </div>
     <div class="game-grid">
       <div class="game-card game-card--orange" data-act="open-game" data-v="pinyin"><div class="game-icon">拼</div><span class="game-name">拼音拼一拼</span><span class="game-desc">b + a = ba（八）</span></div>
-      <div class="game-card game-card--pink" data-act="open-game" data-v="literacy"><div class="game-icon">字</div><span class="game-name">识字翻翻卡</span><span class="game-desc">翻卡配对小游戏</span></div>
-      <div class="game-card game-card--green" data-act="open-game" data-v="count"><div class="game-icon">数</div><span class="game-name">数苹果</span><span class="game-desc">10 以内加减启蒙</span></div>
+      <div class="game-card game-card--pink" data-act="open-game" data-v="literacy"><div class="game-icon">字</div><span class="game-name">识字翻翻卡</span><span class="game-desc">翻卡认字</span></div>
+      <div class="game-card game-card--green" data-act="open-game" data-v="count"><div class="game-icon">数</div><span class="game-name">数苹果</span><span class="game-desc">看图数一数</span></div>
       <div class="game-card game-card--blue" data-act="open-game" data-v="english"><div class="game-icon">A</div><span class="game-name">英语看图选词</span><span class="game-desc">看图选单词</span></div>
     </div>
 

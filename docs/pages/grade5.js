@@ -56,10 +56,12 @@ function renderGrade5Workspace() {
 }
 
 function renderGrade5() {
-  return `<div class="g5-page">
-    <div class="g5-header">
-      <div><span class="g5-title">安静模式</span><span class="g5-sub">全屏单任务 · 一次一道 · 无弹窗无音效</span></div>
-      <div class="g5-avatar">五</div>
+  return `<div class="g5-page scroll-room">
+    <div class="hall">
+      <img class="hall-paint" alt="小九在昆仑书院读书" src="art/kunlun-reader.jpg">
+      <span class="hall-over">昆 仑 书 院</span>
+      <span class="hall-title">静思堂</span>
+      <span class="hall-sub">潜心读题</span>
     </div>
     <div class="mode-tabs">${S.modes.map((m) => `<div class="mode-tab ${S.mode === m.key ? "mode-tab--active" : ""}" data-act="switch-mode" data-v="${m.key}">${m.name}</div>`).join("")}</div>
     <div class="workspace">${renderGrade5Workspace()}</div>

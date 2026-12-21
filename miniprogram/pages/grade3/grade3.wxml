@@ -1,13 +1,12 @@
-<view class="g3-page">
-  <button class="finish-study" bindtap="finishStudy">完成练习后，点这里学习打卡</button>
+<view class="g3-page scroll-room">
+  <view class="study-bar"><text>三年级 · 分龄练习</text><button class="finish-study" bindtap="finishStudy">记录学习</button></view>
 
-  <view class="g3-header">
-    <view>
-      <text class="g3-title">今天也要加油鸭</text>
-      <text class="g3-sub">本次练习分 {{S.points}}</text>
+  <view class="hall">
+      <image class="hall-paint" mode="aspectFill" src="/art/kunlun-reader.jpg"/>
+      <text class="hall-over">昆 仑 书 院</text>
+      <text class="hall-title">问道阁</text>
+      <text class="hall-sub">练习分 · {{S.points}}</text>
     </view>
-    <view class="g3-avatar">三</view>
-  </view>
   <view class="stats-row">
     <view class="stat-card">
       <text class="stat-num">{{S.correctCount}}</text>
@@ -24,7 +23,7 @@
   </view>
   <view class="section-head">
     <text class="section-head-title">本轮练习</text>
-    <text class="section-head-note">一次连着做完 5 道</text>
+    <text class="section-head-note">共 5 题</text>
   </view>
   <view class="task-card">
     <block wx:if="{{!S.taskFinished}}">

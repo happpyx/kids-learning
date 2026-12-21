@@ -508,3 +508,513 @@ input:not([hidden]) {
 .lesson.extra {
   margin-top: 12px;
 }
+/* 青丘山行 */
+#screen:has(.skyline) {
+  padding: 16px 15px calc(102px + env(safe-area-inset-bottom));
+  position: relative;
+  background: linear-gradient(180deg, #e1f1de 0, #fcf2d6 215px, #f6e9cf 100%);
+  min-height: 100vh;
+}
+body:has(.skyline) {
+  background: #d4e1ce;
+}
+.skyline {
+  margin: 0 1px 12px;
+}
+.skyline b {
+  font-size: 22px;
+  color: #183f37;
+  text-shadow: 0 1px white;
+}
+.skyline b:before {
+  content: "山";
+  font-size: 16px;
+  background: #b34124;
+  outline: 1px solid #f8d89a;
+  outline-offset: -3px;
+  border-radius: 8px 4px 7px 5px;
+  padding: 6px 5px 6px 7px;
+  transform: rotate(-7deg);
+}
+.skyline .coin {
+  font-weight: 700;
+  padding: 6px 13px;
+  border: 2px solid #e0ac52;
+  color: #ffeda4;
+  background: linear-gradient(#347462, #13483e);
+  box-shadow:
+    0 2px #79522d,
+    inset 0 0 0 1px #75592b;
+  font-size: 14px;
+}
+.profiles {
+  background: #dccba6;
+  padding: 3px;
+  box-shadow: inset 0 2px 4px #624c2930;
+  border: 1px solid #d5b986;
+  border-radius: 24px;
+  margin-bottom: 11px;
+}
+.profiles button {
+  color: #5e4d2d;
+  font-weight: 600;
+  border-radius: 22px;
+  padding: 8px 0;
+}
+.profiles button[aria-pressed="true"] {
+  color: #fff5cb;
+  background: linear-gradient(#338370, #165449);
+  box-shadow:
+    inset 0 1px 1px #ffffff63,
+    0 2px 3px #6e46145c;
+}
+#screen > .when {
+  float: right;
+  color: #725032;
+  position: relative;
+  z-index: 2;
+  font-size: 12px;
+  margin: 0;
+  padding: 0 4px;
+  height: 40px;
+}
+.land.mission {
+  background: none;
+  aspect-ratio: auto;
+  border: none;
+  border-radius: 0;
+  padding: 0 0 0 2px;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  height: 40px;
+  gap: 8px;
+  align-items: center;
+  overflow: visible;
+}
+.where {
+  font:
+    700 21px STKaiti,
+    KaiTi,
+    serif;
+  letter-spacing: 1px;
+}
+.mission strong {
+  font:
+    700 18px Georgia,
+    serif;
+}
+.mission small {
+  font-size: 13px;
+}
+.stars {
+  display: flex;
+  gap: 2px;
+  font-size: 17px;
+  line-height: 1;
+  color: #fff4c9;
+  -webkit-text-stroke: 1px #ba8539;
+}
+.stars .lit {
+  color: #ffb717;
+  -webkit-text-stroke-color: #aa5218;
+  text-shadow: 0 1px 2px #cf6b23;
+}
+.journey {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.journey button,
+article div {
+  min-width: 0;
+}
+.map-label {
+  margin: 8px 0 10px;
+  font: 600 13px sans-serif;
+  color: #674c2b;
+}
+.map-label small {
+  font-size: 12px;
+}
+.map-label:before {
+  width: 6px;
+  height: 6px;
+}
+.map-label button {
+  margin-left: 4px;
+}
+.journey.trail {
+  isolation: isolate;
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/5;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 2px solid #bc8945;
+  box-shadow:
+    0 4px 0 #a97846,
+    0 8px 14px #79552b30;
+  background: #d6eccf;
+}
+.trail:after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px #fff4bcad,
+    inset 0 0 14px #65463433;
+  border-radius: 20px;
+}
+.map-paint {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  z-index: -1;
+}
+.trail button,
+.guide {
+  position: absolute;
+  left: 5%;
+  width: 43%;
+  background: linear-gradient(#fffbea, #ffefc5);
+  border: 2px solid #ae6c2b;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 0 0 2px #ffe497,
+    0 3px 0 #814528,
+    0 6px 9px #59442a57;
+  display: block;
+  padding: 9px 7px 15px;
+  color: #60370d;
+  text-align: center;
+  transform: translateY(-50%);
+}
+.trail button:active {
+  transform: translateY(-48%) scale(0.97);
+}
+.trail button:focus-visible {
+  outline: 3px solid #184137;
+  outline-offset: 3px;
+}
+.trail .slot-0,
+.guide {
+  top: 16%;
+}
+.trail .slot-1,
+.trail .slot-3 {
+  left: auto;
+  right: 5%;
+  top: 37%;
+}
+.trail .slot-2 {
+  top: 58%;
+}
+.trail .slot-3 {
+  top: 80%;
+}
+.trail button .pin {
+  position: absolute;
+  top: -11px;
+  left: -11px;
+  min-width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  padding: 0;
+  text-align: center;
+  font:
+    700 15px/24px Georgia,
+    serif;
+  border: 2px solid #ffdd89;
+  color: #fff7d6;
+  background: #b44320;
+  box-shadow:
+    0 1px 0 1px #854426,
+    0 3px 4px #5f3b3547;
+}
+.trail button b {
+  letter-spacing: 1px;
+  font-size: clamp(16px, 4.6vw, 21px);
+}
+.trail button small {
+  margin-top: 3px;
+  font-size: 12px;
+  color: #715126;
+  line-height: 1.4;
+}
+.trail button em {
+  padding: 4px 12px;
+  display: block;
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+  background: linear-gradient(#378b70, #165547);
+  color: #fff7da;
+  border: 1px solid #ffdf84;
+  box-shadow: 0 2px #614628;
+}
+.trail button.sealed {
+  border-color: #16644c;
+  background: #ecffdd;
+  box-shadow:
+    inset 0 0 0 2px #b2d88b,
+    0 3px #0d5e42;
+}
+.trail .sealed .pin {
+  background: #1f7253;
+}
+.trail button.sealed em,
+.books .sealed em {
+  color: #a63c22;
+  background: #fff6dc;
+  border: 2px solid #b4402a;
+  border-radius: 5px;
+  transform: translateX(-50%) rotate(-6deg);
+}
+.trail button:disabled:not(.sealed) em {
+  background: #655f4e;
+}
+.guide {
+  padding: 12px;
+  line-height: 1.5;
+  border-radius: 24px 24px 2px 24px;
+  font-size: 14px;
+  font-weight: bold;
+  width: auto;
+  max-width: 48%;
+  color: #194b3c;
+  border-color: #568053;
+  box-shadow: 0 3px #295a3f;
+}
+.guide:before {
+  content: "";
+  display: block;
+  width: 53px;
+  height: 53px;
+  background: #fff2c9 url(art/qingqiu.jpg) 90% 42% / 235% auto;
+  border-radius: 50%;
+  margin: -34px auto 4px;
+  border: 2px solid #dc8a31;
+  box-shadow: 0 2px 0 #86431f;
+}
+.fireflies {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  left: 48%;
+  top: 28%;
+  background: #fffbac;
+  border-radius: 50%;
+  box-shadow:
+    0 0 8px 3px #ffef85,
+    -96px 22px 6px 2px #fffd96,
+    78px 102px 5px 3px #fffcbf,
+    66px -63px 4px 2px #fffec3,
+    -100px 166px 6px 3px #fffbb7,
+    128px 252px 6px 3px #fff98b;
+  animation: drifting 3s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes drifting {
+  from {
+    opacity: 0.4;
+    transform: translate(0, 4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(6px, -5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fireflies {
+    animation: none;
+  }
+}
+.land.academy {
+  clear: both;
+  background:
+    linear-gradient(90deg, #fff2d8 8%, #fff2d8d9 34%, transparent 65%),
+    url(art/qingqiu-trail.jpg) center top/100% auto;
+  aspect-ratio: 2.9;
+  border: 2px solid #c19449;
+  box-shadow: 0 3px #a3743f;
+}
+.academy .where {
+  font-size: 26px;
+}
+.academy strong {
+  font-size: 22px;
+}
+.academy + .map-label {
+  margin-top: 20px;
+}
+.books {
+  gap: 13px;
+}
+.books button {
+  border: 1px solid #bf914f;
+  border-left: 6px double #965529;
+  border-right: 6px double #965529;
+  border-radius: 5px;
+  padding: 13px 12px;
+  box-shadow:
+    0 3px #cb9858,
+    0 4px 7px #78501e22;
+  background: linear-gradient(90deg, #f0d298, #fffbeb 6%, #fff4d2 91%, #ecd095);
+}
+.books button i {
+  writing-mode: vertical-rl;
+  background: #ab432b;
+  color: white;
+  letter-spacing: 2px;
+  font:
+    600 13px STKaiti,
+    KaiTi,
+    serif;
+  padding: 5px;
+  border: 1px solid #bc623c;
+  border-radius: 4px;
+  outline: 1px solid #ffc480;
+  outline-offset: -3px;
+}
+.books .sealed em {
+  transform: rotate(-6deg);
+}
+.land.companion {
+  border: 2px solid #c99848;
+  box-shadow: 0 3px #875a30;
+  aspect-ratio: 1.88;
+  background-size: auto 100%;
+  background-position: right center;
+}
+.companion strong {
+  font-size: 34px;
+}
+.companion span {
+  border-radius: 16px;
+  background: #245a50;
+  color: #ffecc2;
+  padding: 5px 10px;
+}
+.nest {
+  box-shadow: 0 3px #cfaf7c;
+  border: 1px solid #d2a354;
+  background: linear-gradient(#fffdf6, #fff3ce);
+}
+.nest p {
+  color: #634921;
+  line-height: 1.6;
+}
+.nest progress {
+  height: 16px;
+  accent-color: #cf5e20;
+}
+.nest .care button {
+  border: 2px solid #eab85c;
+  box-shadow: 0 2px 0 #774529;
+  background: linear-gradient(#418c73, #175e4e);
+}
+.nest .care button:first-child {
+  background: linear-gradient(#dc753a, #ad441c);
+}
+.nest .care button:disabled {
+  opacity: 0.65;
+  filter: saturate(0.55);
+}
+.dock {
+  background: linear-gradient(#255e54, #103e39);
+  border-top: 3px solid #d6a24a;
+  box-shadow: 0 -4px 14px #382c191f;
+  padding-top: 8px;
+}
+.dock button {
+  color: #f1e5cd;
+}
+.dock button[aria-pressed="true"] {
+  color: #ffe187;
+}
+.dock button[aria-pressed="true"] img {
+  box-shadow:
+    0 0 0 2px #f8c569,
+    0 0 11px #ffd8819c;
+  border-radius: 50%;
+}
+.dock button[aria-pressed="false"] img {
+  opacity: 0.92;
+  filter: grayscale(0.3);
+}
+@media (max-width: 369px) {
+  #screen:has(.skyline) {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .where {
+    font-size: 17px;
+  }
+  .stars {
+    font-size: 13px;
+  }
+  .mission strong {
+    font-size: 16px;
+  }
+  .land.mission {
+    gap: 4px;
+  }
+  .trail button {
+    padding: 7px 6px 13px;
+  }
+  .trail button small {
+    font-size: 11px;
+  }
+  .trail button em {
+    padding: 3px 10px;
+  }
+  .guide {
+    padding: 9px 5px;
+    font-size: 13px;
+  }
+  .guide:before {
+    margin-top: -22px;
+    width: 42px;
+    height: 42px;
+  }
+  .skyline b {
+    font-size: 19px;
+  }
+}
+.mission .stars span {
+  font: inherit;
+  color: #fff8d6;
+  -webkit-text-stroke: 1px #af8647;
+}
+.mission .stars .lit {
+  color: #ffbc0e;
+  -webkit-text-stroke-color: #a4490d;
+}
+.land.mission:has(.where:first-child) {
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .mission .where {
+    font-size: 18px;
+  }
+  .mission .stars {
+    font-size: 14px;
+    gap: 0;
+  }
+}
+@media (max-width: 365px) {
+  .mission .stars {
+    display: none;
+  }
+  .mission .where {
+    font-size: 16px;
+  }
+}
