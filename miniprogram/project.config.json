@@ -1,0 +1,8 @@
+{
+  "appid": "touristappid",
+  "projectname": "kids-learning",
+  "compileType": "miniprogram",
+  "setting": {
+    "es6": true
+  }
+}

@@ -1,0 +1,86 @@
+<view class="g3-page">
+  <view class="demo-banner">
+    <text class="demo-banner-text">界面演示版 · 所有交互为模拟，数据不会保存</text>
+  </view>
+  <view class="g3-header">
+    <view>
+      <text class="g3-title">今天也要加油鸭</text>
+      <text class="g3-sub">连续打卡 {{S.streak}} 天 · 积分 {{S.points}}</text>
+    </view>
+    <view class="g3-avatar">三</view>
+  </view>
+  <view class="stats-row">
+    <view class="stat-card">
+      <text class="stat-num">{{S.streak}}</text>
+      <text class="stat-label">连续打卡</text>
+    </view>
+    <view class="stat-card">
+      <text class="stat-num">{{S.points}}</text>
+      <text class="stat-label">总积分</text>
+    </view>
+    <view class="stat-card">
+      <text class="stat-num">{{S.doneCount}}/5</text>
+      <text class="stat-label">今日任务</text>
+    </view>
+  </view>
+  <view class="section-head">
+    <text class="section-head-title">今日任务</text>
+    <text class="section-head-note">一次连着做完 5 道</text>
+  </view>
+  <view class="task-card">
+    <block wx:if="{{!S.taskFinished}}">
+      <view class="subject-tabs">
+        <block wx:for="{{SUBJECTS}}" wx:for-item="s" wx:for-index="i" wx:key="key">
+          <view class="subject-tab {{S.activeSubject === s.key ? 'subject-tab--active' : ''}}" bindtap="onAction" data-act="switch-sub" data-v="{{s.key}}">{{s.name}}</view>
+        </block>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width:{{S.progressPercent}}%">
+        </view>
+      </view>
+      <text class="progress-text">第 {{S.currentIndex + 1}} / {{S.questions.length}} 题</text>
+      <view class="question-box">
+        <text class="question-text">{{S.currentQuestion.stem}}</text>
+        <view class="answer-options">
+          <view wx:for="{{S.currentQuestion.options}}" wx:for-item="o" wx:for-index="i" wx:key="*this" class="answer-opt {{S.selected == i ? 'answer-opt--selected' : ''}} {{S.answered && i == S.currentQuestion.answer ? 'answer-opt--right' : ''}} {{S.answered && S.selected == i && i != S.currentQuestion.answer ? 'answer-opt--wrong' : ''}}" bindtap="onAction" data-act="answer" data-v="{{i}}">
+            <text class="opt-label">{{LETTERS[i]}}</text>
+            <text class="opt-text">{{o}}</text>
+          </view>
+        </view>
+      </view>
+      <block wx:if="{{S.answered}}">
+        <view class="feedback-line">
+          <text class="{{S.isCorrect ? 'fb-right' : 'fb-wrong'}}">{{S.feedbackText}}</text>
+        </view>
+      </block>
+      <block wx:if="{{S.answered}}">
+        <view class="action-row">
+          <text class="action-btn action-btn--primary" bindtap="onAction" data-act="next-q">{{S.currentIndex < S.questions.length - 1 ? '下一题' : '完成'}}</text>
+        </view>
+      </block>
+    </block>
+    <block wx:if="{{S.taskFinished}}">
+      <view class="finish-card">
+        <text class="finish-emoji">🎉</text>
+        <text class="finish-title">今日任务完成！</text>
+        <text class="finish-desc">答对 {{S.correctCount}} / {{S.questions.length}} 题，获得 {{S.earned}} 积分</text>
+        <text class="action-btn action-btn--primary" bindtap="onAction" data-act="restart">再来一轮</text>
+      </view>
+    </block>
+  </view>
+  <view class="habit-card">
+    <text class="habit-title">连续打卡 · 本周</text>
+    <view class="week-row">
+      <block wx:for="{{S.week}}" wx:for-item="d" wx:for-index="i" wx:key="day">
+        <view class="week-day {{d.done ? 'week-day--done' : ''}}">
+          <text class="week-check">{{d.done ? '✓' : '·'}}</text>
+          <text class="week-label">{{d.day}}</text>
+        </view>
+      </block>
+    </view>
+  </view>
+  <view class="tip-card">
+    <text class="tip-title">这是最适合出效果的档位</text>
+    <text class="tip-text">专注力好就给成组任务，别做一道弹一次奖励。难度比课本略高一点点，有挑战但不挫败。</text>
+  </view>
+</view>

@@ -1,0 +1,126 @@
+<view class="g5-page">
+  <view class="demo-banner">
+    <text class="demo-banner-text">界面演示版 · 所有交互为模拟，数据不会保存</text>
+  </view>
+  <view class="g5-header">
+    <view>
+      <text class="g5-title">安静模式</text>
+      <text class="g5-sub">全屏单任务 · 一次一道 · 无弹窗无音效</text>
+    </view>
+    <view class="g5-avatar">五</view>
+  </view>
+  <view class="mode-tabs">
+    <block wx:for="{{S.modes}}" wx:for-item="m" wx:for-index="i" wx:key="key">
+      <view class="mode-tab {{S.mode === m.key ? 'mode-tab--active' : ''}}" bindtap="onAction" data-act="switch-mode" data-v="{{m.key}}">{{m.name}}</view>
+    </block>
+  </view>
+  <view class="workspace">
+    <block wx:if="{{S.mode == 'formula'}}">
+      <view class="ws-head">
+        <text class="ws-title">公式速选</text>
+        <text class="ws-progress">{{S.formulaIndex + 1}} / {{S.formulaQuestions.length}}</text>
+      </view>
+      <text class="ws-hint">只看题干，选出该用哪个公式（不用算）</text>
+      <view class="stem-box">
+        <text class="stem-text">{{S.formulaQuestion.stem}}</text>
+      </view>
+      <view class="formula-options">
+        <view wx:for="{{S.formulaQuestion.options}}" wx:for-item="o" wx:for-index="i" wx:key="*this" class="formula-opt {{S.formulaSelected == i ? 'formula-opt--selected' : ''}} {{S.formulaAnswered && i == S.formulaQuestion.answer ? 'formula-opt--right' : ''}}" bindtap="onAction" data-act="pick-formula" data-v="{{i}}">
+          <text class="formula-opt-text">{{o}}</text>
+        </view>
+      </view>
+      <block wx:if="{{S.formulaAnswered}}">
+        <view class="feedback-line">
+          <text class="{{S.formulaCorrect ? 'fb-right' : 'fb-wrong'}}">{{S.formulaFeedback}}</text>
+        </view>
+      </block>
+      <block wx:if="{{S.formulaAnswered}}">
+        <view class="action-row-g5">
+          <text class="action-btn-g5 action-btn-primary" bindtap="onAction" data-act="next-formula">{{S.formulaIndex < S.formulaQuestions.length - 1 ? '下一题' : '完成'}}</text>
+        </view>
+      </block>
+    </block>
+    <block wx:if="{{S.mode == 'read'}}">
+      <view class="ws-head">
+        <text class="ws-title">审题拆题</text>
+        <text class="ws-progress">步骤 {{S.readStep + 1}} / 3</text>
+      </view>
+      <text class="ws-hint">把“读题”这个动作拆开，一步一步来</text>
+      <view class="stem-box">
+        <text class="stem-text">小明有 12 个苹果，吃了 3 个，妈妈又买回来 5 个。现在小明有几个苹果？</text>
+      </view>
+      <block wx:if="{{S.readStep == 0}}">
+        <view class="step-panel">
+          <text class="step-label">第一步：圈出已知条件（可多选）</text>
+          <view class="chip-row">
+            <block wx:for="{{S.chips}}" wx:for-item="c" wx:for-index="i" wx:key="text">
+              <view class="chip {{c.on ? 'chip--on' : ''}}" bindtap="onAction" data-act="chip" data-v="{{i}}">{{c.text}}</view>
+            </block>
+          </view>
+          <text class="step-tip">提示：题目里直接告诉你的数字，都是已知条件</text>
+        </view>
+      </block>
+      <block wx:if="{{S.readStep == 1}}">
+        <view class="step-panel">
+          <text class="step-label">第二步：这道题先求什么？</text>
+          <view class="formula-options">
+            <block wx:for="{{S.step2Options}}" wx:for-item="o" wx:for-index="i" wx:key="*this">
+              <view class="formula-opt" bindtap="onAction" data-act="step2" data-v="{{o}}">
+                <text class="formula-opt-text">{{o}}</text>
+              </view>
+            </block>
+          </view>
+        </view>
+      </block>
+      <block wx:if="{{S.readStep == 2}}">
+        <view class="step-panel">
+          <text class="step-label">第三步：列式并算出答案</text>
+          <view class="formula-opt formula-opt--static">
+            <text class="formula-opt-text">12 − 3 + 5 = ?</text>
+          </view>
+          <view class="chip-row" style="margin-top:12px">
+            <block wx:for="{{S.finalOptions}}" wx:for-item="o" wx:for-index="i" wx:key="*this">
+              <view class="chip" bindtap="onAction" data-act="final" data-v="{{o}}">{{o}}</view>
+            </block>
+          </view>
+        </view>
+      </block>
+      <block wx:if="{{S.readFeedback}}">
+        <view class="feedback-line">
+          <text class="{{S.readOk ? 'fb-right' : 'fb-wrong'}}">{{S.readFeedback}}</text>
+        </view>
+      </block>
+      <view class="action-row-g5">
+        <block wx:if="{{S.readStep > 0}}">
+          <text class="action-btn-g5 action-btn-ghost" bindtap="onAction" data-act="prev-step">上一步</text>
+        </block>
+        <block wx:if="{{S.readStep < 2}}">
+          <text class="action-btn-g5 action-btn-primary" bindtap="onAction" data-act="next-step">下一步</text>
+        </block>
+      </view>
+    </block>
+    <block wx:if="{{S.mode == 'rotate'}}">
+      <view class="ws-head">
+        <text class="ws-title">今日轮换</text>
+      </view>
+      <text class="ws-hint">每天固定语文 10 分钟 + 主科轮换</text>
+      <view class="rotate-list">
+        <block wx:for="{{S.rotation}}" wx:for-item="r" wx:for-index="i" wx:key="day">
+          <view class="rotate-row">
+            <text class="rotate-day">{{r.day}}</text>
+            <text class="rotate-fixed">语文 10′</text>
+            <text class="rotate-main">{{r.main}}</text>
+          </view>
+        </block>
+      </view>
+      <view class="check-note">
+        <text class="check-note-title">强制检查关</text>
+        <text class="check-note-text">做完必须验算（代入 / 估算数量级），过了才算完成。把“快而错”改造成“稳而对”。</text>
+      </view>
+    </block>
+  </view>
+  <view class="tip-card">
+    <text class="tip-title">关键：互动是手和脑的互动</text>
+    <text class="tip-text">不是花哨动画和音效——后者恰恰破坏她要的安静。答对轻微反馈，答错给提示不报错音，错题自动进本子周末回顾。</text>
+  </view>
+</view>

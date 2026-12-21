@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>儿童学习小程序 · 界面预览</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="stage">
+      <div class="preview-head">
+        <h1>儿童学习小程序 · 界面预览</h1>
+        <p>
+          按小程序代码 1:1 复刻 · 点顶部标签切换 · 所有交互可点，数据不会保存
+        </p>
+      </div>
+      <div class="nav-tabs" id="navTabs">
+        <div class="nav-tab on" data-page="index">首页 · 选档案</div>
+        <div class="nav-tab" data-page="preschool">小班 · 开心玩</div>
+        <div class="nav-tab" data-page="grade3">三年级 · 打卡</div>
+        <div class="nav-tab" data-page="grade5">五年级 · 安静模式</div>
+      </div>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen" id="screen"></div>
+      </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="actions.js"></script>
+    <script src="pages/index.js"></script>
+    <script src="pages/preschool.js"></script>
+    <script src="pages/grade3.js"></script>
+    <script src="pages/grade5.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

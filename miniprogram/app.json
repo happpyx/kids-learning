@@ -1,0 +1,11 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/preschool/preschool",
+    "pages/grade3/grade3",
+    "pages/grade5/grade5"
+  ],
+  "window": {
+    "navigationBarTitleText": "儿童学习"
+  }
+}

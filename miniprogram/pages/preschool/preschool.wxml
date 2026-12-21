@@ -1,0 +1,102 @@
+<view class="pre-page">
+  <view class="demo-banner">
+    <text class="demo-banner-text">界面演示版 · 所有交互为模拟，数据不会保存</text>
+  </view>
+  <view class="pre-header">
+    <view class="pre-title-wrap">
+      <text class="pre-title">开心玩</text>
+      <text class="pre-sub">今天的星星：{{S.stars}} ⭐</text>
+    </view>
+    <view class="pre-avatar">小</view>
+  </view>
+  <view class="game-grid">
+    <view class="game-card game-card--orange" bindtap="onAction" data-act="open-game" data-v="pinyin">
+      <view class="game-icon">拼</view>
+      <text class="game-name">拼音拼一拼</text>
+      <text class="game-desc">b + a = ba（八）</text>
+    </view>
+    <view class="game-card game-card--pink" bindtap="onAction" data-act="open-game" data-v="literacy">
+      <view class="game-icon">字</view>
+      <text class="game-name">识字翻翻卡</text>
+      <text class="game-desc">翻卡配对小游戏</text>
+    </view>
+    <view class="game-card game-card--green" bindtap="onAction" data-act="open-game" data-v="count">
+      <view class="game-icon">数</view>
+      <text class="game-name">数苹果</text>
+      <text class="game-desc">10 以内加减启蒙</text>
+    </view>
+    <view class="game-card game-card--blue" bindtap="onAction" data-act="open-game" data-v="english">
+      <view class="game-icon">A</view>
+      <text class="game-name">英语听一听</text>
+      <text class="game-desc">看图选单词</text>
+    </view>
+  </view>
+  <view class="tip-card">
+    <text class="tip-title">家长小贴士</text>
+    <text class="tip-text">识字快破百了，别只堆新字。拼音“会读不会拼”是当前重点，多玩“拼一拼”就通了。</text>
+  </view>
+  <block wx:if="{{S.currentGame}}">
+    <view class="game-layer">
+      <view class="game-panel">
+        <view class="game-panel-head">
+          <text class="game-panel-title">{{S.gameTitle}}</text>
+          <text class="close-btn" bindtap="onAction" data-act="close-game">✕ 关闭</text>
+        </view>
+        <block wx:if="{{S.currentGame == 'pinyin'}}">
+          <text class="q-hint">点一点，把声母和韵母拼起来</text>
+          <view class="pinyin-row">
+            <block wx:for="{{S.shengmu}}" wx:for-item="p" wx:for-index="i" wx:key="*this">
+              <view class="pinyin-block" bindtap="onAction" data-act="pick-sm" data-v="{{p}}">{{p}}</view>
+            </block>
+          </view>
+          <text class="plus-sign">＋</text>
+          <view class="pinyin-row">
+            <block wx:for="{{S.yunmu}}" wx:for-item="p" wx:for-index="i" wx:key="*this">
+              <view class="pinyin-block pinyin-block--yunmu" bindtap="onAction" data-act="pick-ym" data-v="{{p}}">{{p}}</view>
+            </block>
+          </view>
+          <view class="result-box">
+            <text class="result-label">拼出来是：</text>
+            <text class="result-value">{{S.pinyinResult || '？'}}</text>
+            <text class="result-char">{{S.pinyinChar || ''}}</text>
+          </view>
+          <text class="feedback {{S.pinyinFeedbackType}}">{{S.pinyinFeedback}}</text>
+        </block>
+        <block wx:if="{{S.currentGame == 'literacy'}}">
+          <text class="q-hint">点卡片翻过来看看是什么字</text>
+          <view class="flip-card" bindtap="onAction" data-act="flip-card">
+            <text class="flip-card-text">{{S.cardFlipped ? S.cards[S.cardIndex].char : '?'}}</text>
+          </view>
+          <text class="flip-pinyin">{{S.cardFlipped ? S.cards[S.cardIndex].pinyin : '点我翻卡'}}</text>
+          <view class="next-row">
+            <text class="next-btn" bindtap="onAction" data-act="next-card">下一张 →</text>
+          </view>
+        </block>
+        <block wx:if="{{S.currentGame == 'count'}}">
+          <text class="q-hint">数一数，有几个苹果？</text>
+          <view class="apple-row">
+            <block wx:for="{{S.apples}}" wx:for-item="item" wx:for-index="i" wx:key="*this">
+              <text class="apple">🍎</text>
+            </block>
+          </view>
+          <view class="option-row">
+            <block wx:for="{{S.countOptions}}" wx:for-item="n" wx:for-index="i" wx:key="*this">
+              <view class="option-btn {{S.countFeedbackType === 'feedback--right' && n === S.countAnswer ? 'option-btn--right' : ''}}" bindtap="onAction" data-act="pick-count" data-v="{{n}}">{{n}}</view>
+            </block>
+          </view>
+          <text class="feedback {{S.countFeedbackType}}">{{S.countFeedback}}</text>
+        </block>
+        <block wx:if="{{S.currentGame == 'english'}}">
+          <text class="q-hint">看图，选出正确的单词</text>
+          <view class="word-picture">🍎</view>
+          <view class="option-row">
+            <block wx:for="{{S.englishOptions}}" wx:for-item="w" wx:for-index="i" wx:key="*this">
+              <view class="option-btn {{S.englishFeedbackType === 'feedback--right' && w === S.englishAnswer ? 'option-btn--right' : ''}}" bindtap="onAction" data-act="pick-eng" data-v="{{w}}" style="font-size:13px">{{w}}</view>
+            </block>
+          </view>
+          <text class="feedback {{S.englishFeedbackType}}">{{S.englishFeedback}}</text>
+        </block>
+      </view>
+    </view>
+  </block>
+</view>
