@@ -16,26 +16,77 @@ const escapeHTML = (s) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+// Use index keys for the ledger. Only fetch full photos for the open day.
 const db = new Promise((resolve, reject) => {
-  const request = indexedDB.open("kids-learning-diary", 1);
-  request.onupgradeneeded = () =>
-    request.result
-      .createObjectStore("entries", { keyPath: "id" })
-      .createIndex("byDay", ["profile", "day"]);
-  request.onsuccess = () => resolve(request.result);
+  const request = indexedDB.open("kids-learning-diary", 2);
+  request.onupgradeneeded = (e) => {
+    const entries =
+      e.oldVersion === 0
+        ? request.result.createObjectStore("entries", { keyPath: "id" })
+        : request.transaction.objectStore("entries");
+    if (e.oldVersion === 0) entries.createIndex("byDay", ["profile", "day"]);
+    entries.createIndex("ledger", ["profile", "day", "type"]);
+  };
+  request.onblocked = () => {
+    root.textContent = "请关闭其他已打开的旧版成长日记页面，即可继续。";
+  };
+  request.onsuccess = () => {
+    request.result.onversionchange = () => request.result.close();
+    resolve(request.result);
+  };
   request.onerror = () => reject(request.error);
 });
 async function storage(op) {
   const database = await db;
+  const child = profile,
+    selected = day,
+    panel = tab;
   return new Promise((resolve, reject) => {
     const tx = database.transaction("entries", op ? "readwrite" : "readonly");
     const store = tx.objectStore("entries");
-    const req = !op
-      ? store.index("byDay").getAll([profile, day])
-      : typeof op === "string"
-        ? store.delete(op)
-        : store.add(op);
-    tx.oncomplete = () => resolve(req.result);
+    const all = [];
+    if (!op || op.care) {
+      const range = IDBKeyRange.bound([child], [child, []]);
+      const read = store.index("ledger").openKeyCursor(range);
+      read.onsuccess = () => {
+        const cursor = read.result;
+        if (cursor) {
+          const [, date, type] = cursor.key;
+          if (
+            op ||
+            date !== selected ||
+            panel === "pet" ||
+            (panel === "study") !== (type === "study")
+          )
+            all.push({
+              profile: child,
+              day: date,
+              type,
+              id: cursor.primaryKey,
+            });
+          cursor.continue();
+        } else if (op) {
+          try {
+            store.add(Daily.spend(all, child, op.care));
+          } catch (err) {
+            reject(err);
+            tx.abort();
+          }
+        }
+      };
+      if (!op && panel !== "pet") {
+        const q =
+          panel === "study"
+            ? store.index("ledger").getAll([child, selected, "study"])
+            : store.index("byDay").getAll([child, selected]);
+        q.onsuccess = () =>
+          all.push(
+            ...q.result.filter((r) => panel === "study" || r.type !== "study"),
+          );
+      }
+    } else if (typeof op === "string") store.delete(op);
+    else store.add(op);
+    tx.oncomplete = () => resolve(all.sort((a, b) => a.id.localeCompare(b.id)));
     tx.onabort = () => reject(Error("保存失败，请检查本机存储空间"));
   });
 }
@@ -43,25 +94,60 @@ const task = (id) => Daily.tasks.find((t) => t.id === id);
 function icon(id) {
   return '<img class="badge" alt="" src="art/' + id + '.svg">';
 }
+let tab = "daily",
+  notice = "";
+function deck(m) {
+  const p = m.pet;
+  if (tab === "pet")
+    return `
+ <section class="land ${p.fed ? "fed" : ""}"><div>青丘 · 九尾狐</div><strong>小九</strong><span>Lv.${p.level} · ${p.mood}</span></section>
+ <h2>灵宠小筑 <small>成长值 ${p.xp} / 30</small></h2>
+ <div class="list nest">
+ <progress max="30" value="${p.xp}"></progress>
+ <p aria-live="polite">${notice || "喂过 " + p.feeds + " 次灵果，陪玩 " + p.plays + " 次"}</p>
+ <div class="care">${p.care.map((a) => `<button class="primary" data-do="care" data-id="${a.id}" ${p.balance < a.cost ? "disabled" : ""}>${a.name} · ${a.cost} 积分</button>`).join("")}</div>
+ <small>每花 1 积分增长 1 点，满 30 点升一级。</small></div>
+ <h2>积分明细</h2><div class="list">
+ <b>累计获得 ${p.earned}　已用 ${p.spent}</b>
+ <p>每天每类任务首次打卡 +10，学习首次记录 +10。删除最后一条会扣回奖励。${p.balance < 0 ? "已用积分待补回 " + -p.balance + " 分。" : ""}</p>
+ ${p.ledger.map((r) => `<article><div>${r.name}<small>${r.day}</small></div><b>${r.delta}</b></article>`).join("") || "<p>完成第一项任务，给小九换颗灵果吧</p>"}</div>`;
+  const study = tab === "study";
+  return `
+ <section class="land"><div>${study ? "昆仑书院" : "青丘 · " + (m.today ? "今日" : "当日") + "打卡"}</div>
+ <strong>${study ? m.completed : m.count} <small>${study ? "条学习记录" : "/ " + m.total + " 项"}</small></strong>
+ <p>${study ? (m.completed ? "积少成多，继续探索" : "选一课，开始吧") : m.count === m.total ? "任务全部完成！" : "小九陪你一起成长"}</p>
+ </section>
+ <h2>${study ? "分龄练习" : m.today ? "今日任务" : "打卡回顾"}<small>${study ? "每日首次记录 +10" : "每项首次 +10"}</small>${!m.today ? '<button data-do="today">回到今天</button>' : ""}</h2>
+ <div class="journey">${(study ? m.lessons : m.rows)
+   .map(
+     (t, i) => `
+ <button data-do="${study ? "lesson" : "new"}" data-id="${t.id}" ${m.today ? "" : "disabled"}>
+ ${study ? "<i>卷" + "一二三四"[i] + "</i>" : icon(t.id)}
+ <div><b>${t.name}</b><small>${escapeHTML(study ? t.hint : t.detail)}</small></div>
+ <em class="${t.done || t.count ? "checked" : ""}">${t.done ? "再练" : t.count ? "✓ 已打卡" : !m.today ? "未完成" : study ? "进入 ›" : "去打卡"}</em></button>`,
+   )
+   .join("")}</div>
+ ${study && m.today ? '<button class="lesson extra" data-do="new" data-id="study">＋ 记录阅读或自主学习</button>' : ""}
+ <h2>${study ? "学习" : "打卡"}记录 <small>${records.length} 条</small><button data-do="date">查看历史 ›</button></h2>
+ <div class="list">${records.map((r, i) => `<article>${r.photo ? `<button data-do="photo" data-id="${i}"><img class="thumb" alt="查看作业" src="${r.photo}"></button>` : icon(r.type)}<div><b>${escapeHTML(r.title)}${r.minutes ? " · " + r.minutes + " 分钟" : ""}</b><small>${task(r.type).name} · ${r.time}</small></div><button data-do="delete" data-id="${i}">删除</button></article>`).join("") || "<p>还没有记录</p>"}</div>`;
+}
 async function home() {
   practice = false;
   const ticket = ++reading;
   try {
     const data = await storage();
     if (ticket !== reading) return;
-    records = data.reverse();
-    const m = Daily.summary(day, profile, records);
+    const m = Daily.summary(day, profile, data.reverse(), tab);
+    records = m.records;
     root.innerHTML = `
- <header><b><i>✓</i> 成长日记</b><button data-do="date">${m.today ? "今天" : day.slice(0, 4) + "年"} · ${m.label} ▾</button></header>
+ <header><b>山海成长记</b><button class="coin" data-do="tab" data-id="pet">✦ ${Math.max(0, m.pet.balance)} 积分</button></header>
  <nav>${m.profiles.map((p) => `<button data-do="child" data-id="${p.id}" aria-pressed="${p.id === profile}">${p.name}</button>`).join("")}</nav>
- <section class="land"><div>${m.today ? "今日" : "当日"}进度</div><strong>${m.count} <small>/ 4 类</small></strong><p>${["今天，从一件小事开始吧！", "第一步，做得好！", "已经完成一半啦！", "再来一项就集齐啦！", "四项集齐，今天真棒！"][m.count]}</p>
- <div class="bars">${m.rows.map((_, i) => '<span class="' + (i < m.count ? "filled" : "") + '"></span>').join("")}</div></section>
- <h2>${m.today ? "今日任务" : "打卡回顾"}${!m.today ? '<button data-do="today">回到今天</button>' : ""}</h2>
- <div class="tiles">${m.rows.map((t) => `<button data-do="new" data-id="${t.id}" ${m.today ? "" : "disabled"}>${icon(t.id)}<em class="${t.count ? "checked" : ""}">${t.count ? "✓ 已打卡" : m.today ? "＋" : "未打卡"}</em><b>${t.name}</b><span>${escapeHTML(t.detail)}</span></button>`).join("")}</div>
- <h2>打卡记录 <small>${records.length} 条</small><button data-do="date">查看历史 ›</button></h2>
- <div class="list">${records.map((r, i) => `<article>${r.photo ? `<button data-do="photo" data-id="${i}"><img class="thumb" alt="查看作业" src="${r.photo}"></button>` : icon(r.type)}<div><b>${escapeHTML(r.title)}${r.minutes ? " · " + r.minutes + " 分钟" : ""}</b><small>${task(r.type).name} · ${r.time}</small></div><button data-do="delete" data-id="${i}">删除</button></article>`).join("") || "<p>还没有记录</p>"}</div>
- <footer>照片和打卡仅保存在本机浏览器，清除网站数据后将丢失</footer>`;
-  } catch (e) {
+ ${tab === "pet" ? "" : `<button class="when" data-do="date">${m.today ? "今天" : day.slice(0, 4) + "年"} · ${m.label} ▾</button>`}
+ ${deck(m)}
+ <footer>照片和记录仅保存在本机，清除数据后将丢失</footer>
+ <div class="dock">${m.menus.map((t) => `<button data-do="tab" data-id="${t.id}" aria-pressed="${tab === t.id}">${icon(t.id)}${t.name}</button>`).join("")}</div>`;
+  } catch (err) {
+    console.error(err);
     root.textContent = "无法读取记录，请允许浏览器使用本地存储并刷新。";
   }
 }
@@ -69,9 +155,9 @@ function lesson() {
   reading++;
   practice = true;
   root.innerHTML =
-    '<header><button data-do="home">‹ 返回日记</button><b>' +
+    '<header><button data-do="home">‹ 返回书院</button><b>' +
     Daily.profiles[profile] +
-    '</b><button class="primary" data-do="finish">学习打卡</button></header>' +
+    '</b><button class="primary" data-do="finish">记录学习</button></header>' +
     { preschool: renderPreschool, grade3: renderGrade3, grade5: renderGrade5 }[
       profile
     ]();
@@ -96,11 +182,11 @@ async function compress(file) {
 }
 function editor(type, finished) {
   const t = task(type);
+  const fixed = type === "system";
   popup(
     t.name,
     `
- ${type === "study" && !finished ? '<button class="lesson" data-do="lesson">进入' + Daily.profiles[profile] + "练习　›</button>" : ""}
- <form><label>打卡内容<input name="title" maxlength="60" value="${finished ? "分龄练习" : t.options[0]}" required></label>
+ <form><label>${fixed ? "小九布置的今日任务" : "记录内容"}<input name="title" maxlength="60" ${fixed ? "readonly" : ""} value="${fixed ? Daily.mission(day) : finished || t.options[0]}" required></label>
  <div class="options">${t.options.map((s) => '<button type="button" data-do="option">' + s + "</button>").join("")}</div>
  ${type === "sport" ? '<label>运动时长（分钟）<input type="number" name="minutes" min="1" max="1440" required placeholder="实际运动了几分钟？"></label>' : ""}
  ${type === "homework" ? `<div class="options"><label>拍照<input hidden type="file" accept="image/*" capture="environment"></label><label>从相册选择<input hidden type="file" accept="image/*"></label></div><img hidden class="preview" alt="作业预览"><small>每条记录一张照片，请避开姓名和人脸。</small>` : ""}
@@ -169,12 +255,38 @@ document.addEventListener("click", async (e) => {
   if (!el) return;
   const { do: action, id, act, v } = el.dataset;
   if (act) {
+    if (act === "close-game" && profile === "preschool") return home();
     handle(act, v);
+    const done = Daily.completion(profile, S, act);
+    if (done) {
+      day = Daily.date();
+
+      lesson();
+      return editor("study", Daily.course(profile, done)[1]);
+    }
     lesson();
     return;
   }
   switch (action) {
+    case "tab":
+      notice = "";
+      tab = id;
+      day = Daily.date();
+      window.scrollTo(0, 0);
+      break;
+    case "care":
+      busy = true;
+      try {
+        await storage({ care: id });
+        notice = Daily.care.find((a) => a.id === id).message;
+      } catch (err) {
+        notice = err.message;
+      } finally {
+        busy = false;
+      }
+      break;
     case "child":
+      notice = "";
       profile = id;
       try {
         localStorage.setItem("kids-learning-child", id);
@@ -214,12 +326,15 @@ document.addEventListener("click", async (e) => {
     case "close":
       return sheet.close();
     case "lesson":
-      sheet.close();
+      Daily.start(profile, id, S, handle);
       window.scrollTo(0, 0);
       return lesson();
+    case "game-done":
+      day = Daily.date();
+      return editor("study", S.gameTitle);
     case "finish":
       day = Daily.date();
-      return editor("study", true);
+      return editor("study", "分龄练习");
     case "option":
       sheet.querySelector("[name=title]").value = el.textContent;
       return;
