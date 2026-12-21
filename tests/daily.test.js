@@ -96,3 +96,11 @@ test("幼儿园只含三项；学习独立；每类每天只得一次奖励", ()
   assert.equal(Daily.wallet(list.slice(1), child).balance, 0);
   assert.equal(Daily.wallet(list.slice(2), child).balance, -10);
 });
+test("地图地标对应三个模块，进度随档案变化", () => {
+  const today = Daily.date();
+  const list = ["house", "study"].map(type => Daily.record("grade3", today, type, "记录", 0, ""));
+  const map = Daily.summary(today, "grade3", list, "atlas");
+  assert.deepEqual(map.places.map(p => p.id), ["daily", "study", "pet"]);
+  assert.deepEqual(map.places.map(p => p.note), ["打卡 1/4", "学习 1 次", "小九 Lv.1"]);
+  assert.equal(Daily.summary(today, "preschool", list, "atlas").places[0].note, "打卡 0/3");
+});

@@ -1,6 +1,25 @@
-<view wx:if="{{!task}}" class="world world-{{tab}}">
+<view wx:if="{{!task && tab==='atlas'}}" class="atlas" aria-label="山海成长记">
+  <view class="realm">
+    <scroll-view class="pan {{near?'near':''}}" scroll-x="{{near}}" scroll-y="{{near}}" scroll-left="{{panLeft}}" scroll-top="{{panTop}}" show-scrollbar="{{false}}">
+      <view class="terrain">
+        <image class="landscape" src="/art/world.jpg" mode="scaleToFill" bindtap="resetHint"/>
+        <view wx:for="{{places}}" wx:key="id" class="place spot-{{item.id}}" data-id="{{item.id}}" bindtap="menu" aria-role="button">
+          <text class="sign">{{item.name}}</text><text class="stamp">{{item.note}}</text>
+        </view>
+        <view wx:for="{{tales}}" wx:key="title" class="glint star{{index}} {{found['star'+index]?'found':''}}" aria-label="探索{{item.title}}" data-id="{{index}}" bindtap="reveal"><text class="gem">✦</text></view>
+      </view>
+    </scroll-view>
+    <view class="hud">
+      <view class="traveller" bindtap="profilesMenu"><image class="badge" src="/art/logo.png"/>{{names[profile]}} ▾</view>
+      <view class="purse" data-id="pet" bindtap="menu">✦ {{pet.balance>0?pet.balance:0}} 积分</view>
+    </view>
+    <view class="choices" wx:if="{{showChoices}}"><view wx:for="{{profiles}}" wx:key="id" class="option" data-id="{{item.id}}" bindtap="child">{{item.name}}</view></view>
+    <view class="compass"><view class="whisper" bindtap="resetHint">{{hint}}</view><view class="zoom" bindtap="zoom">{{near?'−':'＋'}}</view></view>
+  </view>
+</view>
+<view wx:elif="{{!task}}" class="world world-{{tab}}">
   <view class="line skyline">
-    <view class="brand"><image src="/art/logo.png"/>山海成长记</view>
+    <view class="to-map" data-id="atlas" bindtap="menu">‹ 山海地图</view>
     <text class="coin" data-id="pet" bindtap="menu">✦ {{pet.balance>0?pet.balance:0}} 积分</text>
   </view>
   <view class="line switcher">

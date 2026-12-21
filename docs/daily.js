@@ -5,6 +5,11 @@ const Daily = (() => {
     grade3: "三年级",
     grade5: "五年级",
   };
+  const tales = [
+    { title: "云海", story: "传说昆仑山高入云端，西王母就住在这里。" },
+    { title: "溪流", story: "青丘山是英水的源头，顺着水流能到南边的湖泽。" },
+    { title: "荷塘", story: "英水里藏着赤鱬，它长着鱼的身体，叫声却像鸳鸯。" },
+  ];
   const tasks = [
     { id: "system", name: "系统任务", options: [] },
     {
@@ -221,6 +226,20 @@ const Daily = (() => {
     return {
       tab,
       menus,
+      places: [
+        {
+          id: "daily",
+          name: "青丘历练",
+          note:
+            "打卡 " + rows.filter((r) => r.count).length + "/" + rows.length,
+        },
+        {
+          id: "study",
+          name: "昆仑书院",
+          note: completed ? "学习 " + completed + " 次" : "每日学习",
+        },
+        { id: "pet", name: "灵宠谷", note: "小九 Lv." + pet.level },
+      ],
       lessons,
       completed,
       pet,
@@ -264,6 +283,7 @@ const Daily = (() => {
     };
   }
   return {
+    tales,
     care,
     wallet,
     spend,
