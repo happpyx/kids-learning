@@ -1,3 +1,4 @@
+const Eba = require("../../utils/eba");
 const F = require("../../utils/family");
 const Companion = require("../../utils/companion");
 const Daily = require("../../utils/daily");
@@ -67,6 +68,7 @@ Page({
         ({ diary: "leaf", quote: "books", extra: "orb" })[F.kind(id)] || id;
       this.setData({
         ...m,
+        journey: Eba.pending(profile, today),
         rows: m.rows.map((t) => ({ ...t, icon: icon(t.id) })),
         records: m.records.map((r) => ({
           ...r,
@@ -111,7 +113,10 @@ Page({
   },
   english(e) {
     if (!this.data.today) return;
-    const mode = e.currentTarget.dataset.id === "ear" ? "ear" : "read";
+    const mode =
+      e.currentTarget.dataset.id === "dictation"
+        ? "words"
+        : e.currentTarget.dataset.id;
     wx.navigateTo({
       url:
         "/pages/english/english?profile=" + this.data.profile + "&mode=" + mode,
@@ -217,6 +222,7 @@ Page({
     if (!this.data.today) return;
     const profile = this.data.profile,
       course = e.currentTarget.dataset.id;
+    if (/^english5?$/.test(course)) return this.english(e);
     const id = Daily.isSubject(profile, course) ? "grade3" : profile;
     this.setData({ tab: "study" });
     this.refresh();

@@ -28,6 +28,12 @@ Page({
   },
   onAction(event) {
     const { act, v } = event.currentTarget.dataset;
+    if (["switch-sub", "open-game"].includes(act) && /^english5?$/.test(v))
+      return wx.navigateTo({
+        url:
+          "/pages/english/english?mode=lesson&profile=" +
+          (this.profile || "preschool"),
+      });
     require("../../utils/companion").capture(
       this.profile || "grade3",
       S,

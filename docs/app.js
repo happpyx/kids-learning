@@ -64,7 +64,7 @@ async function storage(op) {
             op ||
             date !== selected ||
             panel === "pet" ||
-            (panel === "study") !== (type === "study")
+            (!["study", "dictation"].includes(type) && panel === "study")
           )
             all.push({
               profile: child,
@@ -84,14 +84,15 @@ async function storage(op) {
         }
       };
       if (!op && panel !== "pet") {
-        const q =
-          panel === "study"
-            ? store.index("ledger").getAll([child, selected, "study"])
-            : store.index("byDay").getAll([child, selected]);
-        q.onsuccess = () =>
-          all.push(
-            ...q.result.filter((r) => panel === "study" || r.type !== "study"),
-          );
+        if (panel === "study") {
+          for (const category of ["study", "dictation"]) {
+            const q = store.index("ledger").getAll([child, selected, category]);
+            q.onsuccess = () => all.push(...q.result);
+          }
+        } else {
+          const q = store.index("byDay").getAll([child, selected]);
+          q.onsuccess = () => all.push(...q.result);
+        }
       }
     } else if (op.manage) {
       const blocked = new Set();
@@ -108,7 +109,7 @@ async function storage(op) {
         if (!c) return;
         const [profile, day, type] = c.key;
         if (day >= start && !blocked.has(c.primaryKey)) {
-          if (type === "sport" || type === "study") {
+          if (type === "sport" || type === "study" || type === "dictation") {
             const q = store.get(c.primaryKey);
             q.onsuccess = () => all.push(q.result);
           } else all.push({ profile, day, type, id: c.primaryKey });
@@ -148,6 +149,7 @@ function deck(m) {
   const p = m.pet,
     buddy = Companion.pet(profile);
   const study = tab === "study";
+  const journey = Eba.pending(profile, day);
   const art = study
     ? "library"
     : tab === "pet"
@@ -188,7 +190,8 @@ function deck(m) {
     ${m.today && !study && m.revisit ? `<button class="daily-guide" data-do="revisit" data-id="${m.revisit}">${m.revisit} 有打卡待修改<span>去查看 ›</span></button>` : ""}
     ${m.today && Companion.due(profile, day) ? `<button class="daily-guide" data-do="shelf" data-id="errors">错题回顾 · 今天复习 ${Companion.due(profile, day)} 题<span>去订正 ›</span></button>` : ""}
     ${!study && m.today ? `<button class="daily-guide" data-do="lesson" data-id="${m.featured.id}">学习 ${m.completed}/${m.goal} · ${m.featured.name}<span>${m.completed >= m.goal ? "已达标" : "去学习"} ›</span></button>` : ""}
-    ${study && m.today ? '<button class="ear-entry" data-do="ear">♫　英语磨耳朵<span>情景连听　›</span></button>' + studyTools(profile) : ""}
+    ${m.today && journey ? `<button class="daily-guide" data-do="resume-eba" data-id="${journey.mode}">E英语宝 · ${escapeHTML(journey.name)}<span>回来记录 ›</span></button>` : ""}
+    ${study && m.today ? '<button class="ear-entry" data-do="ear">♫　英语磨耳朵<span>E英语宝　›</span></button>' + studyTools(profile) : ""}
     <div class="journey ${study ? "books" : "trail"}">
     ${(study ? m.lessons : m.rows)
       .map(
@@ -348,6 +351,13 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-do],[data-act]");
   if (!el) return;
   const { do: action, id, act, v } = el.dataset;
+  if (action === "resume-eba") return openEnglish(id);
+  if (
+    (action === "subject" && id === "英语") ||
+    (action === "lesson" && /^english5?$/.test(id)) ||
+    (["switch-sub", "open-game"].includes(act) && /^english5?$/.test(v))
+  )
+    return openEnglish("lesson");
   if (action === "listen") {
     voice?.pause();
     voice = new Audio("audio/" + id + ".mp3");
@@ -492,7 +502,7 @@ document.addEventListener("click", async (e) => {
         day = Daily.date();
         break;
       }
-      return openEnglish(action === "ear" ? "ear" : "read");
+      return openEnglish(action === "ear" ? "ear" : "words");
     case "wordReplay":
       if (!/^w-[A-Za-z]+$/.test(id)) return;
       voice?.pause();

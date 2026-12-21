@@ -50,6 +50,10 @@ Page({
   },
   filter(e) {
     const { field, id } = e.currentTarget.dataset;
+    if (field === "subject" && id === "英语")
+      return wx.navigateTo({
+        url: "/pages/english/english?mode=lesson&profile=" + this.data.profile,
+      });
     this.setData({ [field]: id, search: "" });
     this.list();
   },

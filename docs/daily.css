@@ -909,3 +909,30 @@ body:has(.world-pet) {
     font-size: 12px;
   }
 }
+.eb section {
+  background: #eff8f2;
+  border-radius: 18px;
+  padding: 18px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  margin: 14px 0;
+}
+.eb .primary {
+  text-align: center;
+  text-decoration: none;
+}
+.eb .filters {
+  flex-wrap: wrap;
+}
+.eb form[hidden] {
+  display: none;
+}
+.eb small a {
+  color: #146957;
+  text-decoration: underline;
+}
+.eb .cancel-eba {
+  color: #65746b;
+  font-size: 14px;
+  padding: 14px 0;
+}

@@ -1,0 +1,9 @@
+page{background:#f8f5ed;color:#35473c}
+.grade{font-size:35rpx;font-weight:700}
+.modes{display:flex;gap:16rpx;flex-wrap:wrap;margin:28rpx 0}
+.modes view{padding:15rpx 19rpx;background:white;border-radius:30rpx;font-size:26rpx}
+.modes .active{background:#176b57;color:white}
+.card{display:block;background:white;padding:32rpx;margin-bottom:24rpx;line-height:1.75;border-radius:30rpx;word-break:break-all}
+.title{font-size:36rpx;font-weight:bold;margin-bottom:18rpx}
+.hint{font-size:26rpx;color:#65746b;margin:24rpx 0}
+input{background:#f3f8f4;padding:22rpx;border-radius:16rpx;margin-top:20rpx}
