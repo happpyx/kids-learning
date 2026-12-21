@@ -40,7 +40,7 @@ function showShelf() {
   } else {
     if (!errors)
       html += `<small>${q.edition} · ${q.subject}${q.term}</small><h2>${q.topic}</h2><video class="micro" aria-label="${q.topic}讲解" controls playsinline preload="metadata" src="clips/${q.clip}.mp4"></video><small>原创配音微课 · 配合手边课本阅读</small><div class="guide"><strong>抓住重点</strong>${q.guide}</div><div class="worked"><strong>一起读例子</strong>${q.example}</div><div class="guide"><strong>动手练一练</strong>${q.task}</div>`;
-    html += `<div class="worked"><strong>${errors ? "再试一次" : "随堂练习"}</strong>${text(q.stem)}
+    html += `<div class="worked"><strong>${errors ? "再试一次" : "随堂练习"}</strong>${text(q.stem)}${q.sound ? `<button class="listen" data-do="wordReplay" data-id="${text(q.sound)}">▶ 再听单词</button>` : ""}
   ${q.options.map((o, i) => `<button class="bookopt ${pick < 0 ? "" : i === q.answer ? "right" : i === pick ? "wrong" : ""}" data-do="attempt" data-id="${i}" ${pick < 0 ? "" : "disabled"}>${text(String(o))}</button>`).join("")}</div>`;
     if (pick >= 0)
       html += `<div class="explain" role="status"><strong>${pick === q.answer ? (errors ? "已掌握" : "答对了") : "已收进错题本"} · ${text(String(q.options[q.answer]))}</strong>${errors ? "上次选了 " + text(q.choice) + "。" : ""}${text(q.why)}</div><button class="bookopt right" data-do="${errors ? "shelf-back" : "save-book"}">${errors ? "返回错题本" : "记录本次学习"}</button>`;

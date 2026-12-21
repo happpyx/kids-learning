@@ -50,6 +50,7 @@
       </view>
     </view>
     <block wx:else>
+      <view class="ear-entry" wx:if="{{today}}" data-id="ear" bindtap="english">♫　英语磨耳朵<text>情景连听　›</text></view>
       <view class="study-tools" wx:if="{{today}}"><view wx:if="{{profile!=='preschool'}}" bindtap="shelf" data-id="books">课本讲解　›</view><view bindtap="shelf" data-id="errors">错题本 · {{outstanding}} 题　›</view></view>
       <view class="books">
         <view class="journey book volume-{{index}}" wx:for="{{lessons}}" wx:key="id" data-id="{{item.id}}" bindtap="practice">

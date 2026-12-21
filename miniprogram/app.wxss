@@ -588,3 +588,24 @@ page .entry-form.panel {
 .bookopt.wrong{background:#ffe3d4;color:#8d3618}
 .micro{display:block;width:100%;height:388rpx;background:#153e38;border-radius:16px;margin:14px 0 6px}
 .findlesson{display:block;box-sizing:border-box;border:1px solid #ccded9;border-radius:13px;background:#fff;padding:0 14px;height:46px;font-size:15px;margin:12px 0}
+.ear-entry{display:flex;align-items:center;justify-content:space-between;padding:15px 16px;color:#275157;background:#d9eee8;border-radius:16px;width:100%;font-size:16px;font-weight:bold;margin:14px 0}
+.ear-entry text{font-size:13px}
+.english{padding-bottom:32px;color:#193f3d}
+.soundbox{background:linear-gradient(145deg,#fff8de,#dff4e9);padding:22px 14px;border-radius:26px;text-align:center;box-shadow:0 6px 25px #24423908}
+.eng-title{display:block;text-align:center;font-size:21px;font-weight:bold;margin:8px auto 12px}
+.soundbox progress{width:90%;height:7px;accent-color:#198374}
+.soundlabel{display:block;font-size:14px;color:#566e64;margin:10px 0}
+.soundline,.wordbig{font-size:25px;font-weight:bold;line-height:1.35;margin:22px 0 10px;overflow-wrap:anywhere}
+.wordbig{font-size:34px;min-height:60px}
+.soundbar,.picturepick{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0}
+.keybtn{flex:1;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;border-radius:18px;background:white;min-height:46px;padding:4px 2px}
+.soundbar .sound-main,.english .eng-next{color:white;background:#146c60;flex:1.4}
+.soundlist{border-radius:18px;overflow:hidden;background:#fff}
+.soundrow{display:flex;width:100%;align-items:center;gap:14px;text-align:left;padding:14px 16px;line-height:1.45;font-size:16px}
+.translation{display:block;font-size:14px;color:#566e64;margin-top:3px}
+.soundlist .current{background:#ceeee2;color:#115a51}
+.english .eng-next{display:block;text-align:center;border-radius:16px;width:100%;font-size:16px;font-weight:bold;margin:14px auto;line-height:48px;padding:0}
+.english button[disabled]{opacity:.52}
+.spell,.theme-pick{display:block;padding:0 14px;margin:14px auto;background:white;font-size:17px;border:1px solid #bfdad5;box-sizing:border-box;border-radius:15px;height:54px;line-height:52px;width:100%}
+.picturepick button{flex:1;font-size:40px;background:white;border-radius:20px;line-height:84px;padding:0}
+.sounderror{color:#9a3c18;font-size:14px}

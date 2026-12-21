@@ -70,8 +70,17 @@ Page({
     this.setData({ day: Daily.date() });
     this.refresh();
   },
+  english(e) {
+    if (!this.data.today) return;
+    const mode = e.currentTarget.dataset.id === "ear" ? "ear" : "read";
+    wx.navigateTo({
+      url:
+        "/pages/english/english?profile=" + this.data.profile + "&mode=" + mode,
+    });
+  },
   open(e) {
     if (this.data.day !== Daily.date()) return;
+    if (e.currentTarget.dataset.id === "dictation") return this.english(e);
     this.edit(e.currentTarget.dataset.id);
   },
   edit(id, preset) {

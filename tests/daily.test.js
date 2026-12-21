@@ -74,7 +74,7 @@ test("微信端模拟保存、切换档案、同类多条、预览和删除照�
   assert.equal(deleted, "saved.jpg");
   assert.equal(page.data.count, 2);
 });
-test("幼儿园只含三项；学习独立；每类每天只得一次奖励", () => {
+test("幼儿园有四项且不含作业；学习独立；每类每天只得一次奖励", () => {
   const child = "preschool";
   const add = (type) => Daily.record(child, day, type, "记录", 0, "");
   assert.throws(() => add("homework"), /任务/);
@@ -82,13 +82,13 @@ test("幼儿园只含三项；学习独立；每类每天只得一次奖励", ()
   const daily = Daily.summary(day, child, list);
   assert.deepEqual(
     daily.rows.map((t) => t.id),
-    ["system", "house", "sport"],
+    ["system", "house", "sport","dictation"],
   );
   assert.equal(list[3].title, Daily.mission(day));
   assert.equal(daily.count, 2);
   assert.equal(daily.completed, 2);
   assert.equal(daily.pet.balance, 30);
-  assert.equal(Daily.summary(day, "grade3", list).total, 4);
+  assert.equal(Daily.summary(day, "grade3", list).total, 5);
   assert.equal(Daily.wallet(list, "grade3").balance, 0);
   for (let i = 0; i < 3; i++) list.push(Daily.spend(list, child, "feed"));
   assert.equal(Daily.wallet(list, child).level, 2);

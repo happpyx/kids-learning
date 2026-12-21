@@ -1,6 +1,7 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/english/english",
     "pages/shelf/shelf",
     "pages/preschool/preschool",
     "pages/grade3/grade3",

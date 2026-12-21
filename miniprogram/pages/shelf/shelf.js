@@ -49,6 +49,26 @@ Page({
     this.setData({ [field]: id, search: "" });
     this.list();
   },
+  wordReplay() {
+    if (!/^w-[A-Za-z]+$/.test(this.data.q.sound)) return;
+    this.onHide();
+    this.voice = wx.createInnerAudioContext();
+    this.voice.onError(() =>
+      wx.showToast({ title: "请检查网络后重试", icon: "none" }),
+    );
+    this.voice.src =
+      "https://happpyx.github.io/kids-learning/speech/" +
+      this.data.q.sound +
+      ".mp3";
+    this.voice.play();
+  },
+  onHide() {
+    this.voice?.destroy();
+    this.voice = null;
+  },
+  onUnload() {
+    this.onHide();
+  },
   videoError() {
     this.setData({ failed: true });
   },

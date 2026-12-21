@@ -31,6 +31,12 @@ const Daily = (() => {
       hint: "记录运动时长",
       options: ["跳绳", "跑步", "骑车", "球类"],
     },
+    {
+      id: "dictation",
+      name: "英语带读与听写",
+      hint: "先跟读，再听写",
+      options: [],
+    },
   ];
   const pad = (n) => String(n).padStart(2, "0");
   function date(d = new Date()) {
@@ -101,7 +107,19 @@ const Daily = (() => {
         (t) =>
           t.id !== "study" && (profile !== "preschool" || t.id !== "homework"),
       )
-      .map((t) => (t.id === "system" ? { ...t, hint: mission(day) } : t));
+      .map((t) =>
+        t.id === "system"
+          ? { ...t, hint: mission(day) }
+          : t.id === "dictation"
+            ? {
+                ...t,
+                hint:
+                  profile === "preschool"
+                    ? "3 词 · 跟读和听音选图"
+                    : (profile === "grade3" ? 5 : 6) + " 词 · 跟读和听写",
+              }
+            : t,
+      );
   }
   function wallet(all, profile) {
     const seen = new Set(),

@@ -23,7 +23,7 @@
  <view class="guide"><view class="guide-title">抓住重点</view>{{q.guide}}</view>
  <view class="worked"><view class="guide-title">一起读例子</view>{{q.example}}</view><view class="guide"><view class="guide-title">动手练一练</view>{{q.task}}</view>
  </block>
- <view class="worked"><view class="guide-title">{{errors?'再试一次':'随堂练习'}}</view>{{q.stem}}
+ <view class="worked"><view class="guide-title">{{errors?'再试一次':'随堂练习'}}</view>{{q.stem}}<view class="listen" wx:if="{{q.sound}}" bindtap="wordReplay">▶ 再听单词</view>
  <view wx:for="{{q.options}}" wx:key="*this" data-id="{{index}}" bindtap="attempt" class="bookopt {{pick===-1?'':index===q.answer?'right':index===pick?'wrong':''}}">{{item}}</view>
  </view>
  <block wx:if="{{pick!==-1}}">
