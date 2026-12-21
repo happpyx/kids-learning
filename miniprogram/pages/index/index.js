@@ -4,15 +4,7 @@ const fs = wx.getFileSystemManager();
 const warn = (msg) => wx.showToast({ title: msg, icon: "none" });
 Page({
   data: {
-    ...Daily.summary(Daily.date(), "preschool", [], "atlas"),
-    names: Daily.profiles,
-    tales: Daily.tales,
-    hint: "点地标出发，找找发光的星星",
-    found: {},
-    near: false,
-    showChoices: false,
-    panLeft: 0,
-    panTop: 0,
+    ...Daily.summary(Daily.date(), "preschool", []),
     task: null,
     photo: "",
     title: "",
@@ -58,45 +50,9 @@ Page({
       warn("本机记录读取失败");
     }
   },
-  profilesMenu() {
-    this.setData({ showChoices: !this.data.showChoices });
-  },
-  reveal(e) {
-    const i = e.currentTarget.dataset.id;
-    this.setData({
-      hint: Daily.tales[i].story,
-      ["found.star" + i]: true,
-      showChoices: false,
-    });
-  },
-  resetHint() {
-    this.setData({ hint: "点地标出发，找找发光的星星", showChoices: false });
-  },
-  zoom() {
-    const near = !this.data.near;
-    this.setData(
-      {
-        near,
-        showChoices: false,
-        hint: near ? "拖动地图，探索山海" : "点地标出发，找找发光的星星",
-      },
-      () => {
-        this.createSelectorQuery()
-          .select(".pan")
-          .boundingClientRect((rect) => {
-            if (rect)
-              this.setData({
-                panLeft: near ? rect.width * 0.35 : 0,
-                panTop: near ? rect.height * 0.35 : 0,
-              });
-          })
-          .exec();
-      },
-    );
-  },
   child(e) {
     const profile = e.currentTarget.dataset.id;
-    this.setData({ profile, showChoices: false, found: {}, notice: "" });
+    this.setData({ profile, notice: "" });
     this.refresh();
     wx.setStorage({ key: "daily-child", data: profile });
   },
@@ -138,15 +94,7 @@ Page({
     this.setData({ title: e.currentTarget.dataset.value });
   },
   menu(e) {
-    this.setData({
-      tab: e.currentTarget.dataset.id,
-      notice: "",
-      near: false,
-      showChoices: false,
-      panLeft: 0,
-      panTop: 0,
-      hint: "点地标出发，找找发光的星星",
-    });
+    this.setData({ tab: e.currentTarget.dataset.id, notice: "" });
     this.today();
     wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },

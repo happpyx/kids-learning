@@ -1,4 +1,3 @@
-@import "./atlas.wxss";
 page {
   padding: 0;
   background: #f6faf8;
