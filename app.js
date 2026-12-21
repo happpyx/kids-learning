@@ -138,15 +138,15 @@ function deck(m) {
     </div>
     <p class="hint">${study ? "选择课程，今天首次记录学习得 10 积分" : m.count === m.total ? "任务全部完成，小九为你喝彩！" : m.today ? "今日任务 · 每项首次打卡得 10 积分" : "当天已完成 " + m.count + " / " + m.total + " 项"}</p>
     ${!study && m.today ? `<button class="daily-guide" data-do="lesson" data-id="${m.featured.id}">今日小课堂 · ${m.featured.name}<span>去学习 ›</span></button>` : ""}
-    ${study && m.today ? studyTools(profile) : ""}
+    ${study && m.today ? '<button class="ear-entry" data-do="ear">♫　英语磨耳朵<span>情景连听　›</span></button>' + studyTools(profile) : ""}
     <div class="journey ${study ? "books" : "trail"}">
     ${(study ? m.lessons : m.rows)
       .map(
         (t, i) => `
-      <button class="gate ${t.done || t.count ? "sealed" : ""}" data-do="${study ? "lesson" : "new"}" data-id="${t.id}" ${m.today ? "" : "disabled"}>
+      <button class="gate ${t.done || t.count ? "sealed" : ""}" data-do="${study ? "lesson" : t.id === "dictation" ? "dictation" : "new"}" data-id="${t.id}" ${m.today ? "" : "disabled"}>
       ${icon(study ? ["leaf", "books", "apple", "orb"][i % 4] : t.id)}
       <div><b>${t.name}</b><small>${escapeHTML(study ? t.hint : t.detail)}</small></div>
-      <em class="${t.done || t.count ? "checked" : ""}">${t.done ? (m.today ? "再练" : "已记录") : t.count ? "✓ 已打卡" : !m.today ? "未完成" : study ? "↗" : "去打卡"}</em></button>`,
+      <em class="${t.done || t.count ? "checked" : ""}">${t.done ? (m.today ? "再练" : "已记录") : t.count ? (t.id === "dictation" ? "✓ 再练" : "✓ 已打卡") : !m.today ? "未完成" : study ? "↗" : "去打卡"}</em></button>`,
       )
       .join("")}</div>
     ${study && m.today ? '<button class="lesson extra" data-do="new" data-id="study">＋ 记录阅读或自主学习</button>' : ""}
@@ -395,6 +395,19 @@ document.addEventListener("click", async (e) => {
       return editor(id, false);
     case "close":
       return sheet.close();
+    case "ear":
+    case "dictation":
+      if (day !== Daily.date()) {
+        day = Daily.date();
+        break;
+      }
+      return openEnglish(action === "ear" ? "ear" : "read");
+    case "wordReplay":
+      if (!/^w-[A-Za-z]+$/.test(id)) return;
+      voice?.pause();
+      voice = new Audio("speech/" + id + ".mp3");
+      voice.play().catch(() => (el.textContent = "播放失败，点此重试"));
+      return;
     case "lesson":
       subjectLesson = Daily.isSubject(profile, id);
       tab = "study";
