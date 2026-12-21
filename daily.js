@@ -12,7 +12,7 @@ const Daily = (() => {
       id: "study",
       name: "每日学习",
       hint: "分龄练习",
-      options: ["自主阅读", "课外学习", "分龄练习"],
+      options: ["自主阅读", "课外学习"],
     },
     {
       id: "homework",
@@ -141,7 +141,57 @@ const Daily = (() => {
             : t,
       );
   }
+
+  function homework(profile, day, items) {
+    const required = F.plan(profile, day).homework || [];
+    const missing = required.filter(
+      (name) => !items.some((r) => F.valid(r) && r.title.startsWith(name)),
+    );
+    const pending = items.filter((r) => !F.valid(r));
+    const todo = pending.find((r) => r.status === "returned") || pending[0];
+    const parts = [
+      missing.length ? "待完成 " + missing.join("、") : "",
+      pending.length ? pending.length + " 页待处理" : "",
+      todo?.note || "",
+    ].filter(Boolean);
+    return {
+      done: items.length > 0 && !missing.length && !todo,
+      status: todo ? F.label(todo) : missing.length ? "待提交" : "",
+      detail: parts.join(" · "),
+    };
+  }
+  function studyCount(rows) {
+    return new Set(
+      rows
+        .filter((r) => F.valid(r) && (r.type === "study" || r.english || r.eba))
+        .map((r) => r.day + "|" + (r.activity || r.english || r.eba || r.id)),
+    ).size;
+  }
+  function courseRecord(profile, day, id, title, score) {
+    return {
+      ...record(profile, day, "study", title, 0, ""),
+      activity: "course:" + id,
+      courseId: id,
+      ...(score ? { score } : {}),
+    };
+  }
+  function manual(entry) {
+    if (entry.type !== "study") return entry;
+    if (!F.read().pin) throw Error("请家长先设置家长码，再提交自主学习");
+    return { ...entry, status: "pending", activity: "manual" };
+  }
   function wallet(all, profile) {
+    const pages = new Map();
+    for (const r of all)
+      if (r.profile === profile && r.type === "homework") {
+        if (!pages.has(r.day)) pages.set(r.day, []);
+        pages.get(r.day).push(r);
+      }
+    const incomplete = new Set(
+      [...pages]
+        .filter(([day, rows]) => !homework(profile, day, rows).done)
+        .map(([day]) => day),
+    );
     const seen = new Set(),
       ledger = [];
     let earned = 0,
@@ -169,7 +219,8 @@ const Daily = (() => {
       if (
         !t ||
         seen.has(key) ||
-        (r.type === "homework" && profile === "preschool")
+        (r.type === "homework" &&
+          (profile === "preschool" || incomplete.has(r.day)))
       )
         continue;
       seen.add(key);
@@ -229,12 +280,14 @@ const Daily = (() => {
     if (
       act === "next-q" &&
       S.taskFinished &&
+      S.doneCount === S.questions.length &&
       isSubject(profile, S.activeSubject)
     )
       return S.activeSubject;
     if (profile === "grade5") {
-      if (act === "next-formula" && S.formulaIndex === 0) return "formula";
-      if (act === "finish-read" && S.readOk) return "read";
+      if (act === "next-formula" && S.formulaIndex === 0 && S.formulaComplete)
+        return "formula";
+      if (act === "finish-read" && S.readStep === 2 && S.readOk) return "read";
     }
     return "";
   }
@@ -255,20 +308,23 @@ const Daily = (() => {
     );
     const rows = choices(profile, day).map((t) => {
       const matches = daily.filter((r) => r.type === t.id);
+      const hw = t.id === "homework" ? homework(profile, day, matches) : null;
       const entries = matches.filter(F.valid);
       const todo = matches.find((r) => !F.valid(r));
       const total = entries.reduce((n, r) => n + r.minutes, 0);
       return {
         ...t,
-        count: entries.length,
-        status: todo ? F.label(todo) : "",
-        detail: todo
-          ? todo.note || todo.title
-          : entries.length
-            ? entries.length +
-              " 条 · " +
-              (total ? total + " 分钟" : entries[0].title)
-            : t.hint,
+        count: hw && !hw.done ? 0 : entries.length,
+        status: hw ? hw.status : todo ? F.label(todo) : "",
+        detail: hw?.detail
+          ? hw.detail
+          : todo
+            ? todo.note || todo.title
+            : entries.length
+              ? entries.length +
+                " 条 · " +
+                (total ? total + " 分钟" : entries[0].title)
+              : t.hint,
       };
     });
     const lessons = courses[profile].map(([id, name, hint]) => ({
@@ -277,13 +333,19 @@ const Daily = (() => {
       hint,
       done: daily.some(
         (r) =>
-          (r.type === "study" && r.title === name) ||
-          (id.startsWith("english") && (r.english || r.eba)),
+          F.valid(r) &&
+          (r.courseId === id ||
+            (!r.activity &&
+              !r.english &&
+              !r.eba &&
+              r.type === "study" &&
+              r.title === name)),
       ),
     }));
-    const completed = daily.filter(
-      (r) => r.type === "study" || r.english || r.eba,
-    ).length;
+    const completed = studyCount(daily);
+    const listening = daily.some(
+      (r) => F.valid(r) && (r.english === "study" || r.eba === "ear"),
+    );
     const pet = wallet(all, profile);
     return {
       revisit:
@@ -302,6 +364,7 @@ const Daily = (() => {
           ) % (profile === "preschool" ? 4 : 3)
         ],
       completed,
+      listening,
       pet,
       total: rows.length,
       profiles: Object.keys(profiles).map((id) => ({
@@ -395,9 +458,14 @@ const Daily = (() => {
       return {
         ...record(profile, day, type, rec.title, 0, ""),
         english: rec.type,
+        activity: "english:" + rec.type,
       };
     },
     choices,
+    homework,
+    manual,
+    courseRecord,
+    studyCount,
     care,
     wallet,
     spend,

@@ -16,6 +16,11 @@ const Family = (() => {
     if (typeof wx === "undefined") localStorage.setItem(key, raw);
     else wx.setStorageSync(key, raw);
   }
+  function verify(pin) {
+    const data = read();
+    if (!data.pin || hash(data.salt + pin) !== data.pin)
+      throw Error("家长码不正确");
+  }
   function unlock(pin, repeat) {
     const data = read();
     if (!/^\d{6}$/.test(pin)) throw Error("请输入六位数字");
@@ -31,8 +36,12 @@ const Family = (() => {
   function plan(p, day) {
     const data = read();
     const saved = (data.plans[p] || []).filter((a) => a.start <= day).pop();
-    return saved?.schedule === 3 && saved.start !== day
-      ? { ...saved, extra: [] }
+    return saved && saved.start !== day
+      ? {
+          ...saved,
+          homework: [],
+          extra: saved.schedule === 3 ? [] : saved.extra,
+        }
       : saved || {
           name: "",
           hidden: p === "preschool" ? ["diary", "quote"] : [],
@@ -72,6 +81,12 @@ const Family = (() => {
     const versions = (data.plans[p] || []).filter((x) => x.start !== day);
     versions.push({
       start: day,
+      homework:
+        p === "preschool"
+          ? []
+          : ["语文", "数学", "英语", "其他作业"].filter((s) =>
+              input.homework?.includes(s),
+            ),
       name: input.name.trim().slice(0, 6),
       extra,
       goal,
@@ -153,7 +168,7 @@ const Family = (() => {
         "近 7 天记录 " +
         new Set(week.map((x) => x.day)).size +
         " 天 · 学习 " +
-        week.filter((x) => x.type === "study" || x.eba || x.english).length +
+        D.studyCount(week) +
         " 次 · 运动 " +
         week.reduce((v, x) => v + (x.minutes || 0), 0) +
         " 分钟 · 写作 " +
@@ -186,6 +201,14 @@ const Family = (() => {
         category: D.tasks.find((t) => t.id === r.type)?.name || "家长任务",
       }));
     return {
+      homeworkOptions:
+        p === "preschool"
+          ? []
+          : ["语文", "数学", "英语", "其他作业"].map((name) => ({
+              id: name,
+              name,
+              on: a.homework?.includes(name) || false,
+            })),
       tasks,
       reviews,
       reports,
@@ -198,6 +221,7 @@ const Family = (() => {
   return {
     dashboard,
     read,
+    verify,
     unlock,
     plan,
     configure,

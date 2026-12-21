@@ -19,8 +19,16 @@ function parentGate() {
   };
 }
 function parentPanel(child, rows) {
-  const { tasks, reviews, reports, pending, plan, text, schedules } =
-    Family.dashboard(Daily, Companion, child, rows);
+  const {
+    homeworkOptions,
+    tasks,
+    reviews,
+    reports,
+    pending,
+    plan,
+    text,
+    schedules,
+  } = Family.dashboard(Daily, Companion, child, rows);
   const esc = escapeHTML;
   const checks = (arr, n) =>
     arr
@@ -54,6 +62,7 @@ function parentPanel(child, rows) {
  <b>每日打卡项目</b><div class="checks">${checks(tasks, "visible")}</div>
  <label>自定义任务<textarea name="extra" maxlength="185" placeholder="每行一个，最多 6 个。删除对应行即可取消任务。">${esc(text)}</textarea></label>
  <label>自定义任务重复方式<select name="schedule">${schedules.map((s, i) => `<option value="${i}" ${i === plan.schedule ? "selected" : ""}>${s}</option>`).join("")}</select></label>
+ ${homeworkOptions.length ? `<b>今天要交的作业（按科目）</b><div class="checks">${checks(homeworkOptions, "homework")}</div><small>仅今天有效。每科至少一页，全部通过后计分。未勾选时按实际提交的全部页面判断。</small>` : ""}
  <b>需要家长审核</b><div class="checks">${checks(reviews, "review")}</div>
  <small>仅影响接下来的提交，已保存的记录保留。日记和摘抄默认由孩子直接完成。</small>
  <button class="primary">保存计划</button></form></section>`,
@@ -73,6 +82,7 @@ function parentPanel(child, rows) {
       Family.configure(child, Daily.date(), {
         name: data.get("nickname"),
         goal: data.get("goal"),
+        homework: data.getAll("homework"),
         text: data.get("extra"),
         schedule: data.get("schedule"),
         hidden: tasks

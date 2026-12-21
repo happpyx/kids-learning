@@ -189,6 +189,23 @@ const Companion = (() => {
         );
   }
   return {
+    watch(state, time, duration) {
+      if (!Number.isFinite(duration) || duration <= 0 || !Number.isFinite(time))
+        return false;
+      const last = state.last || 0;
+      state.last = time;
+      if (time >= last && time - last <= 1.5) {
+        state.seen = state.seen || new Set();
+        for (let i = Math.floor(last * 4); i < Math.floor(time * 4); i++)
+          state.seen.add(i);
+      }
+      return (state.seen?.size || 0) >= duration * 4 * 0.9;
+    },
+    shuffle(q) {
+      return (
+        typeof module === "undefined" ? mixOptions : require("./shuffle")
+      )(q);
+    },
     pets,
     pet,
     choose,

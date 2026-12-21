@@ -46,7 +46,7 @@ function showShelf() {
     html += `<div class="worked"><strong>${errors ? "再试一次" : "随堂练习"}</strong>${text(q.stem)}${q.sound ? `<button class="listen" data-do="wordReplay" data-id="${text(q.sound)}">▶ 再听单词</button>` : ""}
   ${q.options.map((o, i) => `<button class="bookopt ${pick < 0 ? "" : i === q.answer ? "right" : i === pick ? "wrong" : ""}" data-do="attempt" data-id="${i}" ${pick < 0 ? "" : "disabled"}>${text(String(o))}</button>`).join("")}</div>`;
     if (pick >= 0)
-      html += `<div class="explain" role="status"><strong>${pick === q.answer ? (errors ? shelf.feedback : "答对了") : "已收进错题本"} · ${text(String(q.options[q.answer]))}</strong>${errors ? "上次选了 " + text(q.choice) + "。" : ""}${text(q.why)}</div><button class="bookopt right" data-do="${errors ? "shelf-back" : "save-book"}">${errors ? "返回错题本" : "记录本次学习"}</button>`;
+      html += `<div class="explain" role="status"><strong>${pick === q.answer ? (errors ? shelf.feedback : "答对了") : "已收进错题本"} · ${text(String(q.options[q.answer]))}</strong>${errors ? "上次选了 " + text(q.choice) + "。" : ""}${text(q.why)}</div><button class="bookopt right" data-do="${errors ? "shelf-back" : "save-book"}" ${!errors && !shelf.watched ? "disabled" : ""}>${errors ? "返回错题本" : shelf.watched ? "记录本次学习" : "请先看完微课（至少 90%）"}</button>`;
   }
   const playing = pick >= 0 && root.querySelector("video.micro");
   if (playing) playing.pause();
@@ -71,6 +71,18 @@ function showShelf() {
   if (playing && root.querySelector("video.micro"))
     root.querySelector("video.micro").replaceWith(playing);
   const movie = root.querySelector("video.micro");
+  if (movie)
+    movie.ontimeupdate = () => {
+      if (shelf.q !== q || shelf.watched) return;
+      if (Companion.watch(shelf.watch, movie.currentTime, movie.duration)) {
+        shelf.watched = true;
+        const save = root.querySelector('[data-do="save-book"]');
+        if (save) {
+          save.disabled = false;
+          save.textContent = "记录本次学习";
+        }
+      }
+    };
   if (movie) movie.onplay = () => voice?.pause();
   if (pick >= 0)
     root
@@ -105,9 +117,13 @@ function shelfAction(action, id) {
       s.mastered = id === "已掌握";
       break;
     case "chapter":
-      s.q = Companion.list(profile, s.mode, s.term, s.subject, s.mastered)[
-        Number(id)
-      ];
+      s.q = Companion.shuffle(
+        Companion.list(profile, s.mode, s.term, s.subject, s.mastered)[
+          Number(id)
+        ],
+      );
+      s.watch = {};
+      s.watched = false;
       s.pick = -1;
       break;
     case "attempt":
@@ -119,8 +135,8 @@ function shelfAction(action, id) {
         Companion.miss(profile, s.q, s.q.options[s.pick], Daily.date());
       break;
     case "save-book":
-      day = Daily.date();
-      return editor("study", s.q.subject + " · " + s.q.topic);
+      if (s.pick < 0 || !s.watched) return;
+      return saveCourse("clip-" + s.q.clip, s.q.subject + " · " + s.q.topic);
   }
   showShelf();
 }
