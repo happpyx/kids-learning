@@ -102,14 +102,14 @@ const English = (() => {
     }
     return a;
   }
-  function lesson(profile, day, mode, render, audio, onMiss) {
+  function lesson(profile, day, mode, render, audio, onMiss, initial) {
     const topics = library[profile];
     const s = {
       mode,
       profile,
       day,
       young: profile === "preschool",
-      index: today(profile, day),
+      index: topics[initial] ? Number(initial) : today(profile, day),
       titles: topics.map((t) => t.title),
       pos: 0,
       score: 0,
@@ -124,6 +124,9 @@ const English = (() => {
       done: false,
       typed: "",
       mistakes: [],
+      answers: [],
+      single: false,
+      mask: false,
       heardLines: [],
     };
     let token = 0,
@@ -135,6 +138,7 @@ const English = (() => {
       s.topic = topics[i];
       s.pos = 0;
       s.heardLines = [];
+      s.heard = false;
       s.done = s.finished.length > 0;
       s.error = "";
       order = s.topic.words.slice();
@@ -143,6 +147,21 @@ const English = (() => {
     function update() {
       s.item = order[s.pos] || null;
       s.line = s.topic.lines[s.pos] || null;
+      s.example =
+        s.mode === "read"
+          ? s.topic.lines.find((l) =>
+              l.en
+                .toLowerCase()
+                .split(/[^a-z]+/)
+                .includes(s.item.word.toLowerCase()),
+            ) || null
+          : null;
+      s.progress =
+        s.mode === "ear"
+          ? s.heardLines.length
+          : s.mode === "summary"
+            ? order.length
+            : s.pos + Number(s.mode === "test" ? !!s.result : s.heard);
       s.total = s.mode === "ear" ? s.topic.lines.length : order.length;
       s.last = s.pos === s.total - 1;
       if (active) render(s);
@@ -178,7 +197,7 @@ const English = (() => {
           )
             s.finished.push(s.topic.title);
           s.done = s.finished.length > 0;
-          if (s.last && !s.repeat) {
+          if (s.last && !s.repeat && !s.single) {
             s.playing = false;
             update();
             return;
@@ -186,6 +205,7 @@ const English = (() => {
           update();
           gap = setTimeout(() => {
             if (n === token) {
+              if (s.single) return play();
               if (s.last && s.repeat === 2)
                 setTopic((s.index + 1) % topics.length);
               else s.pos = (s.pos + 1) % s.total;
@@ -207,7 +227,7 @@ const English = (() => {
       if (
         a === "replay" &&
         s.mode === "summary" &&
-        s.mistakes.some((t) => t.sound === v)
+        s.answers.some((t) => t.sound === v)
       ) {
         stop();
         const n = token;
@@ -229,7 +249,12 @@ const English = (() => {
           stop();
           update();
         } else {
-          if (s.mode === "ear" && s.last && s.heardLines.length === s.total)
+          if (
+            s.mode === "ear" &&
+            !s.single &&
+            s.last &&
+            s.heardLines.length === s.total
+          )
             s.pos = 0;
           play();
         }
@@ -239,7 +264,36 @@ const English = (() => {
         s.rate = s.rate === 1 ? 0.75 : 1;
         if (s.playing) return play();
       }
-      if (a === "repeat") s.repeat = (s.repeat + 1) % 3;
+      if (a === "single") s.single = !s.single;
+      if (a === "mask") s.mask = !s.mask;
+      if (a === "example" && s.example) {
+        stop();
+        const n = token;
+        s.playing = true;
+        update();
+        const finish = (error) => {
+          if (n !== token || !active) return;
+          s.error = error;
+          s.playing = false;
+          update();
+        };
+        audio.play(
+          s.example.sound,
+          s.rate,
+          () => finish(""),
+          () => finish("请重试例句播放"),
+        );
+        return;
+      }
+      if (a === "repeat") {
+        s.single = false;
+        s.repeat = (s.repeat + 1) % 3;
+      }
+      if (a === "track" && s.mode === "read") {
+        stop();
+        setTopic((s.index + Number(v) + topics.length) % topics.length);
+        return play();
+      }
       if (a === "translate") s.translate = !s.translate;
       if (a === "line" && s.mode === "ear") {
         s.pos = Number(v);
@@ -250,7 +304,7 @@ const English = (() => {
         setTopic((s.index + Number(v) + topics.length) % topics.length);
         return play();
       }
-      if (a === "next" && s.mode !== "ear") {
+      if (a === "next" && ["test", "read"].includes(s.mode)) {
         if (!s.heard || (s.mode === "test" && !s.result)) return;
         stop();
         s.result = null;
@@ -269,6 +323,8 @@ const English = (() => {
         } else s.pos++;
         return play();
       }
+      if (a === "skip" && s.mode === "test" && s.heard && !s.result)
+        return act("answer", "未作答");
       if (a === "answer" && s.mode === "test" && s.heard && !s.result) {
         const w = s.item,
           pick = String(v || "")
@@ -288,6 +344,20 @@ const English = (() => {
           choice: s.young && chosen ? chosen.pic : pick,
           spelling: w.word.split("").join(" · "),
         };
+        const diff = [...w.word.toLowerCase()].findIndex(
+          (c, i) => pick[i] !== c,
+        );
+        s.result.tip =
+          ok || s.young || pick === "未作答"
+            ? ""
+            : diff === -1
+              ? "末尾多写了 " + pick.slice(w.word.length) + "。"
+              : "看看第 " +
+                (diff + 1) +
+                " 个字母，应该是 " +
+                w.word[diff] +
+                "。";
+        s.answers.push({ ...w, ...s.result });
         if (ok) s.score++;
         else {
           s.mistakes.push(w);
@@ -298,7 +368,7 @@ const English = (() => {
           onMiss(
             {
               subject: "英语",
-              topic: "单词听写",
+              topic: s.young ? "听音选图" : "单词听写",
               sound: w.sound,
               stem: "听音复习 · " + w.zh,
               options: options.map((t) => (s.young ? t.pic : t.word)),
@@ -323,7 +393,7 @@ const English = (() => {
       return {
         type: ear ? "study" : "dictation",
         title:
-          (ear ? "英语磨耳朵 · " : "听写 · ") +
+          (ear ? "英语磨耳朵 · " : s.young ? "听音选图 · " : "听写 · ") +
           (ear
             ? s.finished[0] +
               (s.finished.length > 1 ? "等 " + s.finished.length + " 组" : "")
@@ -346,6 +416,18 @@ const English = (() => {
       },
     };
   }
-  return { library, today, lesson };
+  // Related conversation practice, not a word-for-word textbook recording.
+  function related(q) {
+    if (q.subject !== "英语" || !q.clip) return null;
+    const groups = {
+      "3ae": [0, 0, 4, null, 2, 2, 5, 1, null, 6, 5, 4],
+      "3be": [0, 0, 3, 5, 1, 12, 11, 8, 8, 10, 10, 9],
+      "5ae": [0, 1, 1, 2, 3, null, 4, 5, 6, 7, null, null],
+      "5be": [null, 8, 9, 7, 10, null, 11, 11, 0, null, 12, 13],
+    };
+    const i = groups[q.clip.slice(0, 3)]?.[Number(q.clip.slice(3)) - 1];
+    return i == null ? null : { index: i, title: library[q.profile][i].title };
+  }
+  return { library, today, lesson, related };
 })();
 if (typeof module !== "undefined") module.exports = English;

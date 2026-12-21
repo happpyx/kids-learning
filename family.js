@@ -72,11 +72,6 @@ const Family = (() => {
     const versions = (data.plans[p] || []).filter((x) => x.start !== day);
     versions.push({
       start: day,
-      eba: input.eba
-        ? (typeof module === "undefined" ? Eba : require("./eba")).config(
-            input.eba,
-          )
-        : old.eba || {},
       name: input.name.trim().slice(0, 6),
       extra,
       goal,
@@ -133,7 +128,7 @@ const Family = (() => {
     const topics = [
       ...new Set(
         week
-          .filter((x) => x.type === "study" || !!x.eba)
+          .filter((x) => x.type === "study" || x.eba || x.english)
           .map((x) => x.title)
           .filter(Boolean),
       ),
@@ -158,7 +153,7 @@ const Family = (() => {
         "近 7 天记录 " +
         new Set(week.map((x) => x.day)).size +
         " 天 · 学习 " +
-        week.filter((x) => x.type === "study" || !!x.eba).length +
+        week.filter((x) => x.type === "study" || x.eba || x.english).length +
         " 次 · 运动 " +
         week.reduce((v, x) => v + (x.minutes || 0), 0) +
         " 分钟 · 写作 " +

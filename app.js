@@ -64,7 +64,7 @@ async function storage(op) {
             op ||
             date !== selected ||
             panel === "pet" ||
-            (!["study", "dictation"].includes(type) && panel === "study")
+            (panel === "study" && !["study", "dictation"].includes(type))
           )
             all.push({
               profile: child,
@@ -149,7 +149,6 @@ function deck(m) {
   const p = m.pet,
     buddy = Companion.pet(profile);
   const study = tab === "study";
-  const journey = Eba.pending(profile, day);
   const art = study
     ? "library"
     : tab === "pet"
@@ -190,8 +189,7 @@ function deck(m) {
     ${m.today && !study && m.revisit ? `<button class="daily-guide" data-do="revisit" data-id="${m.revisit}">${m.revisit} 有打卡待修改<span>去查看 ›</span></button>` : ""}
     ${m.today && Companion.due(profile, day) ? `<button class="daily-guide" data-do="shelf" data-id="errors">错题回顾 · 今天复习 ${Companion.due(profile, day)} 题<span>去订正 ›</span></button>` : ""}
     ${!study && m.today ? `<button class="daily-guide" data-do="lesson" data-id="${m.featured.id}">学习 ${m.completed}/${m.goal} · ${m.featured.name}<span>${m.completed >= m.goal ? "已达标" : "去学习"} ›</span></button>` : ""}
-    ${m.today && journey ? `<button class="daily-guide" data-do="resume-eba" data-id="${journey.mode}">E英语宝 · ${escapeHTML(journey.name)}<span>回来记录 ›</span></button>` : ""}
-    ${study && m.today ? '<button class="ear-entry" data-do="ear">♫　英语磨耳朵<span>E英语宝　›</span></button>' + studyTools(profile) : ""}
+    ${study && m.today ? '<button class="ear-entry" data-do="ear">♫　英语磨耳朵<span>情景连听　›</span></button><div class="study-tools"><button data-do="follow">单词跟读 · 听写</button>' + (profile === "preschool" ? '<button data-do="lesson" data-id="english">看图学英语</button>' : '<button data-do="tutorial">英语微课　›</button>') + "</div>" + studyTools(profile) : ""}
     <div class="journey ${study ? "books" : "trail"}">
     ${(study ? m.lessons : m.rows)
       .map(
@@ -351,13 +349,6 @@ document.addEventListener("click", async (e) => {
   const el = e.target.closest("[data-do],[data-act]");
   if (!el) return;
   const { do: action, id, act, v } = el.dataset;
-  if (action === "resume-eba") return openEnglish(id);
-  if (
-    (action === "subject" && id === "英语") ||
-    (action === "lesson" && /^english5?$/.test(id)) ||
-    (["switch-sub", "open-game"].includes(act) && /^english5?$/.test(v))
-  )
-    return openEnglish("lesson");
   if (action === "listen") {
     voice?.pause();
     voice = new Audio("audio/" + id + ".mp3");
@@ -496,13 +487,26 @@ document.addEventListener("click", async (e) => {
       return editor(id, false);
     case "close":
       return sheet.close();
+    case "tutorial":
+      shelf.subject = "英语";
+      return shelfAction("shelf", "books");
+    case "follow":
+      return openEnglish("read", id === undefined ? undefined : Number(id));
     case "ear":
     case "dictation":
       if (day !== Daily.date()) {
         day = Daily.date();
         break;
       }
-      return openEnglish(action === "ear" ? "ear" : "words");
+      return openEnglish(action === "ear" ? "ear" : "read");
+    case "model":
+      if (shelf.q?.subject !== "英语" || !shelf.q.clip) return;
+      root.querySelector("video")?.pause();
+      voice?.pause();
+      voice = new Audio("speech/lesson-" + shelf.q.clip + ".mp3");
+      voice.playbackRate = Number(id);
+      voice.play().catch(() => (el.textContent = "播放失败，点此重试"));
+      return;
     case "wordReplay":
       if (!/^w-[A-Za-z]+$/.test(id)) return;
       voice?.pause();

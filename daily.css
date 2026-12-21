@@ -909,30 +909,83 @@ body:has(.world-pet) {
     font-size: 12px;
   }
 }
-.eb section {
-  background: #eff8f2;
-  border-radius: 18px;
-  padding: 18px;
-  line-height: 1.65;
-  overflow-wrap: anywhere;
-  margin: 14px 0;
+.english .soundbox {
+  background:
+    radial-gradient(circle at 95% 0, #ffe8aa88, transparent 45%),
+    linear-gradient(150deg, #e8f8ed, #c7efe8);
+  padding: 22px 18px;
 }
-.eb .primary {
+.english .soundbox h2 {
+  margin-bottom: 0;
+}
+.english .theme-select {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #256357;
+  margin: 8px 0;
+}
+.english #audio-topic {
+  width: auto;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #ffffffbf;
+  font-size: 13px;
+}
+.english .wordbig {
+  font-size: clamp(32px, 10vw, 46px);
+  line-height: 1.2;
+  margin: 26px 0 12px;
+}
+.english .waves {
+  color: #258b7b;
+  font-size: 29px;
+}
+.english .soundbar .mic {
+  background: #fbdcab;
+  color: #754424;
+}
+.english .soundbar .sound-main {
+  background: #11786d;
+}
+.english .echo,
+.english .model-line {
+  width: 100%;
+  text-align: left;
+  display: block;
+  padding: 16px;
+  background: white;
+  border-radius: 20px;
+  margin: 12px 0;
+}
+.english .echo .soundbar {
+  margin: 8px 0;
+}
+.english .echo .soundbar button:last-child {
+  background: #ebf7f3;
+}
+.english .model-line small {
+  display: block;
+  margin-top: 6px;
+}
+.english #spell {
+  font-size: 24px;
   text-align: center;
-  text-decoration: none;
+  letter-spacing: 3px;
 }
-.eb .filters {
-  flex-wrap: wrap;
+.english .soundlist {
+  margin-top: 12px;
 }
-.eb form[hidden] {
-  display: none;
+.english .eng-next {
+  margin-bottom: 10px;
 }
-.eb small a {
-  color: #146957;
-  text-decoration: underline;
-}
-.eb .cancel-eba {
-  color: #65746b;
+.skip-spelling {
+  display: block;
+  margin: auto;
+  color: #466861;
   font-size: 14px;
-  padding: 14px 0;
+  padding: 12px;
 }
