@@ -21,8 +21,9 @@ Page({
     const app = getApp();
     this.refresh();
     if (app.finishStudy) {
+      const title = app.finishStudy;
       app.finishStudy = false;
-      this.edit("study", "分龄练习");
+      this.edit("study", title);
     }
     this.timer = setInterval(() => {
       if (this.last !== Daily.date()) this.refresh();
@@ -40,11 +41,9 @@ Page({
     const selected = !task && day === this.last ? today : day;
     this.last = today;
     try {
-      const records = (wx.getStorageSync(key) || []).filter(
-        (r) => r.profile === profile && r.day === selected,
-      );
+      const records = wx.getStorageSync(key) || [];
       this.setData({
-        ...Daily.summary(selected, profile, records),
+        ...Daily.summary(selected, profile, records, this.data.tab),
         maxDay: today,
       });
     } catch {
@@ -53,7 +52,7 @@ Page({
   },
   child(e) {
     const profile = e.currentTarget.dataset.id;
-    this.setData({ profile });
+    this.setData({ profile, notice: "" });
     this.refresh();
     wx.setStorage({ key: "daily-child", data: profile });
   },
@@ -73,7 +72,10 @@ Page({
     const task = Daily.tasks.find((t) => t.id === id);
     this.setData({
       task,
-      title: preset || task.options[0],
+      title:
+        id === "system"
+          ? Daily.mission(this.data.day)
+          : preset || task.options[0],
       photo: "",
       minutes: "",
       finished: !!preset,
@@ -91,10 +93,31 @@ Page({
   choose(e) {
     this.setData({ title: e.currentTarget.dataset.value });
   },
-  practice() {
+  menu(e) {
+    this.setData({ tab: e.currentTarget.dataset.id, notice: "" });
+    this.today();
+    wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+  },
+  care(e) {
+    const id = e.currentTarget.dataset.id;
+    try {
+      const all = wx.getStorageSync(key) || [];
+      const entry = Daily.spend(all, this.data.profile, id);
+      wx.setStorageSync(key, [entry, ...all]);
+      this.setData({
+        notice: this.data.pet.care.find((a) => a.id === id).message,
+      });
+      this.refresh();
+    } catch (err) {
+      warn(err.message || "保存失败");
+    }
+  },
+  practice(e) {
+    if (!this.data.today) return;
     const id = this.data.profile;
-    this.close();
-    wx.navigateTo({ url: "/pages/" + id + "/" + id });
+    wx.navigateTo({
+      url: "/pages/" + id + "/" + id + "?course=" + e.currentTarget.dataset.id,
+    });
   },
   pick() {
     wx.chooseMedia({

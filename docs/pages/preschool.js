@@ -32,6 +32,7 @@ function renderPreschoolGame() {
   return `<div class="game-layer"><div class="game-panel">
     <div class="game-panel-head"><span class="game-panel-title">${S.gameTitle}</span><span class="close-btn" data-act="close-game">✕ 关闭</span></div>
     ${body}
+    <button class="primary" data-do="game-done">学完了，记录这节课</button>
   </div></div>`;
 }
 
@@ -45,7 +46,7 @@ function renderPreschool() {
       <div class="game-card game-card--orange" data-act="open-game" data-v="pinyin"><div class="game-icon">拼</div><span class="game-name">拼音拼一拼</span><span class="game-desc">b + a = ba（八）</span></div>
       <div class="game-card game-card--pink" data-act="open-game" data-v="literacy"><div class="game-icon">字</div><span class="game-name">识字翻翻卡</span><span class="game-desc">翻卡配对小游戏</span></div>
       <div class="game-card game-card--green" data-act="open-game" data-v="count"><div class="game-icon">数</div><span class="game-name">数苹果</span><span class="game-desc">10 以内加减启蒙</span></div>
-      <div class="game-card game-card--blue" data-act="open-game" data-v="english"><div class="game-icon">A</div><span class="game-name">英语听一听</span><span class="game-desc">看图选单词</span></div>
+      <div class="game-card game-card--blue" data-act="open-game" data-v="english"><div class="game-icon">A</div><span class="game-name">英语看图选词</span><span class="game-desc">看图选单词</span></div>
     </div>
 
     ${S.currentGame ? renderPreschoolGame() : ""}

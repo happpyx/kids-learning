@@ -4,7 +4,7 @@
   <view class="g3-header">
     <view>
       <text class="g3-title">今天也要加油鸭</text>
-      <text class="g3-sub">本次练习积分 {{S.points}}</text>
+      <text class="g3-sub">本次练习分 {{S.points}}</text>
     </view>
     <view class="g3-avatar">三</view>
   </view>
@@ -15,7 +15,7 @@
     </view>
     <view class="stat-card">
       <text class="stat-num">{{S.points}}</text>
-      <text class="stat-label">练习积分</text>
+      <text class="stat-label">练习分</text>
     </view>
     <view class="stat-card">
       <text class="stat-num">{{S.doneCount}}/5</text>
@@ -62,7 +62,7 @@
       <view class="finish-card">
         <text class="finish-emoji">🎉</text>
         <text class="finish-title">本轮练习完成！</text>
-        <text class="finish-desc">答对 {{S.correctCount}} / {{S.questions.length}} 题，获得 {{S.earned}} 积分</text>
+        <text class="finish-desc">答对 {{S.correctCount}} / {{S.questions.length}} 题，获得 {{S.earned}} 练习分</text>
         <text class="action-btn action-btn--primary" bindtap="onAction" data-act="restart">再来一轮</text>
       </view>
     </block>

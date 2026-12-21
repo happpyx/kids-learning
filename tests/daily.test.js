@@ -55,21 +55,44 @@ test("微信端模拟保存、切换档案、同类多条、预览和删除照�
   page.onShow();
   page.onHide();
   const event = (dataset) => ({ currentTarget: { dataset } });
+  page.child(event({ id: "grade3" }));
   for (const type of ["house", "house", "study", "sport", "homework"]) {
     page.edit(type);
     if (type === "sport") page.setData({ minutes: 25 });
     if (type === "homework") page.pick();
     page.save();
   }
-  assert.equal(page.data.count, 4);
-  assert.equal(page.data.records.length, 5);
+  assert.equal(page.data.count, 3);
+  assert.equal(page.data.records.length, 4);
   assert.equal(page.data.rows[3].detail, "1 条 · 25 分钟");
   page.child(event({ id: "grade5" }));
   assert.equal(page.data.count, 0);
-  page.child(event({ id: "preschool" }));
+  page.child(event({ id: "grade3" }));
   page.preview(event({ path: page.data.records[0].photo }));
   assert.equal(preview, "saved.jpg");
   page.remove(event({ index: 0 }));
   assert.equal(deleted, "saved.jpg");
-  assert.equal(page.data.count, 3);
+  assert.equal(page.data.count, 2);
+});
+test("幼儿园只含三项；学习独立；每类每天只得一次奖励", () => {
+  const child = "preschool";
+  const add = (type) => Daily.record(child, day, type, "记录", 0, "");
+  assert.throws(() => add("homework"), /任务/);
+  const list = [add("study"), add("study"), add("house"), add("system")];
+  const daily = Daily.summary(day, child, list);
+  assert.deepEqual(
+    daily.rows.map((t) => t.id),
+    ["system", "house", "sport"],
+  );
+  assert.equal(list[3].title, Daily.mission(day));
+  assert.equal(daily.count, 2);
+  assert.equal(daily.completed, 2);
+  assert.equal(daily.pet.balance, 30);
+  assert.equal(Daily.summary(day, "grade3", list).total, 4);
+  assert.equal(Daily.wallet(list, "grade3").balance, 0);
+  for (let i = 0; i < 3; i++) list.push(Daily.spend(list, child, "feed"));
+  assert.equal(Daily.wallet(list, child).level, 2);
+  assert.throws(() => Daily.spend(list, child, "play"), /不够/);
+  assert.equal(Daily.wallet(list.slice(1), child).balance, 0);
+  assert.equal(Daily.wallet(list.slice(2), child).balance, -10);
 });

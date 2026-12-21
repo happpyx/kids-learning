@@ -26,7 +26,7 @@
     </view>
     <view class="game-card game-card--blue" bindtap="onAction" data-act="open-game" data-v="english">
       <view class="game-icon">A</view>
-      <text class="game-name">英语听一听</text>
+      <text class="game-name">英语看图选词</text>
       <text class="game-desc">看图选单词</text>
     </view>
   </view>
@@ -92,6 +92,7 @@
           </view>
           <text class="feedback {{S.englishFeedbackType}}">{{S.englishFeedback}}</text>
         </block>
+        <button class="finish-study" bindtap="finishStudy">学完了，记录这节课</button>
       </view>
     </view>
   </block>

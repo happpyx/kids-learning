@@ -968,4 +968,29 @@ text {
 .game-panel {
   max-width: 100%;
 }
-.finish-study{margin:0 0 20rpx;background:#dbf5e9;color:#11634b;font-size:28rpx}
+.finish-study {
+  margin: 0 0 20rpx;
+  background: #dbf5e9;
+  color: #11634b;
+  font-size: 28rpx;
+}
+.finish-study,
+.subject-tab--active,
+.mode-tab--active,
+.action-btn-primary,
+.action-btn--primary {
+  background: #225e55;
+  color: #fff9e9;
+}
+.g3-page,
+.pre-page,
+.g5-page {
+  background: #faf4e7;
+}
+.game-panel,
+.task-card,
+.workspace,
+.game-card {
+  background: #fffcf5;
+  border-color: #dfc79b;
+}

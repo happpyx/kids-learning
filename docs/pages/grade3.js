@@ -24,18 +24,18 @@ function renderGrade3() {
       <div class="finish-card">
         <span class="finish-emoji">🎉</span>
         <span class="finish-title">本轮练习完成！</span>
-        <span class="finish-desc">答对 ${S.correctCount} / ${S.questions.length} 题，获得 ${S.earned} 积分</span>
+        <span class="finish-desc">答对 ${S.correctCount} / ${S.questions.length} 题，获得 ${S.earned} 练习分</span>
         <span class="action-btn action-btn--primary" data-act="restart">再来一轮</span>
       </div>`;
   }
   return `<div class="g3-page">
     <div class="g3-header">
-      <div><span class="g3-title">今天也要加油鸭</span><span class="g3-sub">本次练习积分 ${S.points}</span></div>
+      <div><span class="g3-title">今天也要加油鸭</span><span class="g3-sub">本次练习分 ${S.points}</span></div>
       <div class="g3-avatar">三</div>
     </div>
     <div class="stats-row">
       <div class="stat-card"><span class="stat-num">${S.correctCount}</span><span class="stat-label">答对题数</span></div>
-      <div class="stat-card"><span class="stat-num">${S.points}</span><span class="stat-label">练习积分</span></div>
+      <div class="stat-card"><span class="stat-num">${S.points}</span><span class="stat-label">练习分</span></div>
       <div class="stat-card"><span class="stat-num">${S.doneCount}/5</span><span class="stat-label">本轮练习</span></div>
     </div>
     <div class="section-head"><span class="section-head-title">本轮练习</span><span class="section-head-note">一次连着做完 5 道</span></div>

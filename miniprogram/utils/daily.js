@@ -1,11 +1,12 @@
 // Both clients use local calendar dates, including across daylight saving changes.
 const Daily = (() => {
   const profiles = {
-    preschool: "幼儿园小班",
+    preschool: "幼儿园",
     grade3: "三年级",
     grade5: "五年级",
   };
   const tasks = [
+    { id: "system", name: "系统任务", options: [] },
     {
       id: "study",
       name: "每日学习",
@@ -40,10 +41,163 @@ const Daily = (() => {
     d.setDate(d.getDate() + n);
     return date(d);
   }
-  function summary(day, profile, records) {
-    const d = new Date(day + "T12:00:00");
-    const today = day === date();
-    const rows = tasks.map((t) => {
+  const menus = [
+    { id: "daily", name: "每日打卡" },
+    { id: "study", name: "每日学习" },
+    { id: "pet", name: "灵宠与积分" },
+  ];
+  const courses = {
+    preschool: [
+      ["pinyin", "拼音拼一拼", "声母和韵母配对"],
+      ["literacy", "识字翻翻卡", "认识四个汉字"],
+      ["count", "数苹果", "看图数一数"],
+      ["english", "英语看图选词", "认识水果单词"],
+    ],
+    grade3: [
+      ["math", "数学", "5 题 · 计算与应用"],
+      ["chinese", "语文", "5 题 · 字词与理解"],
+      ["english", "英语", "5 题 · 词汇与语法"],
+    ],
+    grade5: [
+      ["formula", "公式速选", "4 道几何题"],
+      ["read", "审题拆题", "3 步读懂应用题"],
+      ["rotate", "今日轮换", "查看本周学习安排"],
+    ],
+  };
+  const missions = [
+    "自己穿好鞋子",
+    "饭前认真洗手",
+    "和家人说声谢谢",
+    "自己收好小书包",
+    "观察一片树叶",
+    "起床后叠好睡衣",
+    "给家人讲一件开心事",
+  ];
+  const care = [
+    {
+      id: "feed",
+      name: "喂灵果",
+      cost: 10,
+      xp: 10,
+      message: "好甜的果子！小九蹭了蹭你的手。",
+    },
+    {
+      id: "play",
+      name: "陪玩",
+      cost: 5,
+      xp: 5,
+      message: "小九追着云朵跑了一圈，开心地摇起尾巴！",
+    },
+  ];
+  function mission(day) {
+    return missions[new Date(day + "T12:00:00").getDay()];
+  }
+  function choices(profile, day) {
+    return tasks
+      .filter(
+        (t) =>
+          t.id !== "study" && (profile !== "preschool" || t.id !== "homework"),
+      )
+      .map((t) => (t.id === "system" ? { ...t, hint: mission(day) } : t));
+  }
+  function wallet(all, profile) {
+    const seen = new Set(),
+      ledger = [];
+    let earned = 0,
+      spent = 0,
+      feeds = 0,
+      plays = 0;
+    for (const r of all) {
+      if (r.profile !== profile) continue;
+      const action = care.find((a) => a.id === r.type);
+      if (action) {
+        spent += action.cost;
+        if (r.type === "feed") feeds++;
+        else plays++;
+        ledger.push({
+          name: action.name,
+          day: r.day,
+          delta: "−" + action.cost,
+        });
+        continue;
+      }
+      const key = r.day + r.type;
+      const t = tasks.find((t) => t.id === r.type);
+      if (
+        !t ||
+        seen.has(key) ||
+        (r.type === "homework" && profile === "preschool")
+      )
+        continue;
+      seen.add(key);
+      earned += 10;
+      ledger.push({ name: t.name, day: r.day, delta: "+10" });
+    }
+    const balance = earned - spent;
+    return {
+      earned,
+      spent,
+      balance,
+      feeds,
+      plays,
+      fed: all.some(
+        (r) => r.profile === profile && r.day === date() && r.type === "feed",
+      ),
+      level: 1 + Math.floor(spent / 30),
+      xp: spent % 30,
+      mood: ["初遇", "相知", "相伴", "守护"][
+        Math.min(3, Math.floor(spent / 30))
+      ],
+      ledger: ledger.sort((a, b) => b.day.localeCompare(a.day)),
+      care,
+    };
+  }
+  function spend(all, profile, type) {
+    const action = care.find((a) => a.id === type);
+    if (!action || wallet(all, profile).balance < action.cost)
+      throw Error("积分不够，先去打卡或学习吧");
+    return { ...record(profile, date(), "study", action.name, 0, ""), type };
+  }
+  function course(profile, id) {
+    return courses[profile].find((c) => c[0] === id);
+  }
+  function start(profile, id, S, handle) {
+    if (profile === "preschool") handle("open-game", id);
+    else if (profile === "grade3") {
+      if (S.activeSubject !== id || S.taskFinished) handle("switch-sub", id);
+    } else {
+      if (id === "read" && S.readStep === 2 && S.readOk) {
+        S.readStep = 0;
+        S.chips = S.chips.map((c) => ({ ...c, on: false }));
+        S.readOk = false;
+        S.readFeedback = "";
+        S.readStep2Picked = "";
+      }
+      handle("switch-mode", id);
+    }
+  }
+  function completion(profile, S, act) {
+    if (profile === "grade3" && S.taskFinished) return S.activeSubject;
+    if (profile === "grade5") {
+      if (act === "next-formula" && S.formulaIndex === 0) return "formula";
+      if (act === "final" && S.readOk) return "read";
+    }
+    return "";
+  }
+
+  function summary(day, profile, all, tab = "daily") {
+    const today = day === date(),
+      d = new Date(day + "T12:00:00");
+    const daily = all.filter(
+      (r) =>
+        r.profile === profile &&
+        r.day === day &&
+        !care.some((a) => a.id === r.type),
+    );
+    const records = daily.filter((r) =>
+      tab === "study" ? r.type === "study" : r.type !== "study",
+    );
+    const rows = choices(profile, day).map((t) => {
       const entries = records.filter((r) => r.type === t.id);
       const total = entries.reduce((n, r) => n + r.minutes, 0);
       return {
@@ -53,16 +207,24 @@ const Daily = (() => {
           ? entries.length +
             " 条 · " +
             (total ? total + " 分钟" : entries[0].title)
-          : t.id === "study"
-            ? {
-                preschool: "拼音与识字",
-                grade3: "语数英练习",
-                grade5: "公式与审题",
-              }[profile]
-            : t.hint,
+          : t.hint,
       };
     });
+    const lessons = courses[profile].map(([id, name, hint]) => ({
+      id,
+      name,
+      hint,
+      done: daily.some((r) => r.type === "study" && r.title === name),
+    }));
+    const completed = daily.filter((r) => r.type === "study").length;
+    const pet = wallet(all, profile);
     return {
+      tab,
+      menus,
+      lessons,
+      completed,
+      pet,
+      total: rows.length,
       profiles: Object.keys(profiles).map((id) => ({ id, name: profiles[id] })),
       profile,
       day,
@@ -81,7 +243,9 @@ const Daily = (() => {
   }
   function record(profile, day, type, title, minutes, photo) {
     if (day !== date()) throw Error("日期已变化，请回到今天重新打卡");
-    title = title.trim();
+    if (type !== "study" && !choices(profile, day).some((t) => t.id === type))
+      throw Error("当前档案没有这项任务");
+    title = type === "system" ? mission(day) : title.trim();
     if (!title) throw Error("请选择或填写打卡内容");
     if (type === "homework" && !photo)
       throw Error("请先拍照或选择一张作业照片");
@@ -99,6 +263,20 @@ const Daily = (() => {
       time: new Date().toTimeString().slice(0, 5),
     };
   }
-  return { profiles, tasks, date, shift, summary, record };
+  return {
+    care,
+    wallet,
+    spend,
+    course,
+    start,
+    completion,
+    mission,
+    profiles,
+    tasks,
+    date,
+    shift,
+    summary,
+    record,
+  };
 })();
 if (typeof module !== "undefined") module.exports = Daily;

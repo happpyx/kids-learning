@@ -33,7 +33,7 @@ function handle(act, v) {
         pinyin: "拼音拼一拼",
         literacy: "识字翻翻卡",
         count: "数苹果",
-        english: "英语听一听",
+        english: "英语看图选词",
       };
       S.pickedShengmu = "";
       S.pickedYunmu = "";
@@ -75,7 +75,7 @@ function handle(act, v) {
     }
     case "pick-eng": {
       const ok = v === S.englishAnswer;
-      S.englishFeedback = ok ? "Good! 苹果 apple ⭐" : "再听听看～";
+      S.englishFeedback = ok ? "Good! 苹果 apple ⭐" : "再看看～";
       S.englishFeedbackType = ok ? "feedback--right" : "feedback--hint";
       S.stars = ok ? S.stars + 1 : S.stars;
       break;
