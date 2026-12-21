@@ -1,0 +1,180 @@
+// Keep personal choices separate from the points ledger and photos.
+const Companion = (() => {
+  const pets = [
+    {
+      id: "evening",
+      name: "小九",
+      kind: "青丘九尾狐",
+      alt: "九尾狐在荷塘边追逐蝴蝶",
+    },
+    { id: "dragon", name: "沐沐", kind: "碧水青龙", alt: "青龙在溪水边嬉戏" },
+    { id: "deer", name: "呦呦", kind: "星斑灵鹿", alt: "小鹿在月光下看花" },
+  ];
+  const platform = "https://basic.smartedu.cn/syncClassroom";
+  const subjects = ["语文", "数学", "英语"];
+  function read(key, initial) {
+    try {
+      const raw =
+        typeof wx === "undefined"
+          ? localStorage.getItem(key)
+          : wx.getStorageSync(key);
+      return raw ? JSON.parse(raw) : initial;
+    } catch {
+      return initial;
+    }
+  }
+  function save(key, data) {
+    try {
+      const raw = JSON.stringify(data);
+      if (typeof wx === "undefined") localStorage.setItem(key, raw);
+      else wx.setStorageSync(key, raw);
+      return true;
+    } catch {
+      const title = "本机保存失败，请检查存储空间";
+      if (typeof wx === "undefined") alert(title);
+      else wx.showToast({ title, icon: "none" });
+      return false;
+    }
+  }
+  const pet = (p) => pets.find((t) => t.id === read("pet-" + p, "")) || pets[0];
+  const choose = (p, id) =>
+    pets.some((t) => t.id === id) && save("pet-" + p, id);
+  const entries = (p) => read("errors-v1-" + p, []);
+  function miss(p, q, choice, day) {
+    const rows = entries(p);
+    const old = rows.find((r) => r.stem === q.stem && r.subject === q.subject);
+    const item = {
+      ...q,
+      choice: String(choice),
+      day,
+      times: (old?.times || 0) + 1,
+      mastered: false,
+    };
+    save("errors-v1-" + p, [item, ...rows.filter((r) => r !== old)]);
+  }
+  function retry(p, q, index, day) {
+    if (index !== q.answer) return miss(p, q, q.options[index], day);
+    save(
+      "errors-v1-" + p,
+      entries(p).map((r) =>
+        r.stem === q.stem && r.subject === q.subject
+          ? { ...r, mastered: true }
+          : r,
+      ),
+    );
+  }
+  function capture(p, s, act, v, day) {
+    let q, choice;
+    if (act === "answer" && !s.answered) {
+      q = {
+        ...s.currentQuestion,
+        subject: { math: "数学", english: "英语", chinese: "语文" }[
+          s.activeSubject.replace("5", "")
+        ],
+      };
+    } else if (act === "pick-formula" && !s.formulaAnswered) {
+      q = { ...s.formulaQuestion, subject: "数学", topic: "公式速选" };
+    } else if (act === "pick-count") {
+      q = {
+        subject: "数数",
+        stem: "🍎 🍎 🍎 🍎 一共有几个苹果？",
+        options: s.countOptions.map(String),
+        answer: s.countOptions.indexOf(s.countAnswer),
+        why: "从左到右，一个苹果数一次。1、2、3、4，一共有 4 个。",
+      };
+      choice = v;
+    } else if (act === "pick-eng") {
+      q = {
+        subject: "英语",
+        stem: s.fruit.pic + " 用英语怎么说？",
+        options: s.englishOptions,
+        answer: s.englishOptions.indexOf(s.englishAnswer),
+        why:
+          s.fruit.cn +
+          " 是 " +
+          s.fruit.word +
+          "。跟读 I see " +
+          s.fruit.phrase +
+          ".",
+      };
+      choice = v;
+    } else if (act === "pick-sm" || act === "pick-ym") {
+      const sm = act === "pick-sm" ? v : s.pickedShengmu,
+        ym = act === "pick-ym" ? v : s.pickedYunmu;
+      if (!sm || !ym || !["hi", "ho", "do", "be"].includes(sm + ym)) return;
+      q = {
+        subject: "拼音",
+        stem: "声母 " + sm + " 可以和下面哪个韵母拼读？",
+        options: [ym, "a"],
+        answer: 1,
+        why:
+          sm +
+          " 和 a 能拼成 " +
+          sm +
+          "a。试读" +
+          { h: "哈", b: "八", d: "大" }[sm] +
+          "。",
+      };
+      choice = ym;
+    } else if (
+      act === "step2" ||
+      act === "final" ||
+      (act === "next-step" && s.readStep === 0 && !s.readOk)
+    ) {
+      const base = "小明有 12 个苹果，吃掉 3 个，又买回 5 个。";
+      const first = act === "next-step";
+      q = {
+        subject: "数学",
+        topic: "审题拆题",
+        stem:
+          base +
+          (first
+            ? "哪些条件和计算有关？"
+            : act === "step2"
+              ? "先算什么？"
+              : "现在有几个？"),
+        options: first
+          ? [
+              "只有原有和吃掉的数量",
+              "原有、吃掉、买回的数量",
+              "还要知道喜不喜欢苹果",
+            ]
+          : act === "step2"
+            ? s.step2Options
+            : s.finalOptions,
+        answer: act === "final" ? 0 : 1,
+        why: "原有 12 个，先减去吃掉的 3 个，剩 9 个。再加上买回的 5 个，共 14 个。喜好不影响数量。",
+      };
+      if (first && s.chips.every((c, i) => c.on === i < 3)) return;
+      choice = first
+        ? s.chips
+            .filter((c) => c.on)
+            .map((c) => c.text)
+            .join("、") || "未勾选"
+        : v;
+    } else return;
+    const picked = String(choice ?? q.options[Number(v)]);
+    if (picked !== q.options[q.answer]) miss(p, q, picked, day);
+  }
+  function list(profile, mode, term, subject, mastered) {
+    return mode === "errors"
+      ? entries(profile).filter((q) => q.mastered === mastered)
+      : Chapters.filter(
+          (q) =>
+            q.profile === profile && q.term === term && q.subject === subject,
+        );
+  }
+  return {
+    pets,
+    pet,
+    choose,
+    entries,
+    miss,
+    retry,
+    capture,
+    list,
+    platform,
+    subjects,
+  };
+})();
+if (typeof module !== "undefined") module.exports = Companion;

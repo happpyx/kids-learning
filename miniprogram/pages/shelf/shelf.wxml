@@ -1,0 +1,32 @@
+<view class="shelf">
+<block wx:if="{{!q}}">
+ <view wx:if="{{errors}}" class="filters"><view wx:for="{{statuses}}" wx:key="*this" class="pill-filter {{status===item?'selected':''}}" bindtap="filter" data-field="status" data-id="{{item}}">{{item}}</view></view>
+ <block wx:else>
+ <view class="filters"><view wx:for="{{terms}}" wx:key="*this" class="pill-filter {{term===item?'selected':''}}" bindtap="filter" data-field="term" data-id="{{item}}">{{item}}</view></view>
+ <view class="filters"><view wx:for="{{subjects}}" wx:key="*this" class="pill-filter {{subject===item?'selected':''}}" bindtap="filter" data-field="subject" data-id="{{item}}">{{item}}</view></view>
+ <view class="booknote">{{rows[0].edition}} · 常见知识点原创讲练</view>
+ </block>
+ <view wx:for="{{rows}}" wx:key="stem" data-id="{{index}}" bindtap="open" class="entry-card">
+ <text class="booknote">{{errors?item.subject+' · '+item.day+' · 错 '+item.times+' 次':'第 '+(index+1)+' 讲'}}</text>
+ <view class="guide-title">{{errors?item.stem:item.topic}}　›</view></view>
+ <view class="guide" wx:if="{{!rows.length}}">{{status==='已掌握'?'重做答对的题会出现在这里。':'暂无待复习的错题，去书院练一练吧。'}}</view>
+ <view class="source" bindtap="copy" wx:if="{{!errors}}">复制国家中小学智慧教育平台同步课堂链接</view>
+</block>
+<block wx:else>
+ <view class="source" bindtap="list">‹ 返回目录</view>
+ <block wx:if="{{!errors}}">
+ <view class="booknote">{{q.edition}} · {{q.subject}}{{q.term}}</view>
+ <view class="guide-title">{{q.topic}}</view>
+ <view class="guide">{{q.guide}}</view>
+ <view class="worked"><view class="guide-title">一起读例子</view>{{q.example}}</view>
+ </block>
+ <view class="worked"><view class="guide-title">{{errors?'再试一次':'随堂练习'}}</view>{{q.stem}}
+ <view wx:for="{{q.options}}" wx:key="*this" data-id="{{index}}" bindtap="attempt" class="bookopt {{pick===-1?'':index===q.answer?'right':index===pick?'wrong':''}}">{{item}}</view>
+ </view>
+ <block wx:if="{{pick!==-1}}">
+ <view class="explain"><view class="guide-title">{{pick===q.answer?errors?'已掌握':'答对了':'已收进错题本'}} · {{q.options[q.answer]}}</view>{{errors?'上次选了 '+q.choice+'。':''}}{{q.why}}</view>
+ <view wx:if="{{errors}}" class="bookopt right" bindtap="list">返回错题本</view>
+ <view wx:else class="bookopt right" bindtap="save">记录本次学习</view>
+ </block>
+</block>
+</view>

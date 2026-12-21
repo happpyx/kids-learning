@@ -15,6 +15,13 @@ Page({
   },
   onAction(event) {
     const { act, v } = event.currentTarget.dataset;
+    require("../../utils/companion").capture(
+      this.profile || "grade5",
+      S,
+      act,
+      v,
+      Daily.date(),
+    );
     handle(act, v);
     if (act === "next-q" || act === "next-formula")
       wx.pageScrollTo({ scrollTop: 0, duration: 0 });

@@ -1,3 +1,4 @@
+const Companion = require("../../utils/companion");
 const Daily = require("../../utils/daily");
 const key = "daily-records-v1";
 const fs = wx.getFileSystemManager();
@@ -5,6 +6,7 @@ const warn = (msg) => wx.showToast({ title: msg, icon: "none" });
 Page({
   data: {
     ...Daily.summary(Daily.date(), "preschool", []),
+    pets: Companion.pets,
     task: null,
     photo: "",
     title: "",
@@ -44,6 +46,9 @@ Page({
       const records = wx.getStorageSync(key) || [];
       this.setData({
         ...Daily.summary(selected, profile, records, this.data.tab),
+        buddy: Companion.pet(profile),
+        outstanding: Companion.entries(profile).filter((r) => !r.mastered)
+          .length,
         maxDay: today,
       });
     } catch {
@@ -98,6 +103,20 @@ Page({
     this.today();
     wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
+  adopt(e) {
+    Companion.choose(this.data.profile, e.currentTarget.dataset.id);
+    this.setData({ notice: "" });
+    this.refresh();
+  },
+  shelf(e) {
+    wx.navigateTo({
+      url:
+        "/pages/shelf/shelf?profile=" +
+        this.data.profile +
+        "&mode=" +
+        e.currentTarget.dataset.id,
+    });
+  },
   care(e) {
     const id = e.currentTarget.dataset.id;
     try {
@@ -105,7 +124,9 @@ Page({
       const entry = Daily.spend(all, this.data.profile, id);
       wx.setStorageSync(key, [entry, ...all]);
       this.setData({
-        notice: this.data.pet.care.find((a) => a.id === id).message,
+        notice: this.data.pet.care
+          .find((a) => a.id === id)
+          .message.replace("小九", this.data.buddy.name),
       });
       this.refresh();
     } catch (err) {

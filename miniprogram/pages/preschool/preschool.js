@@ -30,6 +30,13 @@ Page({
   },
   onAction(event) {
     const { act, v } = event.currentTarget.dataset;
+    require("../../utils/companion").capture(
+      this.profile || "preschool",
+      S,
+      act,
+      v,
+      Daily.date(),
+    );
     handle(act, v);
     this.setData({ S });
   },

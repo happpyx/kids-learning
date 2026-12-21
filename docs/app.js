@@ -97,7 +97,8 @@ function icon(id) {
 let tab = "daily",
   notice = "";
 function deck(m) {
-  const p = m.pet;
+  const p = m.pet,
+    buddy = Companion.pet(profile);
   const study = tab === "study";
   const art = study
     ? "library"
@@ -113,11 +114,12 @@ function deck(m) {
         ? "小九正在品尝灵果"
         : "小九在荷塘边追逐发光的蝴蝶"
       : "小九踏过青丘的花海，远处仙鹤飞过群山";
-  const scene = `<section class="land ${study ? "academy" : tab === "pet" ? "companion" : "mission"}"><img class="vista" alt="${alt}" src="art/${art}.jpg"></section>`;
+  const scene = `<section class="land ${study ? "academy" : tab === "pet" ? "companion" : "mission"}"><img class="vista" alt="${tab === "pet" && buddy.id !== "evening" ? buddy.alt : alt}" src="art/${tab === "pet" && buddy.id !== "evening" ? buddy.id : art}.jpg"></section>`;
   if (tab === "pet")
     return `<div class="expanse">${scene}<section class="contents">
-  <div class="headline"><h2>小九 <span>青丘九尾狐</span></h2><b>Lv.${p.level} · ${p.mood}</b></div>
+  <div class="headline"><h2>${buddy.name} <span>${buddy.kind}</span></h2><b>Lv.${p.level} · ${p.mood}</b></div>
   <div class="growth"><progress max="30" value="${p.xp}" aria-label="成长值"></progress><small>${p.xp} / 30</small></div>
+  <div class="pet-pick">${Companion.pets.map((b) => `<button class="pet-item ${b.id === buddy.id ? "chosen" : ""}" aria-pressed="${b.id === buddy.id}" data-do="adopt" data-id="${b.id}"><img class="portrait" alt="" src="art/${b.id}.jpg">${b.id === buddy.id ? "✓ " : ""}${b.name}</button>`).join("")}</div><small>点选灵宠，保留等级和积分</small>
   <div class="nest">
     <p aria-live="polite">${notice || "喂过 " + p.feeds + " 次灵果，陪玩 " + p.plays + " 次"}</p>
     <div class="care">${p.care.map((a) => `<button class="primary" data-do="care" data-id="${a.id}" ${p.balance < a.cost ? "disabled" : ""}>${icon(a.id === "feed" ? "apple" : "orb")}<b>${a.name}</b><small>${a.cost} 积分</small></button>`).join("")}</div>
@@ -128,7 +130,7 @@ function deck(m) {
   <div class="list ledger">
     <div class="totals"><b>获得 ${p.earned}</b><b>已用 ${p.spent}</b><b>结余 ${Math.max(0, p.balance)}</b></div>
     <p>每天每类任务首次打卡 +10，学习首次记录 +10。删除最后一条会扣回奖励。${p.balance < 0 ? "待补回 " + -p.balance + " 分。" : ""}</p>
-    ${p.ledger.map((r) => `<article><div>${r.name}<small>${r.day}</small></div><b>${r.delta}</b></article>`).join("") || "<p>完成第一项任务，就能给小九换颗灵果。</p>"}</div>`;
+    ${p.ledger.map((r) => `<article><div>${r.name}<small>${r.day}</small></div><b>${r.delta}</b></article>`).join("") || `<p>完成第一项任务，就能给${buddy.name}换颗灵果。</p>`}</div>`;
   return `<div class="expanse">${scene}
     <section class="contents">
     <div class="headline"><h2>${study ? "昆仑书院" : m.today ? "青丘历练" : "打卡回顾"}</h2>
@@ -136,6 +138,7 @@ function deck(m) {
     </div>
     <p class="hint">${study ? "选择课程，今天首次记录学习得 10 积分" : m.count === m.total ? "任务全部完成，小九为你喝彩！" : m.today ? "今日任务 · 每项首次打卡得 10 积分" : "当天已完成 " + m.count + " / " + m.total + " 项"}</p>
     ${!study && m.today ? `<button class="daily-guide" data-do="lesson" data-id="${m.featured.id}">今日小课堂 · ${m.featured.name}<span>去学习 ›</span></button>` : ""}
+    ${study && m.today ? studyTools(profile) : ""}
     <div class="journey ${study ? "books" : "trail"}">
     ${(study ? m.lessons : m.rows)
       .map(
@@ -290,6 +293,7 @@ document.addEventListener("click", async (e) => {
   }
   if (act) {
     if (act === "close-game" && profile === "preschool") return home();
+    Companion.capture(profile, S, act, v, Daily.date());
     handle(act, v);
     const done = Daily.completion(profile, S, act);
     if (done) {
@@ -314,11 +318,26 @@ document.addEventListener("click", async (e) => {
       day = Daily.date();
       window.scrollTo(0, 0);
       break;
+    case "adopt":
+      Companion.choose(profile, id);
+      notice = "";
+      break;
+    case "shelf":
+    case "shelf-back":
+    case "subject":
+    case "term":
+    case "status":
+    case "chapter":
+    case "attempt":
+    case "save-book":
+      return shelfAction(action, id);
     case "care":
       busy = true;
       try {
         await storage({ care: id });
-        notice = Daily.care.find((a) => a.id === id).message;
+        notice = Daily.care
+          .find((a) => a.id === id)
+          .message.replace("小九", Companion.pet(profile).name);
       } catch (err) {
         notice = err.message;
       } finally {
