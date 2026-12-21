@@ -119,10 +119,10 @@ function deck(m) {
     return `<div class="expanse">${scene}<section class="contents">
   <div class="headline"><h2>${buddy.name} <span>${buddy.kind}</span></h2><b>Lv.${p.level} · ${p.mood}</b></div>
   <div class="growth"><progress max="30" value="${p.xp}" aria-label="成长值"></progress><small>${p.xp} / 30</small></div>
-  <div class="pet-pick">${Companion.pets.map((b) => `<button class="pet-item ${b.id === buddy.id ? "chosen" : ""}" aria-pressed="${b.id === buddy.id}" data-do="adopt" data-id="${b.id}"><img class="portrait" alt="" src="art/${b.id}.jpg">${b.id === buddy.id ? "✓ " : ""}${b.name}</button>`).join("")}</div><small>点选灵宠，保留等级和积分</small>
+  ${Companion.bound(profile) ? `<p class="guide">已认领 · ${buddy.name} 是你的专属灵宠</p>` : `<div class="pet-pick">${Companion.pets.map((b) => `<button class="pet-item ${b.id === buddy.id ? "chosen" : ""}" aria-pressed="${b.id === buddy.id}" data-do="adopt" data-id="${b.id}"><img class="portrait" alt="" src="art/${b.id}.jpg">认领${b.name}</button>`).join("")}</div><small>上方为预览。点选并确认后不能更换，保留等级和积分。</small>`}
   <div class="nest">
     <p aria-live="polite">${notice || "喂过 " + p.feeds + " 次灵果，陪玩 " + p.plays + " 次"}</p>
-    <div class="care">${p.care.map((a) => `<button class="primary" data-do="care" data-id="${a.id}" ${p.balance < a.cost ? "disabled" : ""}>${icon(a.id === "feed" ? "apple" : "orb")}<b>${a.name}</b><small>${a.cost} 积分</small></button>`).join("")}</div>
+    <div class="care">${p.care.map((a) => `<button class="primary" data-do="care" data-id="${a.id}" ${!Companion.bound(profile) || p.balance < a.cost ? "disabled" : ""}>${icon(a.id === "feed" ? "apple" : "orb")}<b>${a.name}</b><small>${a.cost} 积分</small></button>`).join("")}</div>
     <small>每花 1 积分增加 1 点成长值，满 30 点升级。</small>
   </div>
   </section></div>
@@ -319,6 +319,16 @@ document.addEventListener("click", async (e) => {
       window.scrollTo(0, 0);
       break;
     case "adopt":
+      if (Companion.bound(profile)) break;
+      if (
+        !confirm(
+          Daily.profiles[profile] +
+            " · 确认认领" +
+            Companion.pets.find((t) => t.id === id).name +
+            "？每个孩子只能选一只，确认后无法更换。",
+        )
+      )
+        return;
       Companion.choose(profile, id);
       notice = "";
       break;
@@ -332,6 +342,7 @@ document.addEventListener("click", async (e) => {
     case "save-book":
       return shelfAction(action, id);
     case "care":
+      if (!Companion.bound(profile)) return;
       busy = true;
       try {
         await storage({ care: id });

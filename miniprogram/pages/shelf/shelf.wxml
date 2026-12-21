@@ -4,12 +4,12 @@
  <block wx:else>
  <view class="filters"><view wx:for="{{terms}}" wx:key="*this" class="pill-filter {{term===item?'selected':''}}" bindtap="filter" data-field="term" data-id="{{item}}">{{item}}</view></view>
  <view class="filters"><view wx:for="{{subjects}}" wx:key="*this" class="pill-filter {{subject===item?'selected':''}}" bindtap="filter" data-field="subject" data-id="{{item}}">{{item}}</view></view>
- <view class="booknote">{{rows[0].edition}} · 常见知识点原创讲练</view>
+ <view class="booknote">{{rows[0].edition}} · 共 {{rows.length}} 讲 · 配音微课</view><input class="findlesson" placeholder="在本册搜索课名或知识点" value="{{search}}" bindinput="find"/>
  </block>
  <view wx:for="{{rows}}" wx:key="stem" data-id="{{index}}" bindtap="open" class="entry-card">
- <text class="booknote">{{errors?item.subject+' · '+item.day+' · 错 '+item.times+' 次':'第 '+(index+1)+' 讲'}}</text>
+ <text class="booknote">{{errors?item.subject+' · '+item.day+' · 错 '+item.times+' 次':item.extra?'拓展练习':item.variant?'其他版次选文':'第 '+item.number+' 讲'}}</text>
  <view class="guide-title">{{errors?item.stem:item.topic}}　›</view></view>
- <view class="guide" wx:if="{{!rows.length}}">{{status==='已掌握'?'重做答对的题会出现在这里。':'暂无待复习的错题，去书院练一练吧。'}}</view>
+ <view class="guide" wx:if="{{!rows.length}}">{{!errors?'没有找到，试试更短的关键词。':status==='已掌握'?'重做答对的题会出现在这里。':'暂无待复习的错题，去书院练一练吧。'}}</view>
  <view class="source" bindtap="copy" wx:if="{{!errors}}">复制国家中小学智慧教育平台同步课堂链接</view>
 </block>
 <block wx:else>
@@ -17,8 +17,11 @@
  <block wx:if="{{!errors}}">
  <view class="booknote">{{q.edition}} · {{q.subject}}{{q.term}}</view>
  <view class="guide-title">{{q.topic}}</view>
- <view class="guide">{{q.guide}}</view>
- <view class="worked"><view class="guide-title">一起读例子</view>{{q.example}}</view>
+ <video class="micro" id="micro" controls src="https://happpyx.github.io/kids-learning/clips/{{q.clip}}.mp4" binderror="videoError"/>
+ <view class="booknote">原创配音微课 · 配合手边课本阅读</view>
+ <view class="source" bindtap="copyClip" wx:if="{{failed}}">播放失败，复制视频链接到浏览器打开</view>
+ <view class="guide"><view class="guide-title">抓住重点</view>{{q.guide}}</view>
+ <view class="worked"><view class="guide-title">一起读例子</view>{{q.example}}</view><view class="guide"><view class="guide-title">动手练一练</view>{{q.task}}</view>
  </block>
  <view class="worked"><view class="guide-title">{{errors?'再试一次':'随堂练习'}}</view>{{q.stem}}
  <view wx:for="{{q.options}}" wx:key="*this" data-id="{{index}}" bindtap="attempt" class="bookopt {{pick===-1?'':index===q.answer?'right':index===pick?'wrong':''}}">{{item}}</view>

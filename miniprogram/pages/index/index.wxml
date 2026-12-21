@@ -13,12 +13,12 @@
   <block wx:if="{{tab==='pet'}}">
     <view class="line headline"><view class="heading">{{buddy.name}} <text class="muted">{{buddy.kind}}</text></view><text class="level">Lv.{{pet.level}} · {{pet.mood}}</text></view>
     <view class="line growth"><progress class="bar" stroke-width="8" border-radius="10" percent="{{pet.xp*100/30}}" backgroundColor="#e3e4f6" activeColor="#837cd2"/><text>{{pet.xp}} / 30</text></view>
-    <view class="pet-pick"><view wx:for="{{pets}}" wx:key="id" class="pet-item {{buddy.id===item.id?'chosen':''}}" data-id="{{item.id}}" bindtap="adopt"><image class="portrait" mode="aspectFill" src="/art/{{item.id}}.jpg"/>{{buddy.id===item.id?'✓ ':''}}{{item.name}}</view></view>
-    <text class="muted">点选灵宠，保留等级和积分</text>
+    <view class="guide" wx:if="{{adopted}}">已认领 · {{buddy.name}} 是你的专属灵宠</view><block wx:else><view class="pet-pick"><view wx:for="{{pets}}" wx:key="id" class="pet-item {{buddy.id===item.id?'chosen':''}}" data-id="{{item.id}}" bindtap="adopt"><image class="portrait" mode="aspectFill" src="/art/{{item.id}}.jpg"/>认领{{item.name}}</view></view>
+    <text class="muted">上方为预览。确认认领后不能更换，保留等级和积分。</text></block>
     <view class="panel nest">
       <view class="notice">{{notice||'喂过 '+pet.feeds+' 次灵果，陪玩 '+pet.plays+' 次'}}</view>
       <view class="line care">
-        <button wx:for="{{pet.care}}" wx:key="id" bindtap="care" data-id="{{item.id}}" disabled="{{pet.balance < item.cost}}">
+        <button wx:for="{{pet.care}}" wx:key="id" bindtap="care" data-id="{{item.id}}" disabled="{{!adopted || pet.balance < item.cost}}">
           <image src="/art/{{item.id==='feed'?'apple':'orb'}}.png"/>
           <view>{{item.name}}<view class="cost">{{item.cost}} 积分</view></view>
         </button>

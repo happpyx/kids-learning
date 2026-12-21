@@ -11,6 +11,7 @@ Page({
     q: null,
     pick: -1,
     rows: [],
+    search: "",
   },
   onLoad({ profile, mode }) {
     this.setData({ profile, mode, errors: mode === "errors" });
@@ -22,28 +23,56 @@ Page({
     });
     this.list();
   },
-  list() {
+  find(e) {
+    this.setData({ search: e.detail.value });
+    this.list(false);
+  },
+  list(scroll = true) {
     const { profile, mode, term, subject, status } = this.data;
     this.setData({
-      rows: C.list(profile, mode, term, subject, status === "已掌握"),
+      rows: C.list(profile, mode, term, subject, status === "已掌握")
+        .map((r, i) => ({ ...r, number: i + 1 }))
+        .filter(
+          (r) =>
+            mode === "errors" ||
+            (r.topic + r.guide + r.example)
+              .toLowerCase()
+              .includes(this.data.search.trim().toLowerCase()),
+        ),
       q: null,
       pick: -1,
     });
-    wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+    if (scroll) wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
   filter(e) {
     const { field, id } = e.currentTarget.dataset;
-    this.setData({ [field]: id });
+    this.setData({ [field]: id, search: "" });
     this.list();
   },
+  videoError() {
+    this.setData({ failed: true });
+  },
+  copyClip() {
+    wx.setClipboardData({
+      data:
+        "https://happpyx.github.io/kids-learning/clips/" +
+        this.data.q.clip +
+        ".mp4",
+    });
+  },
   open(e) {
-    this.setData({ q: this.data.rows[e.currentTarget.dataset.id], pick: -1 });
+    this.setData({
+      failed: false,
+      q: this.data.rows[e.currentTarget.dataset.id],
+      pick: -1,
+    });
     wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
   attempt(e) {
     const { q, pick, profile, errors } = this.data;
     if (pick !== -1) return;
     const i = Number(e.currentTarget.dataset.id);
+    if (!errors) wx.createVideoContext("micro", this).pause();
     if (errors) C.retry(profile, q, i, Daily.date());
     else if (i !== q.answer) C.miss(profile, q, q.options[i], Daily.date());
     this.setData({ pick: i }, () =>

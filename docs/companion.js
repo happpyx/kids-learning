@@ -36,9 +36,11 @@ const Companion = (() => {
       return false;
     }
   }
-  const pet = (p) => pets.find((t) => t.id === read("pet-" + p, "")) || pets[0];
+  const bound = (p) => pets.find((t) => t.id === read("adopted-v1-" + p, ""));
+  const pet = (p) =>
+    bound(p) || pets.find((t) => t.id === read("pet-" + p, "")) || pets[0];
   const choose = (p, id) =>
-    pets.some((t) => t.id === id) && save("pet-" + p, id);
+    !bound(p) && pets.some((t) => t.id === id) && save("adopted-v1-" + p, id);
   const entries = (p) => read("errors-v1-" + p, []);
   function miss(p, q, choice, day) {
     const rows = entries(p);
@@ -168,6 +170,7 @@ const Companion = (() => {
     pets,
     pet,
     choose,
+    bound,
     entries,
     miss,
     retry,

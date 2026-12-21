@@ -47,6 +47,7 @@ Page({
       this.setData({
         ...Daily.summary(selected, profile, records, this.data.tab),
         buddy: Companion.pet(profile),
+        adopted: !!Companion.bound(profile),
         outstanding: Companion.entries(profile).filter((r) => !r.mastered)
           .length,
         maxDay: today,
@@ -104,9 +105,23 @@ Page({
     wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
   adopt(e) {
-    Companion.choose(this.data.profile, e.currentTarget.dataset.id);
-    this.setData({ notice: "" });
-    this.refresh();
+    const profile = this.data.profile,
+      id = e.currentTarget.dataset.id;
+    if (Companion.bound(profile)) return;
+    wx.showModal({
+      title: "确认认领" + Companion.pets.find((t) => t.id === id).name + "？",
+      content:
+        Daily.profiles[profile] +
+        "只能认领一只，确认后无法更换。等级和积分保留。",
+      confirmText: "确认认领",
+      success: (r) => {
+        if (r.confirm && profile === this.data.profile) {
+          Companion.choose(profile, id);
+          this.setData({ notice: "" });
+          this.refresh();
+        }
+      },
+    });
   },
   shelf(e) {
     wx.navigateTo({
@@ -118,6 +133,7 @@ Page({
     });
   },
   care(e) {
+    if (!Companion.bound(this.data.profile)) return;
     const id = e.currentTarget.dataset.id;
     try {
       const all = wx.getStorageSync(key) || [];

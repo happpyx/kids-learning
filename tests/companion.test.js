@@ -9,20 +9,26 @@ global.wx = {
 const g = "grade5",
   other = "grade3",
   day = "2026-09-01";
-test("两年级上下册三科各有两讲，题目与解析完整", () => {
+test("两年级上下册三科均有配音微课，题目与解析完整", () => {
   let n = 0;
   for (const p of [g, other])
     for (const term of ["上册", "下册"])
       for (const subject of C.subjects) {
         const rows = C.list(p, "books", term, subject);
-        assert.equal(rows.length, 2);
+        assert.ok(rows.length >= 10);
         for (const q of rows) {
           assert.ok(q.guide && q.example && q.options[q.answer] && q.why);
           assert.equal(q.edition.includes("湘少"), subject === "英语");
+          assert.ok(
+            q.task &&
+              require("node:fs").existsSync(
+                __dirname + "/../docs/clips/" + q.clip + ".mp4",
+              ),
+          );
           n++;
         }
       }
-  assert.equal(n, 24);
+  assert.equal(n, 215);
 });
 test("复习按档案去重、再错回到待复习", () => {
   const q = C.list(g, "books", "上册", "数学")[0];
@@ -33,11 +39,14 @@ test("复习按档案去重、再错回到待复习", () => {
   assert.equal(C.entries(other).length, 0);
   C.retry(g, q, q.answer, day);
   assert.equal(C.list(g, "errors", "", "", true).length, 1);
-  C.retry(g, q, 0, day);
+  C.retry(g, q, (q.answer + 1) % q.options.length, day);
   assert.equal(C.list(g, "errors", "", "", false)[0].times, 3);
 });
 test("宠物选择按档案保存，不修改账本", () => {
-  C.choose(other, "dragon");
+  cache.set("pet-" + other, JSON.stringify("evening"));
+  assert.equal(C.bound(other), undefined);
+  assert.equal(C.choose(other, "dragon"), true);
+  assert.equal(C.choose(other, "deer"), false);
   C.choose(g, "deer");
   assert.equal(C.pet(g).id, "deer");
   assert.equal(C.pet(other).id, "dragon");
