@@ -26,3 +26,5 @@
 - 用微信开发者工具导入 miniprogram，使用测试号或自己的 AppID。在正式发布前，按实际使用的相册和摄像头能力配置小程序用户隐私保护指引，并在真机验证授权、拒绝授权和重启后预览。
 - 用 Node.js 运行 `node --test tests/daily.test.js`。修改打卡规则时同步更新 docs/daily.js 和 miniprogram/utils/daily.js。
 - GitHub Pages 从 gh-pages 根目录发布。修改 main 分支的 docs 后需同步其内容到 gh-pages 根目录。
+
+发布网页前运行 `node scripts/version-assets.mjs`，将更新后的 `docs/index.html` 与脚本和样式一起提交，避免浏览器混用不同版本。
