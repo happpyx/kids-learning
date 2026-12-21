@@ -11,7 +11,7 @@ function renderGrade5Workspace() {
       .join("");
     return `
       <div class="ws-head"><span class="ws-title">公式速选</span><span class="ws-progress">${S.formulaIndex + 1} / ${S.formulaQuestions.length}</span></div>
-      <span class="ws-hint">只看题干，选出该用哪个公式（不用算）</span>
+      <span class="ws-hint">选出合适的公式，不用计算。</span>
       <div class="stem-box"><span class="stem-text">${q.stem}</span></div>
       <div class="formula-options">${opts}</div>
       ${S.formulaAnswered ? `<div class="feedback-line"><span class="${S.formulaCorrect ? "fb-right" : "fb-wrong"}">${S.formulaFeedback}</span></div>` : ""}
@@ -52,16 +52,17 @@ function renderGrade5Workspace() {
     <div class="ws-head"><span class="ws-title">今日轮换</span></div>
     <span class="ws-hint">每天固定语文 10 分钟 + 主科轮换</span>
     <div class="rotate-list">${S.rotation.map((r) => `<div class="rotate-row"><span class="rotate-day">${r.day}</span><span class="rotate-fixed">语文 10′</span><span class="rotate-main">${r.main}</span></div>`).join("")}</div>
-    <div class="check-note"><span class="check-note-title">强制检查关</span><span class="check-note-text">做完必须验算（代入 / 估算数量级），过了才算完成。把“快而错”改造成“稳而对”。</span></div>`;
+    <div class="check-note"><span class="check-note-title">小九的提示</span><span class="check-note-text">试着把答案代回题目，看看算得对不对。</span></div>`;
 }
 
 function renderGrade5() {
   return `<div class="g5-page scroll-room">
     <div class="hall">
-      <img class="hall-paint" alt="小九在昆仑书院读书" src="art/kunlun-reader.jpg">
-      <span class="hall-over">昆 仑 书 院</span>
-      <span class="hall-title">静思堂</span>
-      <span class="hall-sub">潜心读题</span>
+      <img class="hall-paint" alt="小九在书院里读书" src="art/library.jpg">
+      <div class="hall-caption">
+        <span class="hall-title">静思堂</span>
+        <span class="hall-sub">一次专注一道题</span>
+      </div>
     </div>
     <div class="mode-tabs">${S.modes.map((m) => `<div class="mode-tab ${S.mode === m.key ? "mode-tab--active" : ""}" data-act="switch-mode" data-v="${m.key}">${m.name}</div>`).join("")}</div>
     <div class="workspace">${renderGrade5Workspace()}</div>

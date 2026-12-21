@@ -30,17 +30,12 @@ function renderGrade3() {
   }
   return `<div class="g3-page scroll-room">
     <div class="hall">
-      <img class="hall-paint" alt="小九在昆仑书院读书" src="art/kunlun-reader.jpg">
-      <span class="hall-over">昆 仑 书 院</span>
-      <span class="hall-title">问道阁</span>
-      <span class="hall-sub">练习分 · ${S.points}</span>
+      <img class="hall-paint" alt="小九在书院里读书" src="art/library.jpg">
+      <div class="hall-caption">
+        <span class="hall-title">问道阁</span>
+        <span class="hall-sub">答对 ${S.correctCount} 题　·　${S.points} 练习分</span>
+      </div>
     </div>
-    <div class="stats-row">
-      <div class="stat-card"><span class="stat-num">${S.correctCount}</span><span class="stat-label">答对题数</span></div>
-      <div class="stat-card"><span class="stat-num">${S.points}</span><span class="stat-label">练习分</span></div>
-      <div class="stat-card"><span class="stat-num">${S.doneCount}/5</span><span class="stat-label">本轮练习</span></div>
-    </div>
-    <div class="section-head"><span class="section-head-title">本轮练习</span><span class="section-head-note">共 5 题</span></div>
     <div class="task-card">${taskHtml}</div>
 
 

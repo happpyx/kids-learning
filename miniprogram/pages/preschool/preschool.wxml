@@ -2,12 +2,13 @@
   <view class="study-bar"><text>幼儿园 · 分龄练习</text><button class="finish-study" bindtap="finishStudy">记录学习</button></view>
 
   <view class="hall">
-      <image class="hall-paint" mode="aspectFill" src="/art/kunlun-reader.jpg"/>
-      <text class="hall-over">昆 仑 书 院</text>
-      <text class="hall-title">启蒙林</text>
-      <text class="hall-sub">星星 · {{S.stars}}</text>
+      <image class="hall-paint" mode="aspectFill" src="/art/library.jpg"/>
+      <view class="hall-caption">
+        <text class="hall-title">启蒙林</text>
+        <text class="hall-sub">收集了 {{S.stars}} 颗星星</text>
+      </view>
     </view>
-  <view class="game-grid">
+    <view class="game-grid">
     <view class="game-card game-card--orange" bindtap="onAction" data-act="open-game" data-v="pinyin">
       <view class="game-icon">拼</view>
       <text class="game-name">拼音拼一拼</text>
@@ -34,9 +35,9 @@
     <view class="game-layer">
       <view class="game-panel">
         <view class="game-panel-head">
-          <image class="hall-paint" mode="aspectFill" src="/art/kunlun-reader.jpg"/>
+          <image class="hall-paint" mode="aspectFill" src="/art/library.jpg"/>
           <text class="game-panel-title">{{S.gameTitle}}</text>
-          <text class="close-btn" bindtap="onAction" data-act="close-game">✕ 关闭</text>
+          <text class="close-btn" aria-label="关闭" bindtap="onAction" data-act="close-game">×</text>
         </view>
         <block wx:if="{{S.currentGame == 'pinyin'}}">
           <text class="q-hint">点一点，把声母和韵母拼起来</text>
@@ -72,7 +73,7 @@
           <text class="q-hint">数一数，有几个苹果？</text>
           <view class="apple-row">
             <block wx:for="{{S.apples}}" wx:for-item="item" wx:for-index="i" wx:key="*this">
-              <text class="apple">🍎</text>
+              <image class="apple" src="/art/apple.png" aria-label="苹果"/>
             </block>
           </view>
           <view class="option-row">
@@ -84,7 +85,7 @@
         </block>
         <block wx:if="{{S.currentGame == 'english'}}">
           <text class="q-hint">看图，选出正确的单词</text>
-          <view class="word-picture">🍎</view>
+          <image class="word-picture" src="/art/apple.png" aria-label="苹果"/>
           <view class="option-row">
             <block wx:for="{{S.englishOptions}}" wx:for-item="w" wx:for-index="i" wx:key="*this">
               <view class="option-btn {{S.englishFeedbackType === 'feedback--right' && w === S.englishAnswer ? 'option-btn--right' : ''}}" bindtap="onAction" data-act="pick-eng" data-v="{{w}}" style="font-size:13px">{{w}}</view>
@@ -92,7 +93,7 @@
           </view>
           <text class="feedback {{S.englishFeedbackType}}">{{S.englishFeedback}}</text>
         </block>
-        <button class="finish-study" bindtap="finishStudy">学完了，记录这节课</button>
+        <button class="finish-study" bindtap="finishStudy">记录本次学习</button>
       </view>
     </view>
   </block>

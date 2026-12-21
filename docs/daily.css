@@ -223,798 +223,596 @@ header .primary {
   font-size: 14px;
   margin-top: 12px;
 }
-@media (max-width: 365px) {
-  #screen {
-    padding: 14px 10px;
-  }
-  .land {
-    padding: 16px;
-    background-size: 52% auto;
-  }
-  .tiles button {
-    padding: 12px;
-  }
-  header b {
-    font-size: 17px;
-  }
-}
+/* 青丘的一天 */
 body {
-  background: radial-gradient(ellipse at top, #fffbef, #efe6d3);
-  min-height: 100vh;
-  color: #253e38;
+  background: #edf5f3;
+  color: #203e41;
 }
 #screen {
-  max-width: 520px;
-  padding-bottom: calc(110px + env(safe-area-inset-bottom));
+  width: 100%;
+  max-width: 580px;
+  padding: 20px 18px calc(108px + env(safe-area-inset-bottom));
 }
-header b,
-h2,
-.journey b,
-.land strong,
-.journey i {
-  font-family: STKaiti, KaiTi, "Songti SC", "Noto Serif CJK SC", serif;
+body:has(.world) {
+  background: #f6faf8;
 }
-header b {
-  letter-spacing: 2px;
-  font-size: 23px;
+body:has(.world-study) {
+  background: #fdf9f1;
 }
-header b:before {
-  content: "山";
-  color: #fff5e4;
-  background: #ab4129;
-  display: inline-block;
-  margin-right: 8px;
-  padding: 3px 4px;
-  font-size: 15px;
-  border-radius: 5px;
-  vertical-align: 3px;
-  transform: rotate(-5deg);
+body:has(.world-pet) {
+  background: #f6f6ff;
+}
+.world {
+  --ink: #1a383a;
+  --accent: #127567;
+  --fog: #dff2e9;
+  --sub: #607573;
+  color: var(--ink);
+}
+.world-study {
+  --ink: #44322c;
+  --accent: #ad492a;
+  --fog: #fae8d7;
+  --sub: #766353;
+}
+.world-pet {
+  --ink: #282c52;
+  --accent: #5453a2;
+  --fog: #e6e7fc;
+  --sub: #666881;
+}
+.skyline,
+.skyline b,
+.switcher,
+.profiles,
+.headline,
+.meter,
+.growth,
+.totals,
+.care,
+.dock,
+.dock button {
+  display: flex;
+  align-items: center;
+}
+.skyline {
+  margin: 0;
+}
+.skyline b {
+  font-size: 21px;
+  letter-spacing: 1px;
+  gap: 7px;
+  font-weight: 800;
+}
+.skyline img.badge {
+  height: 33px;
+  width: 33px;
 }
 .coin {
-  background: #fff2cc;
-  color: #91501a;
-  border: 1px solid #dec289;
+  background: #ffefcc;
   border-radius: 30px;
-  padding: 7px 13px;
+  color: #91560a;
+  padding: 8px 14px;
+  font-size: 14px;
 }
-nav {
-  background: #ece4d3;
-  margin-bottom: 12px;
+.switcher,
+.headline,
+.totals {
+  justify-content: space-between;
 }
-nav button[aria-pressed="true"],
-.primary,
-.journey em,
-.filled {
-  background: #225e55;
-  color: #fff9e9;
+.switcher {
+  margin: 14px 0 12px;
+  gap: 5px;
+}
+.profiles {
+  gap: 17px;
+  background: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+}
+.profiles button,
+.when {
+  padding: 9px 0;
+  font-size: 14px;
+  color: var(--sub);
+  white-space: nowrap;
 }
 .when {
-  font-size: 13px;
-  color: #75532f;
-  margin: 0 0 10px;
+  font-size: 12px;
+}
+.profiles button[aria-pressed="true"] {
+  position: relative;
+  background: none;
+  color: var(--accent);
+  box-shadow: none;
+}
+.profiles button[aria-pressed="true"]::after {
+  content: "";
+  height: 3px;
+  width: 18px;
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 9px);
+  background: var(--accent);
+  border-radius: 5px;
 }
 .land {
-  border-radius: 19px;
-  aspect-ratio: 2.25;
-  background: #f9e4c6 url(art/qingqiu.jpg) center/cover;
+  padding: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  aspect-ratio: 2/1;
+  background: var(--fog);
+}
+.vista {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.contents {
+  min-width: 0;
+  margin-top: 20px;
+}
+.world h2 {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  padding: 0 5%;
-  border: 1px solid #e5c597;
-  font-weight: bold;
-  color: #204e44;
+  align-items: center;
+  font-size: 18px;
+  margin: 24px 0 12px;
+  color: var(--ink);
+  font-weight: 700;
 }
-.land strong {
-  font-size: clamp(27px, 8vw, 40px);
-  margin: 3px 0;
+.headline h2 {
+  font-size: 23px;
+  margin: 0;
+  letter-spacing: 0.6px;
 }
-.land small,
-.land p,
-.land span {
-  font-family: inherit;
+.headline span,
+.headline small,
+.world h2 small,
+.world small,
+.hint,
+.world footer {
   font-size: 13px;
-  color: #724426;
+  font-weight: 400;
+  color: var(--sub);
 }
-h2 {
-  font-size: 19px;
-  margin: 20px 0 12px;
+.headline span {
+  font-size: 14px;
+  letter-spacing: 0;
 }
-h2:before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  background: #c45e37;
-  transform: rotate(45deg);
-  box-shadow:
-    0 0 0 2px #f8ebd4,
-    0 0 0 3px #d3a565;
-  margin: 0 6px;
+.hint {
+  margin: 6px 0 16px;
 }
-h2 small {
-  margin-left: auto;
-  color: #8b6333;
-  font-family: sans-serif;
-  font-size: 12px;
+.headline > b,
+.meter b {
+  color: var(--accent);
+  font-size: 14px;
+}
+.meter {
+  gap: 4px;
+}
+.meter i {
+  width: 15px;
+  height: 7px;
+  background: #d5e5df;
+  transform: skew(-15deg);
+  border-radius: 3px;
+}
+.meter i.lit {
+  background: var(--accent);
+}
+.meter b {
+  margin-left: 6px;
+}
+.growth {
+  gap: 12px;
+  margin-top: 12px;
+}
+.growth progress {
+  flex: 1;
+  height: 9px;
+  border-radius: 12px;
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  background: #e3e4f6;
+}
+.growth progress::-webkit-progress-bar {
+  background: #e3e4f6;
+}
+.growth progress::-webkit-progress-value {
+  background: #837cd2;
+  border-radius: 12px;
+}
+.growth progress::-moz-progress-bar {
+  background: #837cd2;
 }
 .journey {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
-.journey button,
+.gate,
 .list,
-dialog {
-  background: #fffcf5;
-  border: 1px solid #e5d6bc;
-  border-radius: 16px;
-  box-shadow: 0 3px 8px #70440006;
+.nest {
+  box-shadow: 0 4px 18px #19384708;
+  border-radius: 19px;
+  background: #fff;
+  min-width: 0;
 }
-.journey button {
-  padding: 14px;
+.gate {
   display: flex;
   align-items: center;
+  padding: 15px 14px;
   text-align: left;
   gap: 12px;
+  min-height: 78px;
 }
-.journey div {
+.gate .badge {
+  width: 46px;
+  height: 46px;
+  padding: 7px;
+  background: #e3f6ed;
+  border-radius: 16px;
+}
+.gate[data-id="house"] .badge {
+  background: #fff0de;
+}
+.gate[data-id="homework"] .badge {
+  background: #f1ebff;
+}
+.gate[data-id="sport"] .badge {
+  background: #e5f2ff;
+}
+.gate div {
   flex: 1;
   min-width: 0;
 }
-.journey b {
-  font-size: 17px;
+.gate b {
+  font-size: 16px;
 }
-.journey small {
+.gate small {
   display: block;
   margin-top: 4px;
-  color: #74694f;
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
-.journey em {
+.gate em {
+  font-size: 13px;
+  font-style: normal;
+  background: var(--fog);
+  color: var(--accent);
+  padding: 9px 13px;
+  border-radius: 32px;
+  font-weight: bold;
+  flex: none;
+}
+.gate.sealed em,
+.gate:disabled em {
+  background: none;
+  color: var(--sub);
+  padding: 6px;
+}
+.gate.sealed em {
+  color: var(--accent);
+}
+.gate:active,
+.dock button:active {
+  transform: scale(0.97);
+}
+.gate:focus-visible,
+.dock button:focus-visible,
+.care button:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.books {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.books .gate {
+  display: block;
+  position: relative;
+  padding: 14px 15px;
+  border-radius: 20px;
+  background: #e3f4ec;
+}
+.books .gate:nth-child(2) {
+  background: #ffe9d8;
+}
+.books .gate:nth-child(3) {
+  background: #fce4e2;
+}
+.books .gate:nth-child(4) {
+  background: #e6ecfb;
+}
+.books .gate .badge {
+  padding: 0;
+  width: 35px;
+  height: 35px;
+  background: none;
+  border-radius: 0;
+  margin-bottom: 10px;
+}
+.books .gate small {
+  white-space: normal;
+  color: #685c50;
+}
+.books .gate em {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  background: transparent;
+  padding: 0;
+  font-size: 18px;
+  color: #6f6254;
+}
+.books .gate .checked,
+.books .gate:disabled em {
   font-size: 12px;
-  padding: 8px 12px;
-  border-radius: 30px;
-  font-style: normal;
 }
-.journey .checked {
-  background: #e5f0e3;
-  color: #245d51;
-}
-.journey i {
-  background: #f6e6ce;
-  color: #8e4d21;
-  padding: 8px;
-  border: 1px solid #e0bd82;
-  border-radius: 6px;
-  font-style: normal;
+.extra.lesson {
+  margin: 14px 0 0;
+  background: #fff;
+  border: 1px dashed #d2b69e;
+  border-radius: 16px;
+  color: var(--accent);
   font-size: 14px;
 }
+.world h2 button {
+  color: var(--accent);
+  font-size: 13px;
+}
+.headline button {
+  font-size: 13px;
+  color: var(--accent);
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: var(--fog);
+}
+.world .list p,
+.world article button,
+.nest p {
+  color: var(--sub);
+  font-size: 13px;
+}
+.world article div {
+  min-width: 0;
+}
+.world article button {
+  padding: 6px 0;
+}
+.world article .badge {
+  width: 34px;
+  height: 34px;
+}
+.world article + article {
+  border-color: #efefee;
+}
+.world footer {
+  font-size: 12px;
+}
+.nest {
+  padding: 16px;
+  margin-top: 16px;
+  text-align: center;
+}
+.nest p {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.nest > small {
+  display: block;
+  font-size: 12px;
+  margin-top: 14px;
+}
+.care {
+  gap: 12px;
+}
+.care button.primary {
+  margin: 0;
+  padding: 12px 0;
+  border-radius: 18px;
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  column-gap: 8px;
+  grid-template-columns: 34px auto;
+  background: #fff1db;
+  color: #7c4517;
+}
+.care button.primary:disabled {
+  opacity: 0.75;
+  filter: saturate(0.6);
+}
+.care .primary:last-child {
+  background: var(--fog);
+  color: var(--accent);
+}
+.care img.badge {
+  width: 34px;
+  height: 34px;
+  grid-row: span 2;
+}
+.care small {
+  font-size: 12px;
+  color: inherit;
+}
+.totals {
+  font-size: 14px;
+  color: var(--accent);
+}
+.ledger p {
+  line-height: 1.6;
+  text-align: left;
+  margin: 12px 0;
+  padding: 0;
+}
 .dock {
+  background: #fffc;
+  backdrop-filter: blur(20px);
   position: fixed;
-  z-index: 10;
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: min(100%, 520px);
-  background: #fffcf5;
-  box-shadow: 0 -3px 16px #76582a0c;
-  display: flex;
-  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
-  border-top: 1px solid #dfd1b7;
-  border-radius: 18px 18px 0 0;
+  z-index: 22;
+  border-top: 1px solid #2341350c;
+  width: min(580px, 100%);
+  padding: 8px 8px calc(9px + env(safe-area-inset-bottom));
 }
 .dock button {
   flex: 1;
-  display: grid;
-  justify-items: center;
+  flex-direction: column;
   gap: 4px;
-  font-size: 13px;
-  color: #736956;
+  color: var(--sub);
+  font-size: 12px;
+  padding: 2px 0;
 }
 .dock .badge {
-  width: 32px;
   height: 32px;
+  width: 60px;
+  border-radius: 28px;
+  padding: 4px 18px;
+  object-fit: contain;
+  opacity: 0.68;
+  filter: grayscale(0.8);
 }
-.dock button[aria-pressed="true"] {
-  font-weight: bold;
-  color: #9d4227;
+.dock [aria-pressed="true"] {
+  font-weight: 700;
+  color: var(--accent);
 }
-.dock button[aria-pressed="false"] img {
-  filter: grayscale(0.86);
-  opacity: 0.75;
-}
-progress {
-  accent-color: #b75b33;
-  width: 100%;
-  height: 12px;
-}
-.care {
-  display: flex;
-  gap: 9px;
-  margin: 8px 0;
-}
-.care button {
-  margin: 0;
-  font-size: 14px;
-  padding: 12px 4px;
-}
-.care button:disabled {
-  opacity: 0.55;
-}
-.nest {
-  text-align: center;
-}
-.lesson,
-.options button,
-.options label {
-  background: #f1e3c8;
-  color: #75532f;
-}
-input:not([hidden]) {
-  background: #fffefa;
-  border-color: #dfcca7;
-}
-.pre-page,
-.g3-page,
-.g5-page {
-  background: #faf4e7;
-  border-radius: 18px;
-}
-.game-layer {
-  z-index: 20;
-}
-.game-panel,
-.workspace,
-.task-card,
-.game-card,
-.stat-card {
-  background: #fffdf7;
-  border-color: #e4d5b8;
-}
-.mode-tab--active,
-.subject-tab--active,
-.action-btn-primary,
-.action-btn--primary {
-  background: #225e55;
-  color: #fff;
+.dock [aria-pressed="true"] img {
+  background: var(--fog);
+  filter: none;
+  opacity: 1;
 }
 @media (max-width: 365px) {
-  .land p,
-  .land small {
-    font-size: 11px;
+  #screen {
+    padding: 15px 13px calc(100px + env(safe-area-inset-bottom));
   }
-  .journey button {
-    padding: 12px;
-    gap: 9px;
+  .profiles {
+    gap: 13px;
   }
-  .journey em {
-    padding: 8px;
-  }
-  .journey b {
-    font-size: 16px;
-  }
-  header b {
-    font-size: 17px;
-  }
-  h2 {
-    font-size: 17px;
-  }
-}
-.land.fed {
-  background-image: url(art/lingguo.jpg);
-}
-.lesson.extra {
-  margin-top: 12px;
-}
-/* 青丘山行 */
-#screen:has(.skyline) {
-  padding: 16px 15px calc(102px + env(safe-area-inset-bottom));
-  position: relative;
-  background: linear-gradient(180deg, #e1f1de 0, #fcf2d6 215px, #f6e9cf 100%);
-  min-height: 100vh;
-}
-body:has(.skyline) {
-  background: #d4e1ce;
-}
-.skyline {
-  margin: 0 1px 12px;
-}
-.skyline b {
-  font-size: 22px;
-  color: #183f37;
-  text-shadow: 0 1px white;
-}
-.skyline b:before {
-  content: "山";
-  font-size: 16px;
-  background: #b34124;
-  outline: 1px solid #f8d89a;
-  outline-offset: -3px;
-  border-radius: 8px 4px 7px 5px;
-  padding: 6px 5px 6px 7px;
-  transform: rotate(-7deg);
-}
-.skyline .coin {
-  font-weight: 700;
-  padding: 6px 13px;
-  border: 2px solid #e0ac52;
-  color: #ffeda4;
-  background: linear-gradient(#347462, #13483e);
-  box-shadow:
-    0 2px #79522d,
-    inset 0 0 0 1px #75592b;
-  font-size: 14px;
-}
-.profiles {
-  background: #dccba6;
-  padding: 3px;
-  box-shadow: inset 0 2px 4px #624c2930;
-  border: 1px solid #d5b986;
-  border-radius: 24px;
-  margin-bottom: 11px;
-}
-.profiles button {
-  color: #5e4d2d;
-  font-weight: 600;
-  border-radius: 22px;
-  padding: 8px 0;
-}
-.profiles button[aria-pressed="true"] {
-  color: #fff5cb;
-  background: linear-gradient(#338370, #165449);
-  box-shadow:
-    inset 0 1px 1px #ffffff63,
-    0 2px 3px #6e46145c;
-}
-#screen > .when {
-  float: right;
-  color: #725032;
-  position: relative;
-  z-index: 2;
-  font-size: 12px;
-  margin: 0;
-  padding: 0 4px;
-  height: 40px;
-}
-.land.mission {
-  background: none;
-  aspect-ratio: auto;
-  border: none;
-  border-radius: 0;
-  padding: 0 0 0 2px;
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-start;
-  height: 40px;
-  gap: 8px;
-  align-items: center;
-  overflow: visible;
-}
-.where {
-  font:
-    700 21px STKaiti,
-    KaiTi,
-    serif;
-  letter-spacing: 1px;
-}
-.mission strong {
-  font:
-    700 18px Georgia,
-    serif;
-}
-.mission small {
-  font-size: 13px;
-}
-.stars {
-  display: flex;
-  gap: 2px;
-  font-size: 17px;
-  line-height: 1;
-  color: #fff4c9;
-  -webkit-text-stroke: 1px #ba8539;
-}
-.stars .lit {
-  color: #ffb717;
-  -webkit-text-stroke-color: #aa5218;
-  text-shadow: 0 1px 2px #cf6b23;
-}
-.journey {
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-}
-.journey button,
-article div {
-  min-width: 0;
-}
-.map-label {
-  margin: 8px 0 10px;
-  font: 600 13px sans-serif;
-  color: #674c2b;
-}
-.map-label small {
-  font-size: 12px;
-}
-.map-label:before {
-  width: 6px;
-  height: 6px;
-}
-.map-label button {
-  margin-left: 4px;
-}
-.journey.trail {
-  isolation: isolate;
-  display: block;
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4/5;
-  overflow: hidden;
-  border-radius: 24px;
-  border: 2px solid #bc8945;
-  box-shadow:
-    0 4px 0 #a97846,
-    0 8px 14px #79552b30;
-  background: #d6eccf;
-}
-.trail:after {
-  content: "";
-  position: absolute;
-  inset: 2px;
-  pointer-events: none;
-  box-shadow:
-    inset 0 0 0 1px #fff4bcad,
-    inset 0 0 14px #65463433;
-  border-radius: 20px;
-}
-.map-paint {
-  width: 100%;
-  height: 100%;
-  position: absolute;
-  inset: 0;
-  object-fit: cover;
-  z-index: -1;
-}
-.trail button,
-.guide {
-  position: absolute;
-  left: 5%;
-  width: 43%;
-  background: linear-gradient(#fffbea, #ffefc5);
-  border: 2px solid #ae6c2b;
-  border-radius: 12px;
-  box-shadow:
-    inset 0 0 0 2px #ffe497,
-    0 3px 0 #814528,
-    0 6px 9px #59442a57;
-  display: block;
-  padding: 9px 7px 15px;
-  color: #60370d;
-  text-align: center;
-  transform: translateY(-50%);
-}
-.trail button:active {
-  transform: translateY(-48%) scale(0.97);
-}
-.trail button:focus-visible {
-  outline: 3px solid #184137;
-  outline-offset: 3px;
-}
-.trail .slot-0,
-.guide {
-  top: 16%;
-}
-.trail .slot-1,
-.trail .slot-3 {
-  left: auto;
-  right: 5%;
-  top: 37%;
-}
-.trail .slot-2 {
-  top: 58%;
-}
-.trail .slot-3 {
-  top: 80%;
-}
-.trail button .pin {
-  position: absolute;
-  top: -11px;
-  left: -11px;
-  min-width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  padding: 0;
-  text-align: center;
-  font:
-    700 15px/24px Georgia,
-    serif;
-  border: 2px solid #ffdd89;
-  color: #fff7d6;
-  background: #b44320;
-  box-shadow:
-    0 1px 0 1px #854426,
-    0 3px 4px #5f3b3547;
-}
-.trail button b {
-  letter-spacing: 1px;
-  font-size: clamp(16px, 4.6vw, 21px);
-}
-.trail button small {
-  margin-top: 3px;
-  font-size: 12px;
-  color: #715126;
-  line-height: 1.4;
-}
-.trail button em {
-  padding: 4px 12px;
-  display: block;
-  position: absolute;
-  bottom: -14px;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  font-size: 12px;
-  font-weight: 700;
-  background: linear-gradient(#378b70, #165547);
-  color: #fff7da;
-  border: 1px solid #ffdf84;
-  box-shadow: 0 2px #614628;
-}
-.trail button.sealed {
-  border-color: #16644c;
-  background: #ecffdd;
-  box-shadow:
-    inset 0 0 0 2px #b2d88b,
-    0 3px #0d5e42;
-}
-.trail .sealed .pin {
-  background: #1f7253;
-}
-.trail button.sealed em,
-.books .sealed em {
-  color: #a63c22;
-  background: #fff6dc;
-  border: 2px solid #b4402a;
-  border-radius: 5px;
-  transform: translateX(-50%) rotate(-6deg);
-}
-.trail button:disabled:not(.sealed) em {
-  background: #655f4e;
-}
-.guide {
-  padding: 12px;
-  line-height: 1.5;
-  border-radius: 24px 24px 2px 24px;
-  font-size: 14px;
-  font-weight: bold;
-  width: auto;
-  max-width: 48%;
-  color: #194b3c;
-  border-color: #568053;
-  box-shadow: 0 3px #295a3f;
-}
-.guide:before {
-  content: "";
-  display: block;
-  width: 53px;
-  height: 53px;
-  background: #fff2c9 url(art/qingqiu.jpg) 90% 42% / 235% auto;
-  border-radius: 50%;
-  margin: -34px auto 4px;
-  border: 2px solid #dc8a31;
-  box-shadow: 0 2px 0 #86431f;
-}
-.fireflies {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  left: 48%;
-  top: 28%;
-  background: #fffbac;
-  border-radius: 50%;
-  box-shadow:
-    0 0 8px 3px #ffef85,
-    -96px 22px 6px 2px #fffd96,
-    78px 102px 5px 3px #fffcbf,
-    66px -63px 4px 2px #fffec3,
-    -100px 166px 6px 3px #fffbb7,
-    128px 252px 6px 3px #fff98b;
-  animation: drifting 3s ease-in-out infinite alternate;
-  pointer-events: none;
-}
-@keyframes drifting {
-  from {
-    opacity: 0.4;
-    transform: translate(0, 4px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(6px, -5px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .fireflies {
-    animation: none;
-  }
-}
-.land.academy {
-  clear: both;
-  background:
-    linear-gradient(90deg, #fff2d8 8%, #fff2d8d9 34%, transparent 65%),
-    url(art/qingqiu-trail.jpg) center top/100% auto;
-  aspect-ratio: 2.9;
-  border: 2px solid #c19449;
-  box-shadow: 0 3px #a3743f;
-}
-.academy .where {
-  font-size: 26px;
-}
-.academy strong {
-  font-size: 22px;
-}
-.academy + .map-label {
-  margin-top: 20px;
-}
-.books {
-  gap: 13px;
-}
-.books button {
-  border: 1px solid #bf914f;
-  border-left: 6px double #965529;
-  border-right: 6px double #965529;
-  border-radius: 5px;
-  padding: 13px 12px;
-  box-shadow:
-    0 3px #cb9858,
-    0 4px 7px #78501e22;
-  background: linear-gradient(90deg, #f0d298, #fffbeb 6%, #fff4d2 91%, #ecd095);
-}
-.books button i {
-  writing-mode: vertical-rl;
-  background: #ab432b;
-  color: white;
-  letter-spacing: 2px;
-  font:
-    600 13px STKaiti,
-    KaiTi,
-    serif;
-  padding: 5px;
-  border: 1px solid #bc623c;
-  border-radius: 4px;
-  outline: 1px solid #ffc480;
-  outline-offset: -3px;
-}
-.books .sealed em {
-  transform: rotate(-6deg);
-}
-.land.companion {
-  border: 2px solid #c99848;
-  box-shadow: 0 3px #875a30;
-  aspect-ratio: 1.88;
-  background-size: auto 100%;
-  background-position: right center;
-}
-.companion strong {
-  font-size: 34px;
-}
-.companion span {
-  border-radius: 16px;
-  background: #245a50;
-  color: #ffecc2;
-  padding: 5px 10px;
-}
-.nest {
-  box-shadow: 0 3px #cfaf7c;
-  border: 1px solid #d2a354;
-  background: linear-gradient(#fffdf6, #fff3ce);
-}
-.nest p {
-  color: #634921;
-  line-height: 1.6;
-}
-.nest progress {
-  height: 16px;
-  accent-color: #cf5e20;
-}
-.nest .care button {
-  border: 2px solid #eab85c;
-  box-shadow: 0 2px 0 #774529;
-  background: linear-gradient(#418c73, #175e4e);
-}
-.nest .care button:first-child {
-  background: linear-gradient(#dc753a, #ad441c);
-}
-.nest .care button:disabled {
-  opacity: 0.65;
-  filter: saturate(0.55);
-}
-.dock {
-  background: linear-gradient(#255e54, #103e39);
-  border-top: 3px solid #d6a24a;
-  box-shadow: 0 -4px 14px #382c191f;
-  padding-top: 8px;
-}
-.dock button {
-  color: #f1e5cd;
-}
-.dock button[aria-pressed="true"] {
-  color: #ffe187;
-}
-.dock button[aria-pressed="true"] img {
-  box-shadow:
-    0 0 0 2px #f8c569,
-    0 0 11px #ffd8819c;
-  border-radius: 50%;
-}
-.dock button[aria-pressed="false"] img {
-  opacity: 0.92;
-  filter: grayscale(0.3);
-}
-@media (max-width: 369px) {
-  #screen:has(.skyline) {
-    padding-left: 10px;
-    padding-right: 10px;
-  }
-  .where {
-    font-size: 17px;
-  }
-  .stars {
+  .profiles button {
     font-size: 13px;
-  }
-  .mission strong {
-    font-size: 16px;
-  }
-  .land.mission {
-    gap: 4px;
-  }
-  .trail button {
-    padding: 7px 6px 13px;
-  }
-  .trail button small {
-    font-size: 11px;
-  }
-  .trail button em {
-    padding: 3px 10px;
-  }
-  .guide {
-    padding: 9px 5px;
-    font-size: 13px;
-  }
-  .guide:before {
-    margin-top: -22px;
-    width: 42px;
-    height: 42px;
   }
   .skyline b {
     font-size: 19px;
   }
-}
-.mission .stars span {
-  font: inherit;
-  color: #fff8d6;
-  -webkit-text-stroke: 1px #af8647;
-}
-.mission .stars .lit {
-  color: #ffbc0e;
-  -webkit-text-stroke-color: #a4490d;
-}
-.land.mission:has(.where:first-child) {
-  white-space: nowrap;
-}
-@media (max-width: 420px) {
-  .mission .where {
-    font-size: 18px;
+  .gate {
+    padding: 12px 10px;
+    gap: 8px;
+    min-height: 70px;
   }
-  .mission .stars {
-    font-size: 14px;
-    gap: 0;
+  .gate .badge {
+    height: 38px;
+    width: 38px;
+    padding: 5px;
+  }
+  .gate small {
+    font-size: 12px;
+  }
+  .gate em {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  .books .gate {
+    padding: 12px;
+  }
+  .meter i {
+    width: 10px;
+  }
+  .hint {
+    font-size: 12px;
+  }
+  .headline h2 {
+    font-size: 21px;
   }
 }
-@media (max-width: 365px) {
-  .mission .stars {
-    display: none;
+@media (min-width: 900px) {
+  #screen:has(.world) {
+    max-width: 1170px;
+    padding: 32px 40px 36px;
   }
-  .mission .where {
+  .skyline {
+    height: 45px;
+  }
+  .world .dock {
+    position: absolute;
+    top: 27px;
+    bottom: auto;
+    border: none;
+    background: none;
+    width: 430px;
+    padding: 0;
+    backdrop-filter: none;
+  }
+  .world .dock button {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 6px;
+    font-size: 15px;
+    padding: 12px 0;
+    border-radius: 22px;
+  }
+  .world .dock img {
+    padding: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 0;
+  }
+  .world .dock button[aria-pressed="true"] {
+    background: var(--fog);
+  }
+  .profiles {
+    gap: 28px;
+  }
+  .profiles button,
+  .when {
     font-size: 16px;
+  }
+  .switcher {
+    margin: 28px 0 18px;
+  }
+  .expanse {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 32px;
+    align-items: stretch;
+  }
+  .world .land {
+    height: 100%;
+    width: 100%;
+    aspect-ratio: auto;
+    min-height: 380px;
+    position: relative;
+  }
+  .vista {
+    position: absolute;
+    inset: 0;
+  }
+  .contents {
+    margin: 0;
+  }
+  .headline h2 {
+    font-size: 28px;
+  }
+  .world h2 {
+    margin-top: 30px;
+  }
+  .world .headline h2 {
+    margin: 0;
+  }
+  .books .gate {
+    padding: 22px;
+  }
+  .gate:hover,
+  .care button:enabled:hover,
+  .extra:hover {
+    box-shadow: 0 5px 18px #21343417;
+    transform: translateY(-2px);
   }
 }

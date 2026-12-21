@@ -1,80 +1,79 @@
-<block wx:if="{{!task}}">
-  <view class="line top skyline">
-    <text class="heading">山海成长记</text>
+<view wx:if="{{!task}}" class="world world-{{tab}}">
+  <view class="line skyline">
+    <view class="brand"><image src="/art/logo.png"/>山海成长记</view>
     <text class="coin" data-id="pet" bindtap="menu">✦ {{pet.balance>0?pet.balance:0}} 积分</text>
   </view>
-  <view class="line tabs">
-    <view wx:for="{{profiles}}" wx:key="id" class="{{profile===item.id?'active':''}}" data-id="{{item.id}}" bindtap="child">{{item.name}}</view>
+  <view class="line switcher">
+    <view class="tabs">
+      <view wx:for="{{profiles}}" wx:key="id" class="{{profile===item.id?'active':''}}" data-id="{{item.id}}" bindtap="child">{{item.name}}</view>
+    </view>
+    <picker wx:if="{{tab!=='pet'}}" mode="date" value="{{day}}" end="{{maxDay}}" bindchange="date">{{today?label:day}} ▾</picker>
   </view>
-  <view class="line route-head" wx:if="{{tab!=='pet'}}">
-    <view wx:if="{{tab==='daily'}}" class="heading">{{count===total?'全部点亮':'青丘探险'}} <text class="quests">{{count}} / {{total}} 项</text></view>
-    <text wx:else>每日学习</text>
-    <picker mode="date" value="{{day}}" end="{{maxDay}}" bindchange="date">{{today?label:day}} ▾</picker>
-  </view>
-  <view wx:if="{{tab==='pet'}}" class="scene companion">
-    <image src="/art/{{pet.fed?'lingguo':'qingqiu'}}.jpg" mode="aspectFill"/>
-    <view>青丘 · 九尾狐</view><view class="big">小九</view><view>Lv.{{pet.level}} · {{pet.mood}}</view>
-  </view>
-  <view wx:elif="{{tab==='study'}}" class="scene academy">
-    <image class="academy-paint" src="/art/qingqiu-trail.jpg" mode="widthFix"/>
-    <view class="big">昆仑书院</view>
-    <view>{{completed}} 条学习记录</view>
-  </view>
+  <image class="vista" mode="aspectFill" src="/art/{{tab==='daily'?'morning':tab==='study'?'library':pet.fed?'supper':'evening'}}.jpg" aria-label="{{tab==='daily'?'小九奔跑在青丘花海':tab==='study'?'小九在昆仑书院读书':pet.fed?'小九在享用灵果':'小九在荷塘边追逐蝴蝶'}}"/>
   <block wx:if="{{tab==='pet'}}">
-    <view class="line section"><text class="heading">灵宠小筑</text>成长值 {{pet.xp}} / 30</view>
+    <view class="line headline"><view class="heading">小九 <text class="muted">青丘九尾狐</text></view><text class="level">Lv.{{pet.level}} · {{pet.mood}}</text></view>
+    <view class="line growth"><progress class="bar" stroke-width="8" border-radius="10" percent="{{pet.xp*100/30}}" backgroundColor="#e3e4f6" activeColor="#837cd2"/><text>{{pet.xp}} / 30</text></view>
     <view class="panel nest">
-      <progress percent="{{pet.xp*100/30}}" activeColor="#b45a35"/>
-      <view class="center">{{notice||'喂过 '+pet.feeds+' 次灵果，陪玩 '+pet.plays+' 次'}}</view>
-      <view class="line care"><button wx:for="{{pet.care}}" wx:key="id" bindtap="care" data-id="{{item.id}}" disabled="{{pet.balance < item.cost}}">{{item.name}} · {{item.cost}} 积分</button></view>
-      <view class="muted">每花 1 积分增长 1 点，满 30 点升一级。</view>
+      <view class="notice">{{notice||'喂过 '+pet.feeds+' 次灵果，陪玩 '+pet.plays+' 次'}}</view>
+      <view class="line care">
+        <button wx:for="{{pet.care}}" wx:key="id" bindtap="care" data-id="{{item.id}}" disabled="{{pet.balance < item.cost}}">
+          <image src="/art/{{item.id==='feed'?'apple':'orb'}}.png"/>
+          <view>{{item.name}}<view class="cost">{{item.cost}} 积分</view></view>
+        </button>
+      </view>
+      <view class="muted">每花 1 积分增加 1 点成长值，满 30 点升级。</view>
     </view>
     <view class="section heading">积分明细</view>
     <view class="panel">
-      <view>累计获得 {{pet.earned}}　已用 {{pet.spent}}</view>
-      <view class="center">每天每类首次打卡 +10，学习首次记录 +10。删除最后一条会扣回奖励。{{pet.balance<0?'待补回 '+(0-pet.balance)+' 分。':''}}</view>
-      <view class="line entry" wx:for="{{pet.ledger}}" wx:key="index">{{item.name}} <text>{{item.day}}</text><text>{{item.delta}}</text></view>
+      <view class="line totals"><text>获得 {{pet.earned}}</text><text>已用 {{pet.spent}}</text><text>结余 {{pet.balance>0?pet.balance:0}}</text></view>
+      <view class="muted rules">每天每类任务首次打卡 +10，学习首次记录 +10。删除最后一条会扣回奖励。{{pet.balance<0?'待补回 '+(0-pet.balance)+' 分。':''}}</view>
+      <view class="line entry" wx:for="{{pet.ledger}}" wx:key="index"><view>{{item.name}}<view class="muted">{{item.day}}</view></view><text>{{item.delta}}</text></view>
+      <view wx:if="{{!pet.ledger.length}}" class="muted">完成第一项任务，就能给小九换颗灵果。</view>
     </view>
   </block>
   <block wx:else>
-    <view class="line section map-label">
-      <text class="heading">{{tab==='study'?'分龄练习':today?'今日任务':'打卡回顾'}}</text>
-      <text wx:if="{{!today}}" bindtap="today">回到今天</text>
-      <text wx:else>{{tab==='study'?'每日首次记录 +10':'每项首次 +10'}}</text>
+    <view class="line headline">
+      <text class="heading">{{tab==='study'?'昆仑书院':today?'青丘历练':'打卡回顾'}}</text>
+      <text class="link" wx:if="{{!today}}" bindtap="today">回到今天</text>
+      <text class="muted" wx:elif="{{tab==='study'}}">今日已记录 {{completed}} 次</text>
+      <view wx:else class="meter"><view wx:for="{{rows}}" wx:key="id" class="{{index<count?'lit':''}}"></view>{{count}} / {{total}}</view>
     </view>
+    <view class="muted hint">{{tab==='study'?'选择课程，每天首次记录学习得 10 积分':count===total?'任务全部完成，小九为你喝彩！':today?'今日任务 · 每项首次打卡得 10 积分':'当天已完成 '+count+' / '+total+' 项'}}</view>
     <view class="trail" wx:if="{{tab==='daily'}}">
-      <image class="map-paint" src="/art/qingqiu-trail.jpg" mode="scaleToFill" aria-label="青丘山路穿过书院、鼓楼、茅屋和石桥"/>
-      <view wx:if="{{total===3}}" class="guide"><view class="portrait"><image mode="scaleToFill" src="/art/qingqiu.jpg"/></view>小九邀你去探险</view>
-      <view class="journey waypoint slot-{{4-total+index}} {{item.count?'sealed':''}}" wx:for="{{rows}}" wx:key="id" data-id="{{item.id}}" bindtap="open">
-        <view class="pin">{{item.count?'✓':index+1}}</view>
-        <view class="description">{{item.name}}</view><view class="muted">{{item.detail}}</view>
-        <text class="pill">{{item.count?'已打卡':today?'去打卡':'未完成'}}</text>
+      <view class="journey gate {{item.count?'sealed':''}}" wx:for="{{rows}}" wx:key="id" data-id="{{item.id}}" bindtap="open">
+        <image class="badge badge-{{item.id}}" src="/art/{{item.id}}.png"/>
+        <view class="description">{{item.name}}<view class="muted">{{item.detail}}</view></view>
+        <text class="pill">{{item.count?'✓ 已打卡':today?'去打卡':'未完成'}}</text>
       </view>
     </view>
     <block wx:else>
-      <view class="line journey book" wx:for="{{lessons}}" wx:key="id" data-id="{{item.id}}" bindtap="practice">
-        <text class="scroll">卷{{index+1}}</text>
-        <view class="description">{{item.name}}<view class="muted">{{item.hint}}</view></view>
-        <text class="pill">{{item.done?'已记录':today?'进入 ›':'未完成'}}</text>
+      <view class="books">
+        <view class="journey book volume-{{index}}" wx:for="{{lessons}}" wx:key="id" data-id="{{item.id}}" bindtap="practice">
+          <view class="line"><image class="badge" src="/art/{{index===0?'leaf':index===1?'books':index===2?'apple':'orb'}}.png"/><text class="muted">{{item.done?today?'再练':'已记录':today?'↗':'未完成'}}</text></view>
+          <view class="description">{{item.name}}<view class="muted">{{item.hint}}</view></view>
+        </view>
       </view>
-      <button wx:if="{{today}}" data-id="study" bindtap="open">＋ 记录阅读或自主学习</button>
+      <button class="extra" wx:if="{{today}}" data-id="study" bindtap="open">＋ 记录阅读或自主学习</button>
     </block>
-    <view class="line section map-label">
-      <text class="heading">{{tab==='study'?'学习':'打卡'}}记录 · {{records.length}} 条</text>
-      <picker mode="date" value="{{day}}" end="{{maxDay}}" bindchange="date">查看历史 ›</picker>
+    <view class="line section">
+      <view class="heading">{{tab==='study'?'学习':'打卡'}}记录 <text class="muted">{{records.length}} 条</text></view>
+      <picker class="link" mode="date" value="{{day}}" end="{{maxDay}}" bindchange="date">查看历史 ›</picker>
     </view>
-  <view class="panel">
-    <view wx:if="{{!records.length}}" class="muted center">还没有记录</view>
-    <view class="line entry" wx:for="{{records}}" wx:key="id">
-      <image wx:if="{{item.photo}}" src="{{item.photo}}" data-path="{{item.photo}}" mode="aspectFill" bindtap="preview"/>
-      <image wx:else src="/art/{{item.type}}.png"/>
-      <view class="description">{{item.title}} {{item.minutes?item.minutes+' 分钟':''}}<view class="muted">{{item.time}}</view></view>
-      <text class="muted" bindtap="remove" data-index="{{index}}">删除</text>
+    <view class="panel">
+      <view wx:if="{{!records.length}}" class="muted center">还没有记录</view>
+      <view class="line entry" wx:for="{{records}}" wx:key="id">
+        <image wx:if="{{item.photo}}" src="{{item.photo}}" data-path="{{item.photo}}" mode="aspectFill" bindtap="preview"/>
+        <image wx:else src="/art/{{item.type}}.png"/>
+        <view class="description">{{item.title}} {{item.minutes?item.minutes+' 分钟':''}}<view class="muted">{{item.time}}</view></view>
+        <text class="muted" bindtap="remove" data-index="{{index}}">删除</text>
+      </view>
     </view>
-  </view>
   </block>
-  <view class="dock"><view wx:for="{{menus}}" wx:key="id" class="{{item.id===tab?'chosen':''}}" bindtap="menu" data-id="{{item.id}}"><image src="/art/{{item.id}}.png"/>{{item.name}}</view></view>
-  <view class="center">照片和记录仅保存在本机，清除数据后将丢失</view>
-</block>
+  <view class="dock">
+    <view wx:for="{{menus}}" wx:key="id" class="{{item.id===tab?'chosen':''}}" bindtap="menu" data-id="{{item.id}}"><image src="/art/{{item.id}}.png" mode="aspectFit"/>{{item.name}}</view>
+  </view>
+  <view class="center muted">照片和记录仅保存在本机，清除数据后将丢失</view>
+</view>
 <view wx:else class="panel entry-form">
   <view class="line top"><text class="heading">{{task.name}}</text><text bindtap="close">取消</text></view>
 

@@ -2,30 +2,13 @@
   <view class="study-bar"><text>三年级 · 分龄练习</text><button class="finish-study" bindtap="finishStudy">记录学习</button></view>
 
   <view class="hall">
-      <image class="hall-paint" mode="aspectFill" src="/art/kunlun-reader.jpg"/>
-      <text class="hall-over">昆 仑 书 院</text>
-      <text class="hall-title">问道阁</text>
-      <text class="hall-sub">练习分 · {{S.points}}</text>
+      <image class="hall-paint" mode="aspectFill" src="/art/library.jpg"/>
+      <view class="hall-caption">
+        <text class="hall-title">问道阁</text>
+        <text class="hall-sub">答对 {{S.correctCount}} 题　·　{{S.points}} 练习分</text>
+      </view>
     </view>
-  <view class="stats-row">
-    <view class="stat-card">
-      <text class="stat-num">{{S.correctCount}}</text>
-      <text class="stat-label">答对题数</text>
-    </view>
-    <view class="stat-card">
-      <text class="stat-num">{{S.points}}</text>
-      <text class="stat-label">练习分</text>
-    </view>
-    <view class="stat-card">
-      <text class="stat-num">{{S.doneCount}}/5</text>
-      <text class="stat-label">本轮练习</text>
-    </view>
-  </view>
-  <view class="section-head">
-    <text class="section-head-title">本轮练习</text>
-    <text class="section-head-note">共 5 题</text>
-  </view>
-  <view class="task-card">
+    <view class="task-card">
     <block wx:if="{{!S.taskFinished}}">
       <view class="subject-tabs">
         <block wx:for="{{SUBJECTS}}" wx:for-item="s" wx:for-index="i" wx:key="key">

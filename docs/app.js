@@ -98,41 +98,58 @@ let tab = "daily",
   notice = "";
 function deck(m) {
   const p = m.pet;
-  if (tab === "pet")
-    return `
- <section class="land companion ${p.fed ? "fed" : ""}"><div>青丘 · 九尾狐</div><strong>小九</strong><span>Lv.${p.level} · ${p.mood}</span></section>
- <h2>灵宠小筑 <small>成长值 ${p.xp} / 30</small></h2>
- <div class="list nest">
- <progress max="30" value="${p.xp}"></progress>
- <p aria-live="polite">${notice || "喂过 " + p.feeds + " 次灵果，陪玩 " + p.plays + " 次"}</p>
- <div class="care">${p.care.map((a) => `<button class="primary" data-do="care" data-id="${a.id}" ${p.balance < a.cost ? "disabled" : ""}>${a.name} · ${a.cost} 积分</button>`).join("")}</div>
- <small>每花 1 积分增长 1 点，满 30 点升一级。</small></div>
- <h2>积分明细</h2><div class="list">
- <b>累计获得 ${p.earned}　已用 ${p.spent}</b>
- <p>每天每类任务首次打卡 +10，学习首次记录 +10。删除最后一条会扣回奖励。${p.balance < 0 ? "已用积分待补回 " + -p.balance + " 分。" : ""}</p>
- ${p.ledger.map((r) => `<article><div>${r.name}<small>${r.day}</small></div><b>${r.delta}</b></article>`).join("") || "<p>完成第一项任务，给小九换颗灵果吧</p>"}</div>`;
   const study = tab === "study";
-  return `
- <section class="land ${study ? "academy" : "mission"}">
- <div class="where">${study ? "昆仑书院" : m.count === m.total ? "全部点亮" : "青丘探险"}</div>
- <strong>${study ? m.completed : m.count} <small>${study ? "条学习记录" : "/ " + m.total + " 项"}</small></strong>
- ${study ? "" : `<div class="stars" aria-hidden="true">${m.rows.map((_, i) => '<span class="' + (i < m.count ? "lit" : "") + '">★</span>').join("")}</div>`}
- </section>
- <h2 class="map-label">${study ? "分龄练习" : m.today ? "今日任务" : "打卡回顾"}<small>${study ? "每日首次记录 +10" : "每项首次 +10"}</small>${!m.today ? '<button data-do="today">回到今天</button>' : ""}</h2>
- <div class="journey ${study ? "books" : "trail"}">
- ${study ? "" : `<img class="map-paint" alt="青丘山路穿过书院、鼓楼、茅屋和石桥" src="art/qingqiu-trail.jpg"><span aria-hidden="true" class="fireflies"></span>${m.total === 3 ? '<span class="guide">小九邀你去探险</span>' : ""}`}
- ${(study ? m.lessons : m.rows)
-   .map(
-     (t, i) => `
- <button class="slot-${4 - (study ? m.lessons.length : m.total) + i} ${t.done || t.count ? "sealed" : ""}" data-do="${study ? "lesson" : "new"}" data-id="${t.id}" ${m.today ? "" : "disabled"}>
- ${study ? "<i>卷" + "一二三四"[i] + "</i>" : '<i class="pin">' + (t.count ? "✓" : i + 1) + "</i>"}
- <div><b>${t.name}</b><small>${escapeHTML(study ? t.hint : t.detail)}</small></div>
- <em class="${t.done || t.count ? "checked" : ""}">${t.done ? (m.today ? "再练" : "已记录") : t.count ? "已打卡" : !m.today ? "未完成" : study ? "进入 ›" : "去打卡"}</em></button>`,
-   )
-   .join("")}</div>
- ${study && m.today ? '<button class="lesson extra" data-do="new" data-id="study">＋ 记录阅读或自主学习</button>' : ""}
- <h2>${study ? "学习" : "打卡"}记录 <small>${records.length} 条</small><button data-do="date">查看历史 ›</button></h2>
- <div class="list">${records.map((r, i) => `<article>${r.photo ? `<button data-do="photo" data-id="${i}"><img class="thumb" alt="查看作业" src="${r.photo}"></button>` : icon(r.type)}<div><b>${escapeHTML(r.title)}${r.minutes ? " · " + r.minutes + " 分钟" : ""}</b><small>${task(r.type).name} · ${r.time}</small></div><button data-do="delete" data-id="${i}">删除</button></article>`).join("") || "<p>还没有记录</p>"}</div>`;
+  const art = study
+    ? "library"
+    : tab === "pet"
+      ? p.fed
+        ? "supper"
+        : "evening"
+      : "morning";
+  const alt = study
+    ? "小九在昆仑书院的圆窗旁读书"
+    : tab === "pet"
+      ? p.fed
+        ? "小九正在品尝灵果"
+        : "小九在荷塘边追逐发光的蝴蝶"
+      : "小九踏过青丘的花海，远处仙鹤飞过群山";
+  const scene = `<section class="land ${study ? "academy" : tab === "pet" ? "companion" : "mission"}"><img class="vista" alt="${alt}" src="art/${art}.jpg"></section>`;
+  if (tab === "pet")
+    return `<div class="expanse">${scene}<section class="contents">
+  <div class="headline"><h2>小九 <span>青丘九尾狐</span></h2><b>Lv.${p.level} · ${p.mood}</b></div>
+  <div class="growth"><progress max="30" value="${p.xp}" aria-label="成长值"></progress><small>${p.xp} / 30</small></div>
+  <div class="nest">
+    <p aria-live="polite">${notice || "喂过 " + p.feeds + " 次灵果，陪玩 " + p.plays + " 次"}</p>
+    <div class="care">${p.care.map((a) => `<button class="primary" data-do="care" data-id="${a.id}" ${p.balance < a.cost ? "disabled" : ""}>${icon(a.id === "feed" ? "apple" : "orb")}<b>${a.name}</b><small>${a.cost} 积分</small></button>`).join("")}</div>
+    <small>每花 1 积分增加 1 点成长值，满 30 点升级。</small>
+  </div>
+  </section></div>
+  <h2>积分明细</h2>
+  <div class="list ledger">
+    <div class="totals"><b>获得 ${p.earned}</b><b>已用 ${p.spent}</b><b>结余 ${Math.max(0, p.balance)}</b></div>
+    <p>每天每类任务首次打卡 +10，学习首次记录 +10。删除最后一条会扣回奖励。${p.balance < 0 ? "待补回 " + -p.balance + " 分。" : ""}</p>
+    ${p.ledger.map((r) => `<article><div>${r.name}<small>${r.day}</small></div><b>${r.delta}</b></article>`).join("") || "<p>完成第一项任务，就能给小九换颗灵果。</p>"}</div>`;
+  return `<div class="expanse">${scene}
+    <section class="contents">
+    <div class="headline"><h2>${study ? "昆仑书院" : m.today ? "青丘历练" : "打卡回顾"}</h2>
+      ${!m.today ? '<button data-do="today">回到今天</button>' : study ? `<small>今日已记录 ${m.completed} 次</small>` : `<div class="meter">${m.rows.map((_, i) => `<i class="${i < m.count ? "lit" : ""}"></i>`).join("")}<b>${m.count} / ${m.total}</b></div>`}
+    </div>
+    <p class="hint">${study ? "选择课程，今天首次记录学习得 10 积分" : m.count === m.total ? "任务全部完成，小九为你喝彩！" : m.today ? "今日任务 · 每项首次打卡得 10 积分" : "当天已完成 " + m.count + " / " + m.total + " 项"}</p>
+    <div class="journey ${study ? "books" : "trail"}">
+    ${(study ? m.lessons : m.rows)
+      .map(
+        (t, i) => `
+      <button class="gate ${t.done || t.count ? "sealed" : ""}" data-do="${study ? "lesson" : "new"}" data-id="${t.id}" ${m.today ? "" : "disabled"}>
+      ${icon(study ? ["leaf", "books", "apple", "orb"][i] : t.id)}
+      <div><b>${t.name}</b><small>${escapeHTML(study ? t.hint : t.detail)}</small></div>
+      <em class="${t.done || t.count ? "checked" : ""}">${t.done ? (m.today ? "再练" : "已记录") : t.count ? "✓ 已打卡" : !m.today ? "未完成" : study ? "↗" : "去打卡"}</em></button>`,
+      )
+      .join("")}</div>
+    ${study && m.today ? '<button class="lesson extra" data-do="new" data-id="study">＋ 记录阅读或自主学习</button>' : ""}
+    </section>
+  </div>
+  <h2>${study ? "学习" : "打卡"}记录 <small>${records.length} 条</small><button data-do="date">查看历史 ›</button></h2>
+  <div class="list">${records.map((r, i) => `<article>${r.photo ? `<button data-do="photo" data-id="${i}"><img class="thumb" alt="查看作业" src="${r.photo}"></button>` : icon(r.type)}<div><b>${escapeHTML(r.title)}${r.minutes ? " · " + r.minutes + " 分钟" : ""}</b><small>${task(r.type).name} · ${r.time}</small></div><button data-do="delete" data-id="${i}">删除</button></article>`).join("") || "<p>还没有记录</p>"}</div>`;
 }
 async function home() {
   practice = false;
@@ -143,12 +160,13 @@ async function home() {
     const m = Daily.summary(day, profile, data.reverse(), tab);
     records = m.records;
     root.innerHTML = `
- <header class="skyline"><b>山海成长记</b><button class="coin" data-do="tab" data-id="pet">✦ ${Math.max(0, m.pet.balance)} 积分</button></header>
- <nav class="profiles">${m.profiles.map((p) => `<button data-do="child" data-id="${p.id}" aria-pressed="${p.id === profile}">${p.name}</button>`).join("")}</nav>
+ <div class="world world-${tab}"><header class="skyline"><b>${icon("logo")}山海成长记</b><button class="coin" data-do="tab" data-id="pet">✦ ${Math.max(0, m.pet.balance)} 积分</button></header>
+ <div class="switcher"><nav class="profiles">${m.profiles.map((p) => `<button data-do="child" data-id="${p.id}" aria-pressed="${p.id === profile}">${p.name}</button>`).join("")}</nav>
  ${tab === "pet" ? "" : `<button class="when" data-do="date">${m.today ? m.label : day} ▾</button>`}
+ </div>
  ${deck(m)}
  <footer>照片和记录仅保存在本机，清除数据后将丢失</footer>
- <div class="dock">${m.menus.map((t) => `<button data-do="tab" data-id="${t.id}" aria-pressed="${tab === t.id}">${icon(t.id)}${t.name}</button>`).join("")}</div>`;
+ <div class="dock">${m.menus.map((t) => `<button data-do="tab" data-id="${t.id}" aria-pressed="${tab === t.id}">${icon(t.id)}${t.name}</button>`).join("")}</div></div>`;
   } catch (err) {
     console.error(err);
     root.textContent = "无法读取记录，请允许浏览器使用本地存储并刷新。";
@@ -158,7 +176,7 @@ function lesson() {
   reading++;
   practice = true;
   root.innerHTML =
-    '<header><button data-do="home">‹ 返回书院</button><b>' +
+    '<header class="practice-top"><button data-do="home">‹ 书院</button><b>' +
     Daily.profiles[profile] +
     '</b><button class="primary" data-do="finish">记录学习</button></header>' +
     { preschool: renderPreschool, grade3: renderGrade3, grade5: renderGrade5 }[
@@ -167,7 +185,7 @@ function lesson() {
 }
 function popup(title, body) {
   sheet.innerHTML =
-    "<header><b>" +
+    '<header class="dialog-title"><b>' +
     title +
     '</b><button aria-label="关闭" data-do="close">✕</button></header>' +
     body;
@@ -192,7 +210,7 @@ function editor(type, finished) {
  <form><label>${fixed ? "小九布置的今日任务" : "记录内容"}<input name="title" maxlength="60" ${fixed ? "readonly" : ""} value="${fixed ? Daily.mission(day) : finished || t.options[0]}" required></label>
  <div class="options">${t.options.map((s) => '<button type="button" data-do="option">' + s + "</button>").join("")}</div>
  ${type === "sport" ? '<label>运动时长（分钟）<input type="number" name="minutes" min="1" max="1440" required placeholder="实际运动了几分钟？"></label>' : ""}
- ${type === "homework" ? `<div class="options"><label>拍照<input hidden type="file" accept="image/*" capture="environment"></label><label>从相册选择<input hidden type="file" accept="image/*"></label></div><img hidden class="preview" alt="作业预览"><small>每条记录一张照片，请避开姓名和人脸。</small>` : ""}
+ ${type === "homework" ? `<div class="options pick-photo"><label>拍照<input hidden type="file" accept="image/*" capture="environment"></label><label>从相册选择<input hidden type="file" accept="image/*"></label></div><img hidden class="preview" alt="作业预览"><small>每条记录一张照片，请避开姓名和人脸。</small>` : ""}
  <p role="alert"></p><button class="primary">确认打卡</button></form>`,
   );
   const form = sheet.querySelector("form"),

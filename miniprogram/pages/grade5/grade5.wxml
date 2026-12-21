@@ -2,12 +2,13 @@
   <view class="study-bar"><text>五年级 · 分龄练习</text><button class="finish-study" bindtap="finishStudy">记录学习</button></view>
 
   <view class="hall">
-      <image class="hall-paint" mode="aspectFill" src="/art/kunlun-reader.jpg"/>
-      <text class="hall-over">昆 仑 书 院</text>
-      <text class="hall-title">静思堂</text>
-      <text class="hall-sub">潜心读题</text>
+      <image class="hall-paint" mode="aspectFill" src="/art/library.jpg"/>
+      <view class="hall-caption">
+        <text class="hall-title">静思堂</text>
+        <text class="hall-sub">一次专注一道题</text>
+      </view>
     </view>
-  <view class="mode-tabs">
+    <view class="mode-tabs">
     <block wx:for="{{S.modes}}" wx:for-item="m" wx:for-index="i" wx:key="key">
       <view class="mode-tab {{S.mode === m.key ? 'mode-tab--active' : ''}}" bindtap="onAction" data-act="switch-mode" data-v="{{m.key}}">{{m.name}}</view>
     </block>
@@ -18,7 +19,7 @@
         <text class="ws-title">公式速选</text>
         <text class="ws-progress">{{S.formulaIndex + 1}} / {{S.formulaQuestions.length}}</text>
       </view>
-      <text class="ws-hint">只看题干，选出该用哪个公式（不用算）</text>
+      <text class="ws-hint">选出合适的公式，不用计算。</text>
       <view class="stem-box">
         <text class="stem-text">{{S.formulaQuestion.stem}}</text>
       </view>
@@ -112,8 +113,8 @@
         </block>
       </view>
       <view class="check-note">
-        <text class="check-note-title">强制检查关</text>
-        <text class="check-note-text">做完必须验算（代入 / 估算数量级），过了才算完成。把“快而错”改造成“稳而对”。</text>
+        <text class="check-note-title">小九的提示</text>
+        <text class="check-note-text">试着把答案代回题目，看看算得对不对。</text>
       </view>
     </block>
   </view>
