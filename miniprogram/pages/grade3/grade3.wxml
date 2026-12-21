@@ -1,5 +1,5 @@
 <view class="g3-page scroll-room">
-  <view class="study-bar"><text>{{name}} · 分龄练习</text><button class="finish-study" bindtap="finishStudy">记录学习</button></view>
+  <view class="study-bar"><text>{{name}} · 分龄练习</text><text>完成整组后记录</text></view>
 
   <view class="hall">
       <image class="hall-paint" mode="aspectFill" src="/art/library.jpg"/>

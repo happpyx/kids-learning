@@ -5,10 +5,6 @@ Page({
     if (Daily.course("grade5", options.course))
       Daily.start("grade5", options.course, S, handle);
   },
-  finishStudy() {
-    getApp().finishStudy = "分龄练习";
-    wx.navigateBack();
-  },
   data: { S, SUBJECTS, LETTERS },
   onShow() {
     this.setData({ S });
@@ -35,7 +31,12 @@ Page({
       wx.nextTick(() => wx.pageScrollTo({ scrollTop: 9999, duration: 150 }));
     const done = Daily.completion("grade5", S, act);
     if (done) {
-      getApp().finishStudy = { course: Daily.course("grade5", done)[1] };
+      getApp().finishStudy = {
+        id: done,
+        score:
+          act === "next-q" ? S.correctCount + "/" + S.questions.length : "",
+        course: Daily.course("grade5", done)[1],
+      };
 
       wx.navigateBack();
       return;

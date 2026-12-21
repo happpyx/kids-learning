@@ -17,7 +17,7 @@
  <block wx:if="{{!errors}}">
  <view class="booknote">{{q.edition}} · {{q.subject}}{{q.term}}</view>
  <view class="guide-title">{{q.topic}}</view>
- <video class="micro" id="micro" controls src="https://happpyx.github.io/kids-learning/clips/{{q.clip}}.mp4" bindplay="onHide" binderror="videoError"/>
+ <video class="micro" id="micro" controls src="https://happpyx.github.io/kids-learning/clips/{{q.clip}}.mp4" bindtimeupdate="time" bindplay="onHide" binderror="videoError"/>
  <view class="booknote">原创配音微课 · 配合手边课本阅读</view>
  <view class="source" bindtap="copyClip" wx:if="{{failed}}">播放失败，复制视频链接到浏览器打开</view>
  <view class="guide"><view class="guide-title">抓住重点</view>{{q.guide}}</view>
@@ -30,7 +30,7 @@
  <block wx:if="{{pick!==-1}}">
  <view class="explain"><view class="guide-title">{{pick===q.answer?errors?feedback:'答对了':'已收进错题本'}} · {{q.options[q.answer]}}</view>{{errors?'上次选了 '+q.choice+'。':''}}{{q.why}}</view>
  <view wx:if="{{errors}}" class="bookopt right" bindtap="list">返回错题本</view>
- <view wx:else class="bookopt right" bindtap="save">记录本次学习</view>
+ <view wx:else class="bookopt right" bindtap="save">{{watched?'记录本次学习':'请先看完微课（至少 90%）'}}</view>
  </block>
 </block>
 </view>

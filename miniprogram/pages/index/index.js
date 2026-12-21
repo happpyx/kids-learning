@@ -26,24 +26,20 @@ Page({
     if (app.finishStudy) {
       const title = app.finishStudy;
       app.finishStudy = false;
-      if (typeof title === "string") this.edit("study", title);
-      else
-        try {
-          const r = Daily.record(
-            this.data.profile,
-            Daily.date(),
-            "study",
-            title.course,
-            0,
-            "",
-          );
-          wx.setStorageSync(key, [r, ...(wx.getStorageSync(key) || [])]);
-          this.refresh();
-          wx.showToast({ title: "学习已记录" });
-        } catch (err) {
-          warn("记录失败，请手动保存");
-          this.edit("study", title.course);
-        }
+      try {
+        const r = Daily.courseRecord(
+          this.data.profile,
+          Daily.date(),
+          title.id,
+          title.course,
+          title.score,
+        );
+        wx.setStorageSync(key, [r, ...(wx.getStorageSync(key) || [])]);
+        this.refresh();
+        wx.showToast({ title: "学习已记录" });
+      } catch (err) {
+        warn("本机存储失败，请检查空间");
+      }
     }
     this.timer = setInterval(() => {
       if (this.last !== Daily.date()) this.refresh();
@@ -137,6 +133,7 @@ Page({
       source: previous?.source || "",
       note: previous?.note || "",
       review:
+        id === "study" ||
         !!previous ||
         F.plan(this.data.profile, Daily.date()).review.includes(F.kind(id)),
       title:
@@ -254,6 +251,7 @@ Page({
         this.data.source,
         this.previous,
       );
+      if (task.id === "study") entry = Daily.manual(entry);
     } catch (e) {
       return warn(e.message);
     }
@@ -294,11 +292,21 @@ Page({
   remove(e) {
     const item = this.data.records[e.currentTarget.dataset.index];
     wx.showModal({
-      title: "删除这条记录及所附照片？",
+      title:
+        item.status === "approved"
+          ? "输入家长码确认删除"
+          : item.status === "pending"
+            ? "撤回提交和照片？"
+            : "删除这条记录及所附照片？",
+      editable: item.status === "approved",
       success: (res) => {
         if (!res.confirm) return;
         try {
           const all = wx.getStorageSync(key) || [];
+          const current = all.find((r) => r.id === item.id);
+          if (!current || current.status !== item.status)
+            return warn("请刷新后重试");
+          if (current.status === "approved") F.verify(res.content);
           wx.setStorageSync(
             key,
             all.filter((r) => r.id !== item.id),
@@ -309,8 +317,8 @@ Page({
               fail: () => warn("记录已删除，照片清理失败"),
             });
           this.refresh();
-        } catch {
-          warn("删除失败");
+        } catch (err) {
+          warn(err.message || "删除失败");
         }
       },
     });

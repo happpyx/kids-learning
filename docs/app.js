@@ -65,14 +65,23 @@ async function storage(op) {
             date !== selected ||
             panel === "pet" ||
             (panel === "study" && !["study", "dictation"].includes(type))
-          )
-            all.push({
+          ) {
+            const item = {
               profile: child,
               day: date,
               type,
               id: cursor.primaryKey,
               status: blocked.get(cursor.primaryKey) || "",
-            });
+            };
+            all.push(item);
+            if (
+              type === "homework" &&
+              Family.plan(child, date).homework?.length
+            ) {
+              const info = store.get(cursor.primaryKey);
+              info.onsuccess = () => (item.title = info.result.title);
+            }
+          }
           cursor.continue();
         } else if (op) {
           try {
@@ -109,12 +118,33 @@ async function storage(op) {
         if (!c) return;
         const [profile, day, type] = c.key;
         if (day >= start && !blocked.has(c.primaryKey)) {
-          if (type === "sport" || type === "study" || type === "dictation") {
+          if (
+            type === "sport" ||
+            type === "study" ||
+            type === "dictation" ||
+            type === "homework"
+          ) {
             const q = store.get(c.primaryKey);
-            q.onsuccess = () => all.push(q.result);
+            q.onsuccess = () => all.push({ ...q.result, photo: "" });
           } else all.push({ profile, day, type, id: c.primaryKey });
         }
         c.continue();
+      };
+    } else if (op.remove) {
+      const q = store.get(op.remove.id);
+      q.onsuccess = () => {
+        const r = q.result;
+        if (
+          !r ||
+          r.profile !== child ||
+          r.status !== op.remove.status ||
+          (r.status === "approved" && !op.confirmed)
+        ) {
+          reject(Error("记录已变化，请刷新后重试"));
+          tx.abort();
+          return;
+        }
+        store.delete(r.id);
       };
     } else if (op.replace) {
       const q = store.get(op.replace.id);
@@ -126,8 +156,7 @@ async function storage(op) {
         }
         store.put(op.replace);
       };
-    } else if (typeof op === "string") store.delete(op);
-    else store.add(op);
+    } else store.add(op);
     tx.oncomplete = () => resolve(all.sort((a, b) => a.id.localeCompare(b.id)));
     tx.onabort = () => reject(Error("保存失败，请检查本机存储空间"));
   });
@@ -185,11 +214,11 @@ function deck(m) {
     <div class="headline"><h2>${study ? "昆仑书院" : m.today ? "青丘历练" : "打卡回顾"}</h2>
       ${!m.today ? '<button data-do="today">回到今天</button>' : study ? `<small>今日学习 ${m.completed} / ${m.goal} 次</small>` : `<div class="meter">${(m.total > 7 ? [] : m.rows).map((_, i) => `<i class="${i < m.count ? "lit" : ""}"></i>`).join("")}<b>${m.count} / ${m.total}</b></div>`}
     </div>
-    <p class="hint">${study ? "选择课程，今天首次记录学习得 10 积分" : m.total === 0 ? "今天没有安排打卡" : m.count === m.total ? "任务全部完成，小九为你喝彩！" : m.today ? "每项每天首次完成 +10 分，需审核的通过后发放" : "当天已完成 " + m.count + " / " + m.total + " 项"}</p>
+    <p class="hint">${study ? "同项每天计一次，自主学习需家长审核" : m.total === 0 ? "今天没有安排打卡" : m.count === m.total ? "任务全部完成，小九为你喝彩！" : m.today ? "每项每天首次完成 +10 分，需审核的通过后发放" : "当天已完成 " + m.count + " / " + m.total + " 项"}</p>
     ${m.today && !study && m.revisit ? `<button class="daily-guide" data-do="revisit" data-id="${m.revisit}">${m.revisit} 有打卡待修改<span>去查看 ›</span></button>` : ""}
     ${m.today && Companion.due(profile, day) ? `<button class="daily-guide" data-do="shelf" data-id="errors">错题回顾 · 今天复习 ${Companion.due(profile, day)} 题<span>去订正 ›</span></button>` : ""}
     ${!study && m.today ? `<button class="daily-guide" data-do="lesson" data-id="${m.featured.id}">学习 ${m.completed}/${m.goal} · ${m.featured.name}<span>${m.completed >= m.goal ? "已达标" : "去学习"} ›</span></button>` : ""}
-    ${study && m.today ? '<button class="ear-entry" data-do="ear">♫　英语磨耳朵<span>情景连听　›</span></button><div class="study-tools"><button data-do="follow">单词跟读 · 听写</button>' + (profile === "preschool" ? '<button data-do="lesson" data-id="english">看图学英语</button>' : '<button data-do="tutorial">英语微课　›</button>') + "</div>" + studyTools(profile) : ""}
+    ${study && m.today ? '<button class="ear-entry" data-do="ear">♫　英语磨耳朵<span>' + (m.listening ? "已听完 ✓" : "情景连听　›") + '</span></button><div class="study-tools"><button data-do="follow">单词跟读 · 听写</button>' + (profile === "preschool" ? '<button data-do="lesson" data-id="english">看图学英语</button>' : '<button data-do="tutorial">英语微课　›</button>') + "</div>" + studyTools(profile) : ""}
     <div class="journey ${study ? "books" : "trail"}">
     ${(study ? m.lessons : m.rows)
       .map(
@@ -204,7 +233,7 @@ function deck(m) {
     </section>
   </div>
   <h2>${study ? "学习" : "打卡"}记录 <small>${records.length} 条</small><button data-do="date">查看历史 ›</button></h2>
-  <div class="list">${records.map((r, i) => `<article>${r.photo ? `<button data-do="photo" data-id="${i}"><img class="thumb" alt="查看作业" src="${r.photo}"></button>` : icon(r.type)}<div><b>${escapeHTML(r.title)}${r.minutes ? " · " + r.minutes + " 分钟" : ""}</b><small>${escapeHTML(r.taskName ? "家长任务" : task(r.type).name)} · ${r.time} ${Family.label(r)} ${escapeHTML(r.note || "")}</small>${r.body || r.source ? `<details><summary>展开全文</summary><div class="written">${escapeHTML(r.body)}${r.source ? " — " + escapeHTML(r.source) : ""}</div></details>` : ""}</div>${r.status === "returned" ? `<button data-do="revise" data-id="${i}">修改</button>` : ""}<button data-do="delete" data-id="${i}">删除</button></article>`).join("") || "<p>还没有记录</p>"}</div>`;
+  <div class="list">${records.map((r, i) => `<article>${r.photo ? `<button data-do="photo" data-id="${i}"><img class="thumb" alt="查看作业" src="${r.photo}"></button>` : icon(r.type)}<div><b>${escapeHTML(r.title)}${r.minutes ? " · " + r.minutes + " 分钟" : ""}</b><small>${escapeHTML(r.taskName ? "家长任务" : task(r.type).name)} · ${r.time} ${r.score || ""} ${Family.label(r)} ${escapeHTML(r.note || "")}</small>${r.body || r.source ? `<details><summary>展开全文</summary><div class="written">${escapeHTML(r.body)}${r.source ? " — " + escapeHTML(r.source) : ""}</div></details>` : ""}</div>${r.status === "returned" ? `<button data-do="revise" data-id="${i}">修改</button>` : ""}<button data-do="delete" data-id="${i}">${r.status === "pending" ? "撤回" : "删除"}</button></article>`).join("") || "<p>还没有记录</p>"}</div>`;
 }
 async function home() {
   practice = false;
@@ -235,7 +264,7 @@ function lesson() {
   root.innerHTML =
     '<header class="practice-top"><button data-do="home">‹ 书院</button><b>' +
     Daily.profiles[profile] +
-    '</b><button class="primary" data-do="finish">记录学习</button></header>' +
+    "</b><small>完成整组后记录</small></header>" +
     (profile === "preschool"
       ? renderPreschool()
       : subjectLesson
@@ -271,7 +300,9 @@ function editor(type, finished, previous = null) {
         ? t.name
         : finished || t.options[0] || "");
   const review =
-    previous || Family.plan(profile, day).review.includes(Family.kind(type));
+    type === "study" ||
+    previous ||
+    Family.plan(profile, day).review.includes(Family.kind(type));
   popup(
     escapeHTML(t.name),
     `
@@ -314,7 +345,7 @@ function editor(type, finished, previous = null) {
     if (busy || submit.disabled) return;
     busy = true;
     try {
-      const entry = Daily.record(
+      let entry = Daily.record(
         profile,
         previous?.day || day,
         type,
@@ -325,6 +356,7 @@ function editor(type, finished, previous = null) {
         form.elements.source?.value,
         previous,
       );
+      if (type === "study") entry = Daily.manual(entry);
       await storage(
         previous ? { replace: entry, expected: "returned" } : entry,
       );
@@ -368,13 +400,12 @@ document.addEventListener("click", async (e) => {
       busy = true;
       try {
         await storage(
-          Daily.record(
+          Daily.courseRecord(
             profile,
             day,
-            "study",
+            done,
             Daily.course(profile, done)[1],
-            0,
-            "",
+            act === "next-q" ? S.correctCount + "/" + S.questions.length : "",
           ),
         );
         await home();
@@ -520,11 +551,8 @@ document.addEventListener("click", async (e) => {
       window.scrollTo(0, 0);
       return lesson();
     case "game-done":
-      day = Daily.date();
-      return editor("study", S.gameTitle);
-    case "finish":
-      day = Daily.date();
-      return editor("study", "分龄练习");
+      if (!S.gameReady) return;
+      return saveCourse(S.currentGame, S.gameTitle);
     case "option":
       sheet.querySelector("[name=title]").value = el.textContent;
       return;
@@ -536,20 +564,67 @@ document.addEventListener("click", async (e) => {
         "作业照片",
         '<img class="full" alt="作业照片" src="' + records[id].photo + '">',
       );
-    case "delete":
-      if (!confirm("删除这条记录及所附照片？")) return;
+    case "delete": {
+      const item = records[id];
+      if (!item) return;
+      if (item.status === "approved") {
+        popup(
+          "删除已审核记录",
+          '<form><label>需要家长确认，积分会重新计算<input name="pin" type="password" maxlength="6" inputmode="numeric" required></label><p role="alert"></p><button class="primary">确认删除</button></form>',
+        );
+        const f = sheet.querySelector("form");
+        f.onsubmit = async (e) => {
+          e.preventDefault();
+          if (busy) return;
+          busy = true;
+          try {
+            Family.verify(f.elements.pin.value);
+            await storage({ remove: item, confirmed: true });
+            sheet.close();
+            await home();
+          } catch (err) {
+            f.querySelector("p").textContent = err.message;
+          } finally {
+            busy = false;
+          }
+        };
+        return;
+      }
+      if (
+        !confirm(
+          item.status === "pending"
+            ? "撤回本次提交和所附照片？"
+            : "删除这条记录及所附照片？",
+        )
+      )
+        return;
       busy = true;
       try {
-        await storage(records[id].id);
-      } catch {
-        alert("删除失败，请重试");
+        await storage({ remove: item });
+      } catch (err) {
+        alert(err.message);
       } finally {
         busy = false;
       }
       break;
+    }
   }
   home();
 });
+async function saveCourse(id, title) {
+  if (busy) return;
+  busy = true;
+  try {
+    day = Daily.date();
+    await storage(Daily.courseRecord(profile, day, id, title));
+    await home();
+    window.scrollTo(0, 0);
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    busy = false;
+  }
+}
 let lastDay = day;
 setInterval(() => {
   if (lastDay !== Daily.date() && !practice && !sheet.open) {

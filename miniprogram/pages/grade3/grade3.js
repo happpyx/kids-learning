@@ -18,10 +18,6 @@ Page({
     )
       Daily.start(this.profile, options.course, S, handle);
   },
-  finishStudy() {
-    getApp().finishStudy = "分龄练习";
-    wx.navigateBack();
-  },
   data: { S, SUBJECTS, LETTERS },
   onShow() {
     this.setData({ S });
@@ -48,7 +44,12 @@ Page({
       wx.nextTick(() => wx.pageScrollTo({ scrollTop: 9999, duration: 150 }));
     const done = Daily.completion(this.profile, S, act);
     if (done) {
-      getApp().finishStudy = { course: Daily.course(this.profile, done)[1] };
+      getApp().finishStudy = {
+        id: done,
+        score:
+          act === "next-q" ? S.correctCount + "/" + S.questions.length : "",
+        course: Daily.course(this.profile, done)[1],
+      };
 
       wx.navigateBack();
       return;

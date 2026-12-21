@@ -13,6 +13,10 @@ save(
     read("actions") +
     "\nmodule.exports = { S, SUBJECTS, LETTERS, handle };\n",
 );
+save(
+  "shuffle",
+  read("data").split("function chapter(")[0] + "module.exports=mixOptions;\n",
+);
 save("daily", read("daily"));
 save("family", read("family"));
 save("english", read("english"));

@@ -20,7 +20,8 @@ Page({
     if (this.voice) this.voice.destroy();
   },
   finishStudy() {
-    getApp().finishStudy = S.gameTitle || "分龄练习";
+    if (!S.gameReady) return;
+    getApp().finishStudy = { id: S.currentGame, course: S.gameTitle };
     handle("close-game");
     wx.navigateBack();
   },

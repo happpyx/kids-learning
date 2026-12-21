@@ -30,6 +30,9 @@
  自定义任务
  <textarea name="text" value="{{text}}" maxlength="185" placeholder="每行一个，最多 6 个，删除对应行可取消"/>
  <picker range="{{schedules}}" value="{{plan.schedule}}" bindchange="schedule">重复方式 · {{schedules[plan.schedule]}} ▾</picker>
+ <block wx:if="{{homeworkOptions.length}}">今天要交的作业（按科目）
+ <checkbox-group name="homework"><label wx:for="{{homeworkOptions}}" wx:key="id"><checkbox value="{{item.id}}" checked="{{item.on}}"/>{{item.name}}</label></checkbox-group>
+ <view class="hint">仅今天有效。每科至少一页，全部通过才计分。未勾选时按实际提交页判断。</view></block>
  需要家长审核
  <checkbox-group name="review"><label wx:for="{{reviews}}" wx:key="id"><checkbox value="{{item.id}}" checked="{{item.on}}"/>{{item.name}}</label></checkbox-group>
  <view class="hint">仅影响接下来的提交，已保存的记录保留。</view>

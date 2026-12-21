@@ -92,13 +92,23 @@ Page({
         ".mp4",
     });
   },
+  time(e) {
+    if (
+      !this.data.watched &&
+      this.watch &&
+      C.watch(this.watch, e.detail.currentTime, e.detail.duration)
+    )
+      this.setData({ watched: true });
+  },
   open(e) {
+    this.watch = {};
     this.setData({
       failed: false,
       related: require("../../utils/english").related(
         this.data.rows[e.currentTarget.dataset.id],
       ),
-      q: this.data.rows[e.currentTarget.dataset.id],
+      watched: false,
+      q: C.shuffle(this.data.rows[e.currentTarget.dataset.id]),
       pick: -1,
     });
     wx.pageScrollTo({ scrollTop: 0, duration: 0 });
@@ -128,7 +138,11 @@ Page({
   },
   save() {
     const q = this.data.q;
-    getApp().finishStudy = q.subject + " · " + q.topic;
+    if (!this.data.watched || this.data.pick < 0) return;
+    getApp().finishStudy = {
+      id: "clip-" + q.clip,
+      course: q.subject + " · " + q.topic,
+    };
     wx.navigateBack();
   },
   copy() {

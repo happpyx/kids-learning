@@ -1,3 +1,15 @@
+function mixOptions(q) {
+  const order = q.options.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return {
+    ...q,
+    options: order.map((i) => q.options[i]),
+    answer: order.indexOf(q.answer),
+  };
+}
 function chapter(rows) {
   return rows.map(([topic, guide, stem, options, answer, why]) => ({
     topic,
@@ -347,7 +359,7 @@ const S = {
 
   doneCount: 0,
   activeSubject: "math",
-  questions: BANK.math,
+  questions: BANK.math.map(mixOptions),
   currentIndex: 0,
   selected: -1,
   answered: false,
@@ -419,5 +431,6 @@ const S = {
     { day: "周末", main: "错题回顾" },
   ],
 };
+S.formulaQuestions = S.formulaQuestions.map(mixOptions);
 S.formulaQuestion = S.formulaQuestions[0];
 S.currentQuestion = S.questions[0];

@@ -37,7 +37,7 @@ function renderPreschoolGame() {
     <div class="game-panel-head">
           <img class="hall-paint" alt="小九在书院里读书" src="art/library.jpg"><span class="game-panel-title">${S.gameTitle}</span><button aria-label="关闭" class="close-btn" data-act="close-game">×</button></div>
     ${body}
-    <button class="primary" data-do="game-done">记录本次学习</button>
+    <button class="primary" data-do="game-done" ${S.gameReady?"":"disabled"}>${S.gameReady?"记录本次学习":S.gameHint}</button>
   </div></div>`;
 }
 

@@ -40,7 +40,7 @@
       <text class="muted" wx:elif="{{tab==='study'}}">学习 {{completed}} / {{goal}} 次</text>
       <view wx:else class="meter"><view wx:for="{{total>7?[]:rows}}" wx:key="id" class="{{index<count?'lit':''}}"></view>{{count}} / {{total}}</view>
     </view>
-    <view class="muted hint">{{tab==='study'?'选择课程，每天首次记录学习得 10 积分':total===0?'今天没有安排打卡':count===total?'任务全部完成，小九为你喝彩！':today?'每天每项首次完成 +10 分，需审核的通过后发放':'当天已完成 '+count+' / '+total+' 项'}}</view>
+    <view class="muted hint">{{tab==='study'?'同项每天计一次，自主学习需家长审核':total===0?'今天没有安排打卡':count===total?'任务全部完成，小九为你喝彩！':today?'每天每项首次完成 +10 分，需审核的通过后发放':'当天已完成 '+count+' / '+total+' 项'}}</view>
     <view class="daily-guide" wx:if="{{today && revisit && tab==='daily'}}" bindtap="revisit">{{revisit}} 有打卡待修改<text>去查看 ›</text></view>
     <view class="daily-guide" wx:if="{{due && today}}" bindtap="shelf" data-id="errors">今日复习 · {{due}} 题<text>去订正 ›</text></view>
     <view class="daily-guide" wx:if="{{tab==='daily' && today}}" bindtap="practice" data-id="{{featured.id}}">学习 {{completed}}/{{goal}} · {{featured.name}}<text>去学习 ›</text></view>
@@ -52,7 +52,7 @@
       </view>
     </view>
     <block wx:else>
-      <view class="ear-entry" wx:if="{{today}}" data-id="ear" bindtap="english">♫　英语磨耳朵<text>情景连听　›</text></view>
+      <view class="ear-entry" wx:if="{{today}}" data-id="ear" bindtap="english">♫　英语磨耳朵<text>{{listening?'已听完 ✓':'情景连听　›'}}</text></view>
       <view class="study-tools" wx:if="{{today}}"><view data-id="read" bindtap="english">单词跟读 · 听写</view><view wx:if="{{profile!=='preschool'}}" data-id="tutorial" bindtap="shelf">英语微课 ›</view><view wx:else bindtap="practice" data-id="english">看图学英语</view></view>
     <view class="study-tools" wx:if="{{today}}"><view wx:if="{{profile!=='preschool'}}" bindtap="shelf" data-id="books">课本讲解　›</view><view bindtap="shelf" data-id="errors">错题本 · {{outstanding}} 题　›</view></view>
       <view class="books">
@@ -72,9 +72,9 @@
       <view class="line entry" wx:for="{{records}}" wx:key="id">
         <image wx:if="{{item.photo}}" src="{{item.photo}}" data-path="{{item.photo}}" mode="aspectFill" bindtap="preview"/>
         <image wx:else src="/art/{{item.icon}}.png"/>
-        <view class="description">{{item.title}} {{item.minutes?item.minutes+' 分钟':''}}<view class="muted">{{item.time}} {{item.label}} {{item.note}}</view><view class="writing" user-select>{{item.body}} {{item.source}}</view></view>
+        <view class="description">{{item.title}} {{item.minutes?item.minutes+' 分钟':''}}<view class="muted">{{item.time}} {{item.score}} {{item.label}} {{item.note}}</view><view class="writing" user-select>{{item.body}} {{item.source}}</view></view>
         <text wx:if="{{item.status==='returned'}}" bindtap="revise" data-index="{{index}}">修改　</text>
-        <text class="muted" bindtap="remove" data-index="{{index}}">删除</text>
+        <text class="muted" bindtap="remove" data-index="{{index}}">{{item.status==='pending'?'撤回':'删除'}}</text>
       </view>
     </view>
   </block>

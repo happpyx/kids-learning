@@ -50,6 +50,16 @@ function handle(act, v) {
       S.pickedShengmu = "";
       S.pickedYunmu = "";
       S.currentGame = v;
+      S.cardIndex = 0;
+      S.fruitIndex = 0;
+      S.seenCards = [];
+      S.seenWords = [];
+      S.gameReady = false;
+      if (v === "english") {
+        S.fruit = pictureWords[0];
+        S.englishAnswer = S.fruit.word;
+        S.englishOptions = pictureWords.slice(0, 3).map((t) => t.word);
+      }
       S.sound = null;
       S.gameTitle = titles[v];
       S.pinyinFeedback = "";
@@ -73,6 +83,7 @@ function handle(act, v) {
       break;
     case "flip-card":
       S.cardFlipped = !S.cardFlipped;
+      if (!S.seenCards.includes(S.cardIndex)) S.seenCards.push(S.cardIndex);
       break;
     case "next-card":
       S.cardIndex = (S.cardIndex + 1) % S.cards.length;
@@ -99,6 +110,7 @@ function handle(act, v) {
       break;
     case "pick-eng": {
       const ok = v === S.englishAnswer;
+      if (ok && !S.seenWords.includes(v)) S.seenWords.push(v);
       S.englishFeedback =
         (ok
           ? "答对啦！"
@@ -118,7 +130,7 @@ function handle(act, v) {
       S.doneCount = 0;
       S.earned = 0;
       S.activeSubject = v;
-      S.questions = BANK[v];
+      S.questions = BANK[v].map(mixOptions);
       S.currentIndex = 0;
       S.currentQuestion = S.questions[0];
       S.selected = -1;
@@ -147,6 +159,7 @@ function handle(act, v) {
       break;
     }
     case "next-q": {
+      if (!S.answered || S.taskFinished) return;
       const next = S.currentIndex + 1;
       if (next >= S.questions.length) {
         S.taskFinished = true;
@@ -188,9 +201,13 @@ function handle(act, v) {
       break;
     }
     case "next-formula": {
+      S.formulaComplete = false;
+      if (!S.formulaAnswered) return;
       const next = S.formulaIndex + 1;
       if (next >= S.formulaQuestions.length) {
+        S.formulaComplete = true;
         S.formulaIndex = 0;
+        S.formulaQuestions = S.formulaQuestions.map(mixOptions);
         S.formulaQuestion = S.formulaQuestions[0];
       } else {
         S.formulaIndex = next;
@@ -248,5 +265,31 @@ function handle(act, v) {
       S.readFeedback = "";
       S.readOk = false;
       break;
+  }
+
+  if (S.currentGame) {
+    const game = S.currentGame;
+    const n =
+      game === "english"
+        ? S.seenWords.length
+        : game === "literacy"
+          ? S.seenCards.length
+          : 0;
+    S.gameReady =
+      game === "english"
+        ? n === pictureWords.length
+        : game === "literacy"
+          ? n === S.cards.length
+          : game === "pinyin"
+            ? !!S.pinyinChar
+            : S.countFeedbackType === "feedback--right";
+    S.gameHint =
+      game === "english"
+        ? "已认 " + n + "/" + pictureWords.length + " 词"
+        : game === "literacy"
+          ? "已翻 " + n + "/" + S.cards.length + " 张"
+          : game === "pinyin"
+            ? "先拼出一个音节"
+            : "先答对这道题";
   }
 }
