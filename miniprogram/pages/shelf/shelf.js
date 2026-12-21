@@ -14,7 +14,12 @@ Page({
     search: "",
   },
   onLoad({ profile, mode }) {
-    this.setData({ profile, mode, errors: mode === "errors" });
+    this.setData({
+      profile,
+      mode: mode === "tutorial" ? "books" : mode,
+      subject: mode === "tutorial" ? "英语" : "语文",
+      errors: mode === "errors",
+    });
     wx.setNavigationBarTitle({
       title:
         Daily.profiles[profile] +
@@ -28,6 +33,7 @@ Page({
     this.list(false);
   },
   list(scroll = true) {
+    this.onHide();
     const { profile, mode, term, subject, status } = this.data;
     this.setData({
       rows: C.list(profile, mode, term, subject, status === "已掌握")
@@ -50,24 +56,22 @@ Page({
   },
   filter(e) {
     const { field, id } = e.currentTarget.dataset;
-    if (field === "subject" && id === "英语")
-      return wx.navigateTo({
-        url: "/pages/english/english?mode=lesson&profile=" + this.data.profile,
-      });
     this.setData({ [field]: id, search: "" });
     this.list();
   },
-  wordReplay() {
-    if (!/^w-[A-Za-z]+$/.test(this.data.q.sound)) return;
+  wordReplay(e) {
+    const rate = e.currentTarget.dataset.rate;
+    const sound = rate ? "lesson-" + this.data.q.clip : this.data.q.sound;
+    if (!/^(w-[a-zA-Z]+|lesson-[a-z0-9]+)$/.test(sound)) return;
+    if (rate) wx.createVideoContext("micro", this).pause();
     this.onHide();
     this.voice = wx.createInnerAudioContext();
     this.voice.onError(() =>
       wx.showToast({ title: "请检查网络后重试", icon: "none" }),
     );
+    this.voice.playbackRate = Number(rate || 1);
     this.voice.src =
-      "https://happpyx.github.io/kids-learning/speech/" +
-      this.data.q.sound +
-      ".mp3";
+      "https://happpyx.github.io/kids-learning/speech/" + sound + ".mp3";
     this.voice.play();
   },
   onHide() {
@@ -91,12 +95,26 @@ Page({
   open(e) {
     this.setData({
       failed: false,
+      related: require("../../utils/english").related(
+        this.data.rows[e.currentTarget.dataset.id],
+      ),
       q: this.data.rows[e.currentTarget.dataset.id],
       pick: -1,
     });
     wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
+  follow() {
+    wx.createVideoContext("micro", this).pause();
+    wx.navigateTo({
+      url:
+        "/pages/english/english?mode=read&profile=" +
+        this.data.profile +
+        "&initial=" +
+        this.data.related.index,
+    });
+  },
   attempt(e) {
+    this.onHide();
     const { q, pick, profile, errors } = this.data;
     if (pick !== -1) return;
     const i = Number(e.currentTarget.dataset.id);

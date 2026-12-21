@@ -54,7 +54,7 @@ function renderPreschool() {
       <div class="game-card game-card--orange" data-act="open-game" data-v="pinyin"><div class="game-icon">拼</div><span class="game-name">拼音拼一拼</span><span class="game-desc">b + a = ba（八）</span></div>
       <div class="game-card game-card--pink" data-act="open-game" data-v="literacy"><div class="game-icon">字</div><span class="game-name">识字翻翻卡</span><span class="game-desc">翻卡认字</span></div>
       <div class="game-card game-card--green" data-act="open-game" data-v="count"><div class="game-icon">数</div><span class="game-name">数苹果</span><span class="game-desc">看图数一数</span></div>
-      <div class="game-card game-card--blue" data-act="open-game" data-v="english"><div class="game-icon">A</div><span class="game-name">E英语宝</span><span class="game-desc">进入英语启蒙</span></div>
+      <div class="game-card game-card--blue" data-act="open-game" data-v="english"><div class="game-icon">A</div><span class="game-name">英语看图选词</span><span class="game-desc">看图选单词</span></div>
     </div>
 
     ${S.currentGame ? renderPreschoolGame() : ""}

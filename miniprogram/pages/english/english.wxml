@@ -1,17 +1,45 @@
-<view class="grade">{{c.grade}} · E英语宝</view>
-<view class="modes">
- <view wx:for="{{modes}}" wx:key="id" data-id="{{item.id}}" bindtap="switchMode" class="{{item.id===c.id?'active':''}}">{{item.name}}</view>
+<view class="english" wx:if="{{s}}">
+ <view class="soundbox">
+  <view class="soundlabel">{{s.mode==='ear'?'情景听力':s.mode==='read'?'单词跟读':s.mode==='summary'?(s.young?'选图完成':'听写完成'):s.young?'听音选图':'单词听写'}} · {{s.pos+1}} / {{s.total}}</view>
+  <view class="eng-title">{{s.topic.title}}</view>
+  <picker wx:if="{{s.mode==='ear'||s.mode==='read'}}" class="theme-pick" value="{{s.index}}" range="{{s.titles}}" bindchange="track">切换主题 · {{s.index+1}} / {{s.titles.length}} ▾</picker>
+  <progress percent="{{100*s.progress/s.total}}" activeColor="#147466" stroke-width="5" border-radius="5"/>
+  <block wx:if="{{s.mode==='ear'}}">
+   <view class="soundline">{{s.mask?'♫ ♪ ♫':s.line.en}}</view>
+   <view>{{s.translate&&!s.mask?s.line.zh:'听一听，跟着读'}}</view>
+   <view class="soundbar"><view class="keybtn" data-a="track" data-v="-1" bindtap="run">‹ 上一组</view><view class="keybtn sound-main" data-a="play" bindtap="run">{{s.playing?'Ⅱ 暂停':s.heardLines.length===s.total && s.last?'↻ 再听一遍':'▶ 连续播放'}}</view><view class="keybtn" data-a="track" data-v="1" bindtap="run">下一组 ›</view></view>
+  </block>
+  <block wx:elif="{{s.mode==='summary'}}"><view class="wordbig">答对 {{s.score}} / {{s.total}}</view><view>{{s.mistakes.length?'错词已收进错题本':'全部答对了！'}}</view></block>
+  <block wx:else>
+   <view class="wordbig">{{s.mode==='read'?s.item.pic+' '+s.item.word:s.result?s.item.word:'▂ ▅ ▇ ▃ ▆ ▂'}}</view>
+   <view>{{s.mode==='read'?s.item.zh+' · 听完后大声跟读':s.young?'听发音，选出对应的图片':'听发音，写出完整单词'}}</view>
+   <view class="soundbar"><view class="keybtn sound-main" data-a="play" bindtap="run">{{s.playing?'Ⅱ 暂停':s.heard?'↻ 再听一次':'▶ 播放单词'}}</view><view class="keybtn" data-a="speed" bindtap="run">{{s.rate===1?'常速 1×':'慢速 0.75×'}}</view></view>
+  </block>
+ </view>
+ <view class="sounderror">{{s.error}}</view>
+ <block wx:if="{{s.mode==='ear'}}">
+  <view class="soundbar"><view class="keybtn" data-a="speed" bindtap="run">{{s.rate===1?'常速 1×':'慢速 0.75×'}}</view><view class="keybtn" data-a="repeat" bindtap="run">{{s.single?'切换模式':s.repeat===2?'全部连播':s.repeat===1?'单组循环':'单组播放'}}</view><view class="keybtn" data-a="translate" bindtap="run">{{s.translate?'隐藏中文':'显示中文'}}</view></view>
+  <view class="soundbar"><view class="keybtn" data-a="single" bindtap="run">{{s.single?'✓ 单句循环':'单句循环'}}</view><view class="keybtn" data-a="mask" bindtap="run">{{s.mask?'显示字幕':'无字幕听力'}}</view></view>
+  <view class="soundlist"><view class="soundrow {{s.pos===index?'current':''}}" wx:for="{{s.topic.lines}}" wx:key="sound" data-a="line" data-v="{{index}}" bindtap="run"><text>{{index+1}}</text><view>{{s.mask?'第 '+(index+1)+' 句':item.en}}<view class="translation" wx:if="{{s.translate&&!s.mask}}" >{{item.zh}}</view></view></view></view>
+  <button class="eng-next" disabled="{{!s.done}}" bindtap="save">{{s.done?'记录本次学习 · 已听 '+s.finished.length+' 组':'听完本组后可记录 · '+s.heardLines.length+'/'+s.total}}</button>
+
+ </block>
+ <block wx:elif="{{s.mode==='summary'}}">
+  <view class="bookopt" wx:for="{{s.answers}}" wx:key="word" data-a="replay" data-v="{{item.sound}}" bindtap="run">{{item.ok?'✓':'再听'}} ▶　{{item.word}} · {{item.zh}} {{item.ok?'':'上次选答 '+item.choice}}</view>
+  <button class="eng-next" bindtap="save">完成英语打卡</button>
+ </block>
+ <block wx:else>
+  <view class="echo" wx:if="{{s.mode==='read'}}">
+   <view>跟着读一遍</view>
+   <view class="soundbar"><button class="keybtn mic" disabled="{{!s.heard}}" bindtap="mic">{{capturing?'结束录音':clip?'重新录音':'● 开始录音'}}</button><button class="keybtn" disabled="{{!clip}}" bindtap="mine">▶ 听我的声音</button></view>
+   <view class="translation">{{micMsg||'录音可选，仅供本次回听，不上传。'}}</view>
+   <view wx:if="{{s.example}}" class="example" data-a="example" bindtap="run">▶ {{s.example.en}}<view class="translation">{{s.example.zh}}</view></view>
+  </view>
+  <block wx:if="{{s.mode==='test' && !s.result}}">
+   <view class="picturepick" wx:if="{{s.young}}"><button wx:for="{{s.topic.words}}" wx:key="word" data-a="answer" data-v="{{item.word}}" disabled="{{!s.heard}}" bindtap="run">{{item.pic}}</button></view>
+   <block wx:else><input class="spell" value="{{s.typed}}" disabled="{{!s.heard}}" placeholder="在这里输入英文" maxlength="40" bindinput="input" bindconfirm="run" data-a="answer"/><button class="eng-next" disabled="{{!s.heard}}" data-a="answer" bindtap="run">核对答案</button><button class="keybtn" disabled="{{!s.heard}}" data-a="skip" bindtap="run">不会拼，先看解析</button></block>
+  </block>
+  <view wx:if="{{s.result}}" class="explain"><view class="guide-title">{{s.result.ok?'答对啦！':'你的答案是 '+s.result.choice+'，再听一次吧'}}</view>{{s.item.pic}} {{s.item.word}} · {{s.item.zh}}<view>{{s.result.spelling}} {{s.result.tip}}</view></view>
+  <button wx:if="{{s.mode==='read'||s.result}}" class="eng-next" disabled="{{!s.heard}}" data-a="next" bindtap="run">{{s.last?s.mode==='test'?'查看结果':s.young?'开始听音选图':'开始听写':s.mode==='test'?'下一题':'我跟读了，下一词'}}</button>
+ </block>
 </view>
-<view class="card">
- <view class="title">{{c.unit||'选择当前学习内容'}}</view>
- <view>{{c.path}}</view>
- <view class="hint">{{c.url?'请在浏览器打开家长设置的课程链接。':'未设置分享链接，请自行打开 E英语宝 App，按提示选课。'}}</view>
- <button type="primary" bindtap="start">{{c.url?'复制课程链接并开始':'开始学习，稍后回来记录'}}</button>
-</view>
-<form class="card" wx:if="{{ready}}" bindsubmit="submit">
- <view>已完成的单元或学习内容</view>
- <input name="topic" maxlength="35" value="{{topic}}" placeholder="例如 Unit 1 · 跟读 6 个词"/>
- <view class="hint">手动确认，不会自动读取成绩。</view>
- <button type="primary" form-type="submit">{{check?'我已完成，保存打卡':'我已完成，保存学习记录'}}</button>
- <button bindtap="cancel">取消本次学习</button>
-</form>

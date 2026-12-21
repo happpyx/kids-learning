@@ -30,12 +30,6 @@
  自定义任务
  <textarea name="text" value="{{text}}" maxlength="185" placeholder="每行一个，最多 6 个，删除对应行可取消"/>
  <picker range="{{schedules}}" value="{{plan.schedule}}" bindchange="schedule">重复方式 · {{schedules[plan.schedule]}} ▾</picker>
- E英语宝 · 当前课程
- <view class="hint">仅填官方课程分享链接，不要填账号或登录链接。留空时手动进入 App 选课。</view>
- <input name="unit" maxlength="35" value="{{plan.eba.unit}}" placeholder="学习内容，如三上 Unit 1"/>
- <input name="words" maxlength="1600" value="{{plan.eba.words}}" placeholder="单词带读与听写链接"/>
- <input name="ear" maxlength="1600" value="{{plan.eba.ear}}" placeholder="磨耳朵链接"/>
- <input name="lesson" maxlength="1600" value="{{plan.eba.lesson}}" placeholder="教程链接"/>
  需要家长审核
  <checkbox-group name="review"><label wx:for="{{reviews}}" wx:key="id"><checkbox value="{{item.id}}" checked="{{item.on}}"/>{{item.name}}</label></checkbox-group>
  <view class="hint">仅影响接下来的提交，已保存的记录保留。</view>

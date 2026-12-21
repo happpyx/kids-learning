@@ -9,6 +9,13 @@ for course in data.values():
    name=item['sound']
    text=item.get('en') or item['word']
    assert files.setdefault(name,text)==text
+# Only the original English examples are sent to TTS. No recordings or profile data.
+examples=json.loads(subprocess.check_output(['node','-p',"""JSON.stringify(['grade3','grade5'].flatMap(p=>['上册','下册'].flatMap(t=>require('./miniprogram/utils/companion').list(p,'books',t,'英语').map(q=>[q.clip,q.example]))))"""]))
+import re
+for clip,line in examples:
+ phrases=re.findall(r"[A-Za-z][A-Za-z ,’'-]*[.!?]",line)
+ assert phrases,clip
+ files['lesson-'+clip]=' '.join(phrases).replace('’',"'")
 def fetch(name):
  path=Path('docs/speech')/(name+'.mp3')
  if path.exists():return

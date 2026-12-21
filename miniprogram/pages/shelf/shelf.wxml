@@ -10,19 +10,20 @@
  <text class="booknote">{{errors?item.subject+' · '+item.day+' · 错 '+item.times+' 次 · '+item.progress:item.extra?'拓展练习':item.variant?'其他版次选文':'第 '+item.number+' 讲'}}</text>
  <view class="guide-title">{{errors?item.stem:item.topic}}　›</view></view>
  <view class="guide" wx:if="{{!rows.length}}">{{!errors?'没有找到，试试更短的关键词。':status==='已掌握'?'订正后再完成 5 次间隔复习，就能掌握这道题。':'暂无待复习的错题，去书院练一练吧。'}}</view>
- <view class="source" bindtap="copy" wx:if="{{!errors}}">复制国家中小学智慧教育平台同步课堂链接</view>
+ <view class="source" bindtap="copy" wx:if="{{!errors && subject!=='英语'}}">复制国家中小学智慧教育平台同步课堂链接</view>
 </block>
 <block wx:else>
  <view class="source" bindtap="list">‹ 返回目录</view>
  <block wx:if="{{!errors}}">
  <view class="booknote">{{q.edition}} · {{q.subject}}{{q.term}}</view>
  <view class="guide-title">{{q.topic}}</view>
- <video class="micro" id="micro" controls src="https://happpyx.github.io/kids-learning/clips/{{q.clip}}.mp4" binderror="videoError"/>
+ <video class="micro" id="micro" controls src="https://happpyx.github.io/kids-learning/clips/{{q.clip}}.mp4" bindplay="onHide" binderror="videoError"/>
  <view class="booknote">原创配音微课 · 配合手边课本阅读</view>
  <view class="source" bindtap="copyClip" wx:if="{{failed}}">播放失败，复制视频链接到浏览器打开</view>
  <view class="guide"><view class="guide-title">抓住重点</view>{{q.guide}}</view>
- <view class="worked"><view class="guide-title">一起读例子</view>{{q.example}}</view><view class="guide"><view class="guide-title">动手练一练</view>{{q.task}}</view>
+ <view class="worked"><view class="guide-title">一起读例子</view>{{q.example}}<view class="soundbar" wx:if="{{q.subject==='英语'}}"><view class="keybtn sound-main" data-rate="1" bindtap="wordReplay">▶ 例句跟读</view><view class="keybtn" data-rate="0.75" bindtap="wordReplay">慢速 0.75×</view></view></view><view class="guide"><view class="guide-title">动手练一练</view>{{q.task}}</view>
  </block>
+ <view class="bookopt right" wx:if="{{related && !errors}}" bindtap="follow">相关跟读 · {{related.title}} ›</view>
  <view class="worked"><view class="guide-title">{{errors?'再试一次':'随堂练习'}}</view>{{q.stem}}<view class="listen" wx:if="{{q.sound}}" bindtap="wordReplay">▶ 再听单词</view>
  <view wx:for="{{q.options}}" wx:key="*this" data-id="{{index}}" bindtap="attempt" class="bookopt {{pick===-1?'':index===q.answer?'right':index===pick?'wrong':''}}">{{item}}</view>
  </view>

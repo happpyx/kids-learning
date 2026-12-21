@@ -1,83 +1,130 @@
-const E = require("../../utils/eba"),
-  D = require("../../utils/daily"),
-  F = require("../../utils/family");
-const warn = (title) => wx.showToast({ title, icon: "none" });
+const English = require("../../utils/english");
+const Daily = require("../../utils/daily");
+const C = require("../../utils/companion");
 Page({
-  data: { modes: E.modes },
-  onLoad({ profile, mode }) {
-    wx.setNavigationBarTitle({ title: "E英语宝" });
-    this.profile = profile;
-    this.select(mode);
-  },
-  select(mode) {
-    const day = D.date(),
-      p = this.profile,
-      plan = F.plan(p, day),
-      c = E.course(p, plan, mode);
-    const pending = E.pending(p, day),
-      ready = pending?.mode === c.id;
-    this.setData({
-      c,
-      day,
-      ready,
-      topic: ready ? pending.unit : c.unit,
-      check: c.id === "words" && !plan.hidden.includes("dictation"),
+  data: { s: null },
+  onLoad({ profile, mode, initial }) {
+    const day = Daily.date();
+    wx.setNavigationBarTitle({
+      title: mode === "ear" ? "英语磨耳朵" : "每日英语",
     });
-  },
-  switchMode(e) {
-    this.select(e.currentTarget.dataset.id);
-  },
-  start() {
-    const { day, c, ready } = this.data;
-    if (day !== D.date()) {
-      this.select(c.id);
-      return warn("日期已更新，请重新开始");
-    }
-    const start = () => {
-      try {
-        E.begin(this.profile, day, c);
-        this.setData({ ready: true });
-        if (c.url)
-          wx.setClipboardData({
-            data: c.url,
-            success: () =>
-              wx.showModal({
-                title: "课程链接已复制",
-                content: "请在浏览器打开链接，完成学习后回到这里确认。",
-                showCancel: false,
-              }),
-            fail: () => warn("复制失败，请重新尝试"),
-          });
-      } catch (err) {
-        warn(err.message);
-      }
+    let voice;
+    const audio = {
+      stop() {
+        if (voice) {
+          voice.destroy();
+          voice = null;
+        }
+      },
+      play(sound, rate, end, fail) {
+        voice = wx.createInnerAudioContext();
+        voice.onEnded(end);
+        voice.onError(fail);
+        voice.playbackRate = rate;
+        voice.src =
+          "https://happpyx.github.io/kids-learning/speech/" + sound + ".mp3";
+        voice.play();
+      },
     };
-    if (!ready && E.pending(this.profile, day))
-      wx.showModal({
-        title: "更换学习任务？",
-        content: "上一项学习还没有记录。",
-        success: (r) => {
-          if (r.confirm) start();
-        },
-      });
-    else start();
+    this.room = English.lesson(
+      profile,
+      day,
+      mode,
+      (s) => this.setData({ s }),
+      audio,
+      (q, choice) => C.miss(profile, q, choice, day),
+      initial,
+    );
+    this.room.update();
   },
-  cancel() {
-    E.pending(this.profile, this.data.day, null);
-    wx.navigateBack();
+  onHide() {
+    this.clearTake();
+    this.room?.pause();
   },
-  submit(e) {
-    if (this.done) return;
-    const { day, c } = this.data;
+  onUnload() {
+    this.clearTake();
+    this.room?.destroy();
+    this.recorder?.offStop?.(this.handleStop);
+    this.recorder?.offError?.(this.handleError);
+  },
+  input(e) {
+    this.room.s.typed = e.detail.value;
+  },
+  clearTake() {
+    this.pendingWord = null;
+    this.playback?.destroy();
+    this.playback = null;
+    if (this.data.capturing) this.recorder?.stop();
+    this.setData({ capturing: false, clip: "", micMsg: "" });
+  },
+  mic() {
+    if (this.data.capturing) {
+      this.recorder.stop();
+      return;
+    }
+    if (!this.room.s.heard) return;
+    this.clearTake();
+    this.room.pause();
+    if (!this.recorder) {
+      const recorder = wx.getRecorderManager();
+      this.recorder = recorder;
+      this.handleError = () => {
+        if (this.pendingWord)
+          this.setData({
+            capturing: false,
+            micMsg: "麦克风不可用，可以直接大声跟读。",
+          });
+      };
+      this.handleStop = (r) => {
+        if (this.pendingWord === this.room.s.item && this.pendingWord)
+          this.setData({
+            capturing: false,
+            clip: r.tempFilePath,
+            micMsg: "对比一下你的发音和示范。",
+          });
+      };
+      recorder.onError(this.handleError);
+      recorder.onStop(this.handleStop);
+    }
+    this.pendingWord = this.room.s.item;
+    this.setData({ capturing: true, micMsg: "正在录音 · 最长 8 秒" });
+    this.recorder.start({ format: "mp3", duration: 8000 });
+  },
+  mine() {
+    if (!this.data.clip) return;
+    this.room.pause();
+    this.playback?.destroy();
+    this.playback = wx.createInnerAudioContext();
+    this.playback.src = this.data.clip;
+    this.playback.play();
+  },
+  track(e) {
+    this.clearTake();
+    this.room.act("track", Number(e.detail.value) - this.room.s.index);
+  },
+  run(e) {
+    const { a, v } = e.currentTarget.dataset;
+    if (a === "next") this.clearTake();
+    else if (this.data.capturing) return;
+    this.playback?.stop();
+    this.room.act(
+      a,
+      a === "answer" && !this.room.s.young ? this.room.s.typed : v,
+    );
+  },
+  save() {
+    if (this.saving) return;
+    const rec = this.room.record();
+    if (!rec) return;
+    const { profile, day } = this.room.s;
     try {
-      const r = E.complete(D, this.profile, day, c.id, e.detail.value.topic);
       const key = "daily-records-v1";
-      wx.setStorageSync(key, [r, ...(wx.getStorageSync(key) || [])]);
-      this.done = true;
-      E.pending(this.profile, day, null);
-      wx.navigateBack({ success: () => wx.showToast({ title: "已记录" }) });
-    } catch (err) {
-      warn(err.message || "保存失败");
+      const entry = Daily.englishRecord(profile, day, rec);
+      wx.setStorageSync(key, [entry, ...(wx.getStorageSync(key) || [])]);
+      this.saving = true;
+      wx.navigateBack();
+    } catch (e) {
+      wx.showToast({ title: e.message || "保存失败", icon: "none" });
     }
   },
 });

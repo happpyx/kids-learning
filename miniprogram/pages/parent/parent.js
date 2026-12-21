@@ -41,7 +41,6 @@ Page({
     try {
       F.configure(this.data.profile, D.date(), {
         ...v,
-        eba: v,
         schedule: this.data.plan.schedule,
         hidden: this.data.tasks
           .filter((t) => !v.visible.includes(t.id))

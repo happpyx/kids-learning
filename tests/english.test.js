@@ -110,3 +110,77 @@ test("全部连播会进入下一主题", async () => {
   assert.equal(s.pos, 0);
   destroy();
 });
+test("跟读示范不替代听词，换组重置进度，例句匹配每个词", () => {
+  for (const p of Object.keys(E.library)) {
+    const r = room(p, "read");
+    for (let i = 0; i < 14; i++) {
+      r.act("track", 1);
+      assert.equal(r.s.heard, false);
+      for (const w of r.s.topic.words) {
+        assert.equal(r.s.item.word, w.word);
+        assert.ok(r.s.example);
+        r.act("example");
+        r.end();
+        assert.equal(r.s.heard, false);
+        r.act("play");
+        r.end();
+        if (!r.s.last) r.act("next");
+      }
+    }
+  }
+});
+test("听写纠错、末尾多写、记录不重复计分", () => {
+  const r = room("grade5", "read");
+  r.act("play");
+  while (r.s.mode === "read") {
+    r.end();
+    r.act("next");
+  }
+  r.end();
+  r.act("answer", r.s.item.word + "zz");
+  assert.match(r.s.result.tip, /末尾/);
+  r.act("next");
+  r.end();
+  r.act("answer", "!");
+  assert.match(r.s.result.tip, /第 1/);
+  while (r.s.mode === "test") {
+    r.end();
+    r.act("answer", r.s.item.word);
+    r.act("next");
+  }
+  const entry = D.englishRecord("grade5", today, r.record());
+  for (const tab of ["daily", "study"]) {
+    const m = D.summary(today, "grade5", [entry], tab);
+    assert.equal(m.pet.balance, 10);
+    assert.equal(m.completed, 1);
+    assert.equal(m.records.length, 1);
+  }
+});
+test("单句循环不会提前完成，支持隐藏字幕", async () => {
+  const r = room("grade3", "ear");
+  r.act("mask");
+  r.act("single");
+  r.act("line", 2);
+  r.end();
+  await new Promise((resolve) => setTimeout(resolve, 720));
+  assert.equal(r.s.pos, 2);
+  assert.equal(r.s.mask, true);
+  assert.equal(r.record(), null);
+  r.destroy();
+});
+test("56 节英语教程都有本地配音例句，相关跟读对应同年级", () => {
+  const C = require("../miniprogram/utils/companion");
+  let n = 0;
+  for (const p of ["grade3", "grade5"])
+    for (const term of ["上册", "下册"])
+      for (const q of C.list(p, "books", term, "英语")) {
+        assert.ok(
+          fs.statSync(__dirname + "/../docs/speech/lesson-" + q.clip + ".mp3")
+            .size > 1500,
+        );
+        const link = E.related(q);
+        if (link) assert.equal(E.library[p][link.index].title, link.title);
+        n++;
+      }
+  assert.equal(n, 56);
+});

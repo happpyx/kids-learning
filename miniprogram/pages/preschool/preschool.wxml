@@ -26,8 +26,8 @@
     </view>
     <view class="game-card game-card--blue" bindtap="onAction" data-act="open-game" data-v="english">
       <view class="game-icon">A</view>
-      <text class="game-name">E英语宝</text>
-      <text class="game-desc">进入英语启蒙</text>
+      <text class="game-name">英语看图选词</text>
+      <text class="game-desc">看图选单词</text>
     </view>
   </view>
 

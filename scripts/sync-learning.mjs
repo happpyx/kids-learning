@@ -15,7 +15,6 @@ save(
 );
 save("daily", read("daily"));
 save("family", read("family"));
-save("eba", read("eba"));
 save("english", read("english"));
 save(
   "companion",

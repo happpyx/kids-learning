@@ -72,17 +72,17 @@ const Daily = (() => {
       ["pinyin", "拼音拼一拼", "声母和韵母配对"],
       ["literacy", "识字翻翻卡", "看图跟读 10 个字"],
       ["count", "数苹果", "看图数一数"],
-      ["english", "英语", "E英语宝 · 单词与教程"],
+      ["english", "英语看图选词", "水果与动物 · 6 个词"],
     ],
     grade3: [
       ["math", "数学", "5 题 · 计算与应用"],
       ["chinese", "语文", "5 题 · 字词与理解"],
-      ["english", "英语", "E英语宝 · 单词与教程"],
+      ["english", "英语", "5 题 · 词汇与语法"],
     ],
     grade5: [
       ["math5", "数学", "小数、方程与分数"],
       ["chinese5", "语文", "阅读与表达"],
-      ["english5", "英语", "E英语宝 · 单词与教程"],
+      ["english5", "英语", "作息、方位与时态"],
       ["formula", "公式速选", "4 道几何题"],
       ["read", "审题拆题", "3 步读懂应用题"],
       ["rotate", "今日轮换", "查看本周学习安排"],
@@ -131,7 +131,12 @@ const Daily = (() => {
           : t.id === "dictation"
             ? {
                 ...t,
-                hint: "E英语宝 · " + (plan.eba?.unit || "跟读后回来打卡"),
+                name:
+                  profile === "preschool" ? "英语跟读与选图" : "英语跟读与听写",
+                hint:
+                  profile === "preschool"
+                    ? "3 词 · 跟读和听音选图"
+                    : (profile === "grade3" ? 5 : 6) + " 词 · 跟读和听写",
               }
             : t,
       );
@@ -244,7 +249,9 @@ const Daily = (() => {
         !care.some((a) => a.id === r.type),
     );
     const records = daily.filter((r) =>
-      tab === "study" ? r.type === "study" || !!r.eba : r.type !== "study",
+      tab === "study"
+        ? r.type === "study" || !!r.eba || !!r.english
+        : r.type !== "study",
     );
     const rows = choices(profile, day).map((t) => {
       const matches = daily.filter((r) => r.type === t.id);
@@ -271,10 +278,12 @@ const Daily = (() => {
       done: daily.some(
         (r) =>
           (r.type === "study" && r.title === name) ||
-          (id.startsWith("english") && !!r.eba),
+          (id.startsWith("english") && (r.english || r.eba)),
       ),
     }));
-    const completed = daily.filter((r) => r.type === "study" || !!r.eba).length;
+    const completed = daily.filter(
+      (r) => r.type === "study" || r.english || r.eba,
+    ).length;
     const pet = wallet(all, profile);
     return {
       revisit:
@@ -377,6 +386,17 @@ const Daily = (() => {
     };
   }
   return {
+    englishRecord(profile, day, rec) {
+      const type =
+        rec.type === "dictation" &&
+        !choices(profile, day).some((t) => t.id === "dictation")
+          ? "study"
+          : rec.type;
+      return {
+        ...record(profile, day, type, rec.title, 0, ""),
+        english: rec.type,
+      };
+    },
     choices,
     care,
     wallet,
