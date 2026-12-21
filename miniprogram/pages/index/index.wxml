@@ -1,7 +1,7 @@
 <view wx:if="{{!task}}" class="world world-{{tab}}">
   <view class="line skyline">
     <view class="brand"><image src="/art/logo.png"/>山海成长记</view>
-    <text class="coin" data-id="pet" bindtap="menu">✦ {{pet.balance>0?pet.balance:0}} 积分</text>
+    <text bindtap="parent">家长中心</text><text class="coin" data-id="pet" bindtap="menu">✦ {{pet.balance>0?pet.balance:0}} 积分</text>
   </view>
   <view class="line switcher">
     <view class="tabs">
@@ -37,16 +37,18 @@
     <view class="line headline">
       <text class="heading">{{tab==='study'?'昆仑书院':today?'青丘历练':'打卡回顾'}}</text>
       <text class="link" wx:if="{{!today}}" bindtap="today">回到今天</text>
-      <text class="muted" wx:elif="{{tab==='study'}}">今日已记录 {{completed}} 次</text>
-      <view wx:else class="meter"><view wx:for="{{rows}}" wx:key="id" class="{{index<count?'lit':''}}"></view>{{count}} / {{total}}</view>
+      <text class="muted" wx:elif="{{tab==='study'}}">学习 {{completed}} / {{goal}} 次</text>
+      <view wx:else class="meter"><view wx:for="{{total>7?[]:rows}}" wx:key="id" class="{{index<count?'lit':''}}"></view>{{count}} / {{total}}</view>
     </view>
-    <view class="muted hint">{{tab==='study'?'选择课程，每天首次记录学习得 10 积分':count===total?'任务全部完成，小九为你喝彩！':today?'今日任务 · 每项首次打卡得 10 积分':'当天已完成 '+count+' / '+total+' 项'}}</view>
-    <view class="daily-guide" wx:if="{{tab==='daily' && today}}" bindtap="practice" data-id="{{featured.id}}">今日小课堂 · {{featured.name}}<text>去学习 ›</text></view>
+    <view class="muted hint">{{tab==='study'?'选择课程，每天首次记录学习得 10 积分':total===0?'今天没有安排打卡':count===total?'任务全部完成，小九为你喝彩！':today?'每天每项首次完成 +10 分，需审核的通过后发放':'当天已完成 '+count+' / '+total+' 项'}}</view>
+    <view class="daily-guide" wx:if="{{today && revisit && tab==='daily'}}" bindtap="revisit">{{revisit}} 有打卡待修改<text>去查看 ›</text></view>
+    <view class="daily-guide" wx:if="{{due && today}}" bindtap="shelf" data-id="errors">今日复习 · {{due}} 题<text>去订正 ›</text></view>
+    <view class="daily-guide" wx:if="{{tab==='daily' && today}}" bindtap="practice" data-id="{{featured.id}}">学习 {{completed}}/{{goal}} · {{featured.name}}<text>去学习 ›</text></view>
     <view class="trail" wx:if="{{tab==='daily'}}">
       <view class="journey gate {{item.count?'sealed':''}}" wx:for="{{rows}}" wx:key="id" data-id="{{item.id}}" bindtap="open">
-        <image class="badge badge-{{item.id}}" src="/art/{{item.id}}.png"/>
+        <image class="badge badge-{{item.id}}" src="/art/{{item.icon}}.png"/>
         <view class="description">{{item.name}}<view class="muted">{{item.detail}}</view></view>
-        <text class="pill">{{item.count?'✓ 已打卡':today?'去打卡':'未完成'}}</text>
+        <text class="pill">{{item.status||(item.count?'✓ 已打卡':today?'去打卡':'未完成')}}</text>
       </view>
     </view>
     <block wx:else>
@@ -68,8 +70,9 @@
       <view wx:if="{{!records.length}}" class="muted center">还没有记录</view>
       <view class="line entry" wx:for="{{records}}" wx:key="id">
         <image wx:if="{{item.photo}}" src="{{item.photo}}" data-path="{{item.photo}}" mode="aspectFill" bindtap="preview"/>
-        <image wx:else src="/art/{{item.type}}.png"/>
-        <view class="description">{{item.title}} {{item.minutes?item.minutes+' 分钟':''}}<view class="muted">{{item.time}}</view></view>
+        <image wx:else src="/art/{{item.icon}}.png"/>
+        <view class="description">{{item.title}} {{item.minutes?item.minutes+' 分钟':''}}<view class="muted">{{item.time}} {{item.label}} {{item.note}}</view><view class="writing" user-select>{{item.body}} {{item.source}}</view></view>
+        <text wx:if="{{item.status==='returned'}}" bindtap="revise" data-index="{{index}}">修改　</text>
         <text class="muted" bindtap="remove" data-index="{{index}}">删除</text>
       </view>
     </view>
@@ -82,8 +85,9 @@
 <view wx:else class="panel entry-form">
   <view class="line top"><text class="heading">{{task.name}}</text><text bindtap="close">取消</text></view>
 
-  <view>{{task.id==='system'?'小九布置的今日任务':'记录内容'}}</view>
-  <input disabled="{{task.id==='system'}}" maxlength="60" value="{{title}}" data-field="title" bindinput="type" placeholder="填写打卡内容"/>
+  <view wx:if="{{note}}">修改建议 · {{note}}</view>
+  <view>{{task.writing?'标题（选填）':task.id==='system'?'小九布置的今日任务':'记录内容'}}</view>
+  <input disabled="{{task.extra||task.id==='system'}}" maxlength="60" value="{{title}}" data-field="title" bindinput="type" placeholder="填写打卡内容"/>
   <view class="choices">
     <text wx:for="{{task.options}}" wx:key="*this" data-value="{{item}}" bindtap="choose">{{item}}</text>
   </view>
@@ -91,10 +95,15 @@
     <view>运动时长（分钟）</view>
     <input type="number" value="{{minutes}}" data-field="minutes" bindinput="type" placeholder="实际运动了几分钟？"/>
   </block>
-  <block wx:if="{{task.id==='homework'}}">
+  <block wx:if="{{task.writing}}">
+    <textarea value="{{body}}" maxlength="3000" data-field="body" bindinput="type" placeholder="{{task.id==='diary'?'写下今天最难忘的一件事，也可拍照':'写下打动你的句子，也可拍照'}}"/>
+    <input wx:if="{{task.id==='quote'}}" value="{{source}}" maxlength="100" data-field="source" bindinput="type" placeholder="出处 · 书名或作者（选填）"/>
+    <view class="muted">同一设备上的使用者可查看。</view>
+  </block>
+  <block wx:if="{{task.id==='homework'||task.writing||task.extra}}">
     <button bindtap="pick">{{photo?'重新选择':'拍照或从相册选择'}}</button>
     <image class="photo" wx:if="{{photo}}" src="{{photo}}" mode="aspectFit" data-path="{{photo}}" bindtap="preview"/>
     <view class="muted">每条一张照片，请避开姓名和人脸。</view>
   </block>
-  <button type="primary" bindtap="save" disabled="{{busy}}">确认打卡</button>
+  <button type="primary" bindtap="save" disabled="{{busy}}">{{review?'提交家长审核':'确认打卡'}}</button>
 </view>

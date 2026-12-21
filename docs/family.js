@@ -1,0 +1,213 @@
+// Local parental gate. Device storage remains accessible to the device owner.
+const Family = (() => {
+  const hash = typeof module === "undefined" ? sha256 : require("./sha256");
+  const key = "family-plan-v1";
+  function read() {
+    if (typeof wx === "undefined" && typeof localStorage === "undefined")
+      return { plans: {} };
+    const raw =
+      typeof wx === "undefined"
+        ? localStorage.getItem(key)
+        : wx.getStorageSync(key);
+    return raw ? JSON.parse(raw) : { plans: {} };
+  }
+  function write(data) {
+    const raw = JSON.stringify(data);
+    if (typeof wx === "undefined") localStorage.setItem(key, raw);
+    else wx.setStorageSync(key, raw);
+  }
+  function unlock(pin, repeat) {
+    const data = read();
+    if (!/^\d{6}$/.test(pin)) throw Error("请输入六位数字");
+    if (data.salt) {
+      if (data.pin !== hash(data.salt + pin)) throw Error("家长码不正确");
+    } else {
+      if (pin !== repeat) throw Error("两次家长码不一致");
+      data.salt = Date.now() + "-" + Math.random();
+      data.pin = hash(data.salt + pin);
+      write(data);
+    }
+  }
+  function plan(p, day) {
+    const data = read();
+    const saved = (data.plans[p] || []).filter((a) => a.start <= day).pop();
+    return saved?.schedule === 3 && saved.start !== day
+      ? { ...saved, extra: [] }
+      : saved || {
+          name: "",
+          hidden: p === "preschool" ? ["diary", "quote"] : [],
+          review: data.pin ? ["homework", "house", "extra"] : [],
+          extra: [],
+          schedule: 0,
+          goal: 1,
+        };
+  }
+  const schedules = ["每天", "周一至周五", "周末", "仅今天"];
+  function configure(p, day, input) {
+    const data = read();
+    if (!data.pin) throw Error("请先设置家长码");
+    const old = plan(p, day);
+    const titles = [
+      ...new Set(
+        input.text
+          .split(/\r?\n/)
+          .map((x) => x.trim())
+          .filter(Boolean),
+      ),
+    ];
+    if (titles.length > 6 || titles.some((x) => x.length > 30))
+      throw Error("最多 6 个任务，每个限 30 字");
+    const extra = titles.map(
+      (name, i) =>
+        old.extra.find((x) => x.name === name) || {
+          name,
+          id: "extra-" + Date.now() + "-" + i,
+          options: [],
+          hint: "家长布置",
+        },
+    );
+    const goal = Number(input.goal);
+    if (!Number.isInteger(goal) || goal < 1 || goal > 10)
+      throw Error("学习目标为 1 至 10 次");
+    const versions = (data.plans[p] || []).filter((x) => x.start !== day);
+    versions.push({
+      start: day,
+      name: input.name.trim().slice(0, 6),
+      extra,
+      goal,
+      schedule: Number(input.schedule),
+      hidden: input.hidden,
+      review: input.review,
+    });
+    data.plans[p] = versions.sort((a, b) => a.start.localeCompare(b.start));
+    write(data);
+  }
+  function active(plan, day) {
+    const weekend = [0, 6].includes(new Date(day + "T12:00:00").getDay());
+    return [true, !weekend, weekend, plan.start === day][plan.schedule]
+      ? plan.extra
+      : [];
+  }
+  function kind(id) {
+    return id.startsWith("extra-") ? "extra" : id;
+  }
+  function valid(r) {
+    return !r.status || r.status === "approved";
+  }
+  function decide(r, ok, note) {
+    if (r.status !== "pending") throw Error("这条记录已经处理");
+    if (!ok && !note.trim()) throw Error("请写下需要修改的地方");
+    return {
+      ...r,
+      status: ok ? "approved" : "returned",
+      note: note.trim().slice(0, 120),
+    };
+  }
+  function label(r) {
+    return (
+      { pending: "待审核", approved: "已通过", returned: "待修改" }[r.status] ||
+      ""
+    );
+  }
+  function report(D, C, p, all) {
+    const day = D.date(),
+      rows = all.filter((x) => x.profile === p);
+    const week = rows.filter(
+      (x) =>
+        valid(x) &&
+        x.day >= D.shift(day, -6) &&
+        x.day <= day &&
+        !["feed", "play"].includes(x.type),
+    );
+    const errors = C.entries(p),
+      left = errors.filter((x) => !x.mastered);
+    const subjects = [...new Set(left.map((x) => x.subject))].map(
+      (s) => s + " " + left.filter((x) => x.subject === s).length + " 题",
+    );
+    const m = D.summary(day, p, rows);
+    const topics = [
+      ...new Set(
+        week
+          .filter((x) => x.type === "study")
+          .map((x) => x.title)
+          .filter(Boolean),
+      ),
+    ].slice(0, 3);
+    return {
+      id: p,
+      studied: topics.length ? "近期学习 · " + topics.join("、") : "",
+      name: plan(p, day).name || D.profiles[p],
+      today:
+        "打卡 " +
+        m.count +
+        "/" +
+        m.total +
+        " · 学习 " +
+        m.completed +
+        "/" +
+        m.goal +
+        " 次 · 到期 " +
+        C.due(p, day) +
+        " 题",
+      week:
+        "近 7 天记录 " +
+        new Set(week.map((x) => x.day)).size +
+        " 天 · 学习 " +
+        week.filter((x) => x.type === "study").length +
+        " 次 · 运动 " +
+        week.reduce((v, x) => v + (x.minutes || 0), 0) +
+        " 分钟 · 写作 " +
+        week.filter((x) => ["diary", "quote"].includes(x.type)).length +
+        " 篇",
+      weak:
+        "已掌握 " +
+        (errors.length - left.length) +
+        " 题 · " +
+        (subjects.join("、") || "暂无待复习题"),
+    };
+  }
+  function dashboard(D, C, p, rows) {
+    const a = plan(p, D.date());
+    const tasks = D.choices(p, D.date(), true).map((t) => ({
+      id: t.id,
+      name: t.name,
+      on: !a.hidden.includes(t.id),
+    }));
+    const reviews = tasks
+      .filter((t) => t.id !== "dictation")
+      .concat({ id: "extra", name: "自定义任务" })
+      .map((t) => ({ ...t, on: a.review.includes(t.id) }));
+    const reports = Object.keys(D.profiles).map((id) => report(D, C, id, rows));
+    const pending = rows
+      .filter((r) => r.status === "pending")
+      .map((r) => ({
+        ...r,
+        child: reports.find((x) => x.id === r.profile).name,
+        category: D.tasks.find((t) => t.id === r.type)?.name || "家长任务",
+      }));
+    return {
+      tasks,
+      reviews,
+      reports,
+      pending,
+      plan: a,
+      text: a.extra.map((t) => t.name).join("\n"),
+      schedules,
+    };
+  }
+  return {
+    dashboard,
+    read,
+    unlock,
+    plan,
+    configure,
+    schedules,
+    active,
+    kind,
+    valid,
+    decide,
+    label,
+    report,
+  };
+})();
+if (typeof module !== "undefined") module.exports = Family;

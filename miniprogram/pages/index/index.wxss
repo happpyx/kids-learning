@@ -357,3 +357,7 @@ page {
   opacity: 1;
   filter: none;
 }
+.brand{font-size:32rpx}
+.entry-form textarea{width:100%;box-sizing:border-box;padding:20rpx;background:#f3f8f6;margin:20rpx 0;border-radius:22rpx}
+.writing{white-space:pre-wrap;word-break:break-all;font-weight:400;line-height:1.7}
+.world .description{word-break:break-all}

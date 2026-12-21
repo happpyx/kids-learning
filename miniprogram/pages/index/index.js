@@ -1,3 +1,4 @@
+const F = require("../../utils/family");
 const Companion = require("../../utils/companion");
 const Daily = require("../../utils/daily");
 const key = "daily-records-v1";
@@ -25,7 +26,24 @@ Page({
     if (app.finishStudy) {
       const title = app.finishStudy;
       app.finishStudy = false;
-      this.edit("study", title);
+      if (typeof title === "string") this.edit("study", title);
+      else
+        try {
+          const r = Daily.record(
+            this.data.profile,
+            Daily.date(),
+            "study",
+            title.course,
+            0,
+            "",
+          );
+          wx.setStorageSync(key, [r, ...(wx.getStorageSync(key) || [])]);
+          this.refresh();
+          wx.showToast({ title: "学习已记录" });
+        } catch (err) {
+          warn("记录失败，请手动保存");
+          this.edit("study", title.course);
+        }
     }
     this.timer = setInterval(() => {
       if (this.last !== Daily.date()) this.refresh();
@@ -44,8 +62,18 @@ Page({
     this.last = today;
     try {
       const records = wx.getStorageSync(key) || [];
+      const m = Daily.summary(selected, profile, records, this.data.tab);
+      const icon = (id) =>
+        ({ diary: "leaf", quote: "books", extra: "orb" })[F.kind(id)] || id;
       this.setData({
-        ...Daily.summary(selected, profile, records, this.data.tab),
+        ...m,
+        rows: m.rows.map((t) => ({ ...t, icon: icon(t.id) })),
+        records: m.records.map((r) => ({
+          ...r,
+          icon: icon(r.type),
+          label: F.label(r),
+        })),
+        due: Companion.due(profile, today),
         buddy: Companion.pet(profile),
         adopted: !!Companion.bound(profile),
         outstanding: Companion.entries(profile).filter((r) => !r.mastered)
@@ -56,6 +84,13 @@ Page({
       warn("本机记录读取失败");
     }
   },
+  parent() {
+    wx.navigateTo({ url: "/pages/parent/parent?profile=" + this.data.profile });
+  },
+  revise(e) {
+    const item = this.data.records[e.currentTarget.dataset.index];
+    this.edit(item.type, null, item);
+  },
   child(e) {
     const profile = e.currentTarget.dataset.id;
     this.setData({ profile, notice: "" });
@@ -64,6 +99,10 @@ Page({
   },
   date(e) {
     this.setData({ day: e.detail.value || Daily.date() });
+    this.refresh();
+  },
+  revisit() {
+    this.setData({ day: this.data.revisit });
     this.refresh();
   },
   today() {
@@ -83,16 +122,32 @@ Page({
     if (e.currentTarget.dataset.id === "dictation") return this.english(e);
     this.edit(e.currentTarget.dataset.id);
   },
-  edit(id, preset) {
-    const task = Daily.tasks.find((t) => t.id === id);
+  edit(id, preset, previous = null) {
+    const task = Daily.tasks.find((t) => t.id === id) ||
+      this.data.rows.find((t) => t.id === id) || {
+        id,
+        name: "家长任务",
+        options: [],
+      };
+    const extra = F.kind(id) === "extra";
+    this.previous = previous;
     this.setData({
-      task,
+      task: { ...task, extra },
+      body: previous?.body || "",
+      source: previous?.source || "",
+      note: previous?.note || "",
+      review:
+        !!previous ||
+        F.plan(this.data.profile, Daily.date()).review.includes(F.kind(id)),
       title:
-        id === "system"
-          ? Daily.mission(this.data.day)
-          : preset || task.options[0],
-      photo: "",
-      minutes: "",
+        previous?.title ||
+        (extra
+          ? task.name
+          : id === "system"
+            ? Daily.mission(this.data.day)
+            : preset || task.options[0] || ""),
+      photo: previous?.photo || "",
+      minutes: previous?.minutes || "",
       finished: !!preset,
     });
   },
@@ -188,7 +243,17 @@ Page({
     if (busy) return;
     let entry;
     try {
-      entry = Daily.record(profile, day, task.id, title, minutes, photo);
+      entry = Daily.record(
+        profile,
+        this.previous?.day || day,
+        task.id,
+        title,
+        minutes,
+        photo,
+        this.data.body,
+        this.data.source,
+        this.previous,
+      );
     } catch (e) {
       return warn(e.message);
     }
@@ -196,18 +261,24 @@ Page({
     const commit = (path) => {
       try {
         const records = wx.getStorageSync(key) || [];
-        wx.setStorageSync(key, [{ ...entry, photo: path }, ...records]);
+        wx.setStorageSync(key, [
+          { ...entry, photo: path },
+          ...records.filter((r) => r.id !== entry.id),
+        ]);
       } catch {
-        if (path) fs.unlink({ filePath: path });
+        if (path && path !== this.previous?.photo)
+          fs.unlink({ filePath: path });
         this.setData({ busy: false });
         warn("保存失败，请检查本机空间");
         return;
       }
       this.setData({ busy: false });
+      if (this.previous?.photo && path !== this.previous.photo)
+        fs.unlink({ filePath: this.previous.photo });
       this.close();
-      wx.showToast({ title: "打卡成功" });
+      wx.showToast({ title: entry.status ? "等待家长审核" : "打卡成功" });
     };
-    if (!photo) return commit("");
+    if (!photo || photo === this.previous?.photo) return commit(photo);
     fs.saveFile({
       tempFilePath: photo,
       success: (res) => commit(res.savedFilePath),

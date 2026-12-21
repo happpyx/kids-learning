@@ -82,13 +82,13 @@ test("幼儿园有四项且不含作业；学习独立；每类每天只得一�
   const daily = Daily.summary(day, child, list);
   assert.deepEqual(
     daily.rows.map((t) => t.id),
-    ["system", "house", "sport","dictation"],
+    ["system", "house", "sport", "dictation"],
   );
   assert.equal(list[3].title, Daily.mission(day));
   assert.equal(daily.count, 2);
   assert.equal(daily.completed, 2);
   assert.equal(daily.pet.balance, 30);
-  assert.equal(Daily.summary(day, "grade3", list).total, 5);
+  assert.equal(Daily.summary(day, "grade3", list).total, 7);
   assert.equal(Daily.wallet(list, "grade3").balance, 0);
   for (let i = 0; i < 3; i++) list.push(Daily.spend(list, child, "feed"));
   assert.equal(Daily.wallet(list, child).level, 2);

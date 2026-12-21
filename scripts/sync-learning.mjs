@@ -14,6 +14,7 @@ save(
     "\nmodule.exports = { S, SUBJECTS, LETTERS, handle };\n",
 );
 save("daily", read("daily"));
+save("family", read("family"));
 save("english", read("english"));
 save(
   "companion",

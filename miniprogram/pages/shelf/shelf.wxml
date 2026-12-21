@@ -7,9 +7,9 @@
  <view class="booknote">{{rows[0].edition}} · 共 {{rows.length}} 讲 · 配音微课</view><input class="findlesson" placeholder="在本册搜索课名或知识点" value="{{search}}" bindinput="find"/>
  </block>
  <view wx:for="{{rows}}" wx:key="stem" data-id="{{index}}" bindtap="open" class="entry-card">
- <text class="booknote">{{errors?item.subject+' · '+item.day+' · 错 '+item.times+' 次':item.extra?'拓展练习':item.variant?'其他版次选文':'第 '+item.number+' 讲'}}</text>
+ <text class="booknote">{{errors?item.subject+' · '+item.day+' · 错 '+item.times+' 次 · '+item.progress:item.extra?'拓展练习':item.variant?'其他版次选文':'第 '+item.number+' 讲'}}</text>
  <view class="guide-title">{{errors?item.stem:item.topic}}　›</view></view>
- <view class="guide" wx:if="{{!rows.length}}">{{!errors?'没有找到，试试更短的关键词。':status==='已掌握'?'重做答对的题会出现在这里。':'暂无待复习的错题，去书院练一练吧。'}}</view>
+ <view class="guide" wx:if="{{!rows.length}}">{{!errors?'没有找到，试试更短的关键词。':status==='已掌握'?'订正后再完成 5 次间隔复习，就能掌握这道题。':'暂无待复习的错题，去书院练一练吧。'}}</view>
  <view class="source" bindtap="copy" wx:if="{{!errors}}">复制国家中小学智慧教育平台同步课堂链接</view>
 </block>
 <block wx:else>
@@ -27,7 +27,7 @@
  <view wx:for="{{q.options}}" wx:key="*this" data-id="{{index}}" bindtap="attempt" class="bookopt {{pick===-1?'':index===q.answer?'right':index===pick?'wrong':''}}">{{item}}</view>
  </view>
  <block wx:if="{{pick!==-1}}">
- <view class="explain"><view class="guide-title">{{pick===q.answer?errors?'已掌握':'答对了':'已收进错题本'}} · {{q.options[q.answer]}}</view>{{errors?'上次选了 '+q.choice+'。':''}}{{q.why}}</view>
+ <view class="explain"><view class="guide-title">{{pick===q.answer?errors?feedback:'答对了':'已收进错题本'}} · {{q.options[q.answer]}}</view>{{errors?'上次选了 '+q.choice+'。':''}}{{q.why}}</view>
  <view wx:if="{{errors}}" class="bookopt right" bindtap="list">返回错题本</view>
  <view wx:else class="bookopt right" bindtap="save">记录本次学习</view>
  </block>

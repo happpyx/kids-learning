@@ -1,5 +1,6 @@
 // Both clients use local calendar dates, including across daylight saving changes.
 const Daily = (() => {
+  const F = typeof module === "undefined" ? Family : require("./family");
   const profiles = {
     preschool: "幼儿园",
     grade3: "三年级",
@@ -36,6 +37,20 @@ const Daily = (() => {
       name: "英语带读与听写",
       hint: "先跟读，再听写",
       options: [],
+    },
+    {
+      id: "diary",
+      name: "每日一记",
+      hint: "写下今天最难忘的一件事",
+      options: [],
+      writing: true,
+    },
+    {
+      id: "quote",
+      name: "好句摘抄",
+      hint: "记下喜欢的句子和出处",
+      options: [],
+      writing: true,
     },
   ];
   const pad = (n) => String(n).padStart(2, "0");
@@ -101,8 +116,11 @@ const Daily = (() => {
   function mission(day) {
     return missions[new Date(day + "T12:00:00").getDay()];
   }
-  function choices(profile, day) {
+  function choices(profile, day, all = false) {
+    const plan = F.plan(profile, day);
     return tasks
+      .concat(all ? [] : F.active(plan, day))
+      .filter((t) => all || !plan.hidden.includes(t.id))
       .filter(
         (t) =>
           t.id !== "study" && (profile !== "preschool" || t.id !== "homework"),
@@ -129,7 +147,7 @@ const Daily = (() => {
       feeds = 0,
       plays = 0;
     for (const r of all) {
-      if (r.profile !== profile) continue;
+      if (!F.valid(r) || r.profile !== profile) continue;
       const action = care.find((a) => a.id === r.type);
       if (action) {
         spent += action.cost;
@@ -143,7 +161,9 @@ const Daily = (() => {
         continue;
       }
       const key = r.day + r.type;
-      const t = tasks.find((t) => t.id === r.type);
+      const t =
+        tasks.find((t) => t.id === r.type) ||
+        (F.kind(r.type) === "extra" && { name: r.taskName || "家长任务" });
       if (
         !t ||
         seen.has(key) ||
@@ -230,16 +250,21 @@ const Daily = (() => {
       tab === "study" ? r.type === "study" : r.type !== "study",
     );
     const rows = choices(profile, day).map((t) => {
-      const entries = records.filter((r) => r.type === t.id);
+      const matches = daily.filter((r) => r.type === t.id);
+      const entries = matches.filter(F.valid);
+      const todo = matches.find((r) => !F.valid(r));
       const total = entries.reduce((n, r) => n + r.minutes, 0);
       return {
         ...t,
         count: entries.length,
-        detail: entries.length
-          ? entries.length +
-            " 条 · " +
-            (total ? total + " 分钟" : entries[0].title)
-          : t.hint,
+        status: todo ? F.label(todo) : "",
+        detail: todo
+          ? todo.note || todo.title
+          : entries.length
+            ? entries.length +
+              " 条 · " +
+              (total ? total + " 分钟" : entries[0].title)
+            : t.hint,
       };
     });
     const lessons = courses[profile].map(([id, name, hint]) => ({
@@ -251,6 +276,12 @@ const Daily = (() => {
     const completed = daily.filter((r) => r.type === "study").length;
     const pet = wallet(all, profile);
     return {
+      revisit:
+        all.find(
+          (x) =>
+            x.profile === profile && x.status === "returned" && x.day < day,
+        )?.day || "",
+      goal: F.plan(profile, day).goal,
       tab,
       menus,
       lessons,
@@ -263,7 +294,10 @@ const Daily = (() => {
       completed,
       pet,
       total: rows.length,
-      profiles: Object.keys(profiles).map((id) => ({ id, name: profiles[id] })),
+      profiles: Object.keys(profiles).map((id) => ({
+        id,
+        name: F.plan(id, date()).name || profiles[id],
+      })),
       profile,
       day,
       today,
@@ -279,11 +313,42 @@ const Daily = (() => {
         "日一二三四五六"[d.getDay()],
     };
   }
-  function record(profile, day, type, title, minutes, photo) {
-    if (day !== date()) throw Error("日期已变化，请回到今天重新打卡");
-    if (type !== "study" && !choices(profile, day).some((t) => t.id === type))
+  function record(
+    profile,
+    day,
+    type,
+    title,
+    minutes,
+    photo,
+    body = "",
+    source = "",
+    previous = null,
+  ) {
+    if (
+      previous &&
+      (previous.status !== "returned" ||
+        previous.profile !== profile ||
+        previous.type !== type ||
+        previous.day !== day)
+    )
+      throw Error("请重新选择待修改记录");
+    if (!previous && day !== date())
+      throw Error("日期已变化，请回到今天重新打卡");
+    const t = choices(profile, day).find((t) => t.id === type);
+    if (!previous && type !== "study" && !t)
       throw Error("当前档案没有这项任务");
+    const kind = F.kind(type),
+      writing = ["diary", "quote"].includes(type);
     title = type === "system" ? mission(day) : title.trim();
+    if (kind === "extra") title = previous?.taskName || t.name;
+    if (writing) {
+      if (!body.trim() && !photo) throw Error("请填写正文或拍照上传");
+      title =
+        title ||
+        body.trim().slice(0, 20) ||
+        tasks.find((x) => x.id === type).name;
+    }
+    const review = previous || F.plan(profile, date()).review.includes(kind);
     if (!title) throw Error("请选择或填写打卡内容");
     if (type === "homework" && !photo)
       throw Error("请先拍照或选择一张作业照片");
@@ -291,7 +356,16 @@ const Daily = (() => {
     if (type === "sport" && (!Number.isInteger(n) || n < 1 || n > 1440))
       throw Error("请填写 1 至 1440 分钟的整数时长");
     return {
-      id: Date.now() + "-" + Math.random().toString(36).slice(2),
+      ...(review ? { status: "pending" } : {}),
+      ...(writing
+        ? {
+            body: body.trim().slice(0, 3000),
+            source: source.trim().slice(0, 100),
+          }
+        : {}),
+      ...(kind === "extra" ? { taskName: title } : {}),
+      id:
+        previous?.id || Date.now() + "-" + Math.random().toString(36).slice(2),
       profile,
       day,
       type,
@@ -302,6 +376,7 @@ const Daily = (() => {
     };
   }
   return {
+    choices,
     care,
     wallet,
     spend,

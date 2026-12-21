@@ -1,0 +1,10 @@
+.box{display:block;margin:20rpx 0;padding:28rpx;background:white;border-radius:28rpx;line-height:1.7;word-break:break-all}
+.chosen{background:#e0f6ec}
+.hint,label{font-size:26rpx;color:#516d64}
+input,textarea,picker{width:100%;box-sizing:border-box;padding:18rpx;margin:16rpx 0;background:#f4f8f6;border-radius:16rpx}
+input{height:86rpx}
+textarea{height:210rpx}
+label{display:inline-block;padding:14rpx}
+checkbox-group{margin:16rpx 0}
+button{margin:18rpx 8rpx 0 0}
+image{width:100%}

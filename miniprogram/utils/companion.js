@@ -678,19 +678,39 @@ const Companion = (() => {
       day,
       times: (old?.times || 0) + 1,
       mastered: false,
+      stage: 0,
+      next: day,
+      lastReview: "",
     };
     save("errors-v1-" + p, [item, ...rows.filter((r) => r !== old)]);
   }
   function retry(p, q, index, day) {
     if (index !== q.answer) return miss(p, q, q.options[index], day);
-    save(
-      "errors-v1-" + p,
-      entries(p).map((r) =>
-        r.stem === q.stem && r.subject === q.subject
-          ? { ...r, mastered: true }
-          : r,
-      ),
-    );
+    const intervals = [1, 2, 4, 7, 16];
+    const rows = entries(p);
+    const r = rows.find((r) => r.stem === q.stem && r.subject === q.subject);
+    if (!r || r.mastered) return "已掌握";
+    if ((r.next || r.day) > day) return "答对了 · 下次 " + r.next;
+    const stage = r.stage || 0;
+    const D = typeof module === "undefined" ? Daily : require("./daily");
+    r.lastReview = day;
+    r.stage = stage + 1;
+    r.mastered = stage === intervals.length;
+    r.next = r.mastered ? "" : D.shift(day, intervals[stage]);
+    if (!save("errors-v1-" + p, rows)) return "本次进度未保存";
+    return r.mastered ? "已掌握" : "答对了 · 下次 " + r.next;
+  }
+  function due(p, day) {
+    return entries(p).filter((r) => !r.mastered && (r.next || r.day) <= day)
+      .length;
+  }
+  function progress(r, day) {
+    return r.mastered
+      ? "已掌握"
+      : ((r.next || r.day) <= day ? "今天复习" : r.next + " 复习") +
+          " · " +
+          (r.stage || 0) +
+          "/6";
   }
   function capture(p, s, act, v, day) {
     let q, choice;
@@ -787,7 +807,9 @@ const Companion = (() => {
   }
   function list(profile, mode, term, subject, mastered) {
     return mode === "errors"
-      ? entries(profile).filter((q) => q.mastered === mastered)
+      ? entries(profile)
+          .filter((q) => q.mastered === mastered)
+          .sort((a, b) => (a.next || a.day).localeCompare(b.next || b.day))
       : Chapters.filter(
           (q) =>
             q.profile === profile && q.term === term && q.subject === subject,
@@ -801,6 +823,8 @@ const Companion = (() => {
     entries,
     miss,
     retry,
+    due,
+    progress,
     capture,
     list,
     platform,

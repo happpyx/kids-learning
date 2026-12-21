@@ -38,8 +38,18 @@ test("复习按档案去重、再错回到待复习", () => {
   assert.equal(C.entries(g)[0].times, 2);
   assert.equal(C.entries(other).length, 0);
   C.retry(g, q, q.answer, day);
+  C.retry(g, q, q.answer, day);
+  assert.equal(C.entries(g)[0].stage, 1);
+  assert.equal(C.due(g, day), 0);
+  for (const n of [1, 3, 7, 14, 30])
+    C.retry(
+      g,
+      q,
+      q.answer,
+      require("../miniprogram/utils/daily").shift(day, n),
+    );
   assert.equal(C.list(g, "errors", "", "", true).length, 1);
-  C.retry(g, q, (q.answer + 1) % q.options.length, day);
+  C.retry(g, q, (q.answer + 1) % q.options.length, "2026-10-02");
   assert.equal(C.list(g, "errors", "", "", false)[0].times, 3);
 });
 test("宠物选择按档案保存，不修改账本", () => {

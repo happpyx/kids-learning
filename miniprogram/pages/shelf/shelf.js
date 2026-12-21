@@ -31,7 +31,11 @@ Page({
     const { profile, mode, term, subject, status } = this.data;
     this.setData({
       rows: C.list(profile, mode, term, subject, status === "已掌握")
-        .map((r, i) => ({ ...r, number: i + 1 }))
+        .map((r, i) => ({
+          ...r,
+          number: i + 1,
+          progress: mode === "errors" ? C.progress(r, Daily.date()) : "",
+        }))
         .filter(
           (r) =>
             mode === "errors" ||
@@ -93,7 +97,8 @@ Page({
     if (pick !== -1) return;
     const i = Number(e.currentTarget.dataset.id);
     if (!errors) wx.createVideoContext("micro", this).pause();
-    if (errors) C.retry(profile, q, i, Daily.date());
+    if (errors)
+      this.setData({ feedback: C.retry(profile, q, i, Daily.date()) || "" });
     else if (i !== q.answer) C.miss(profile, q, q.options[i], Daily.date());
     this.setData({ pick: i }, () =>
       wx.pageScrollTo({ scrollTop: 9999, duration: 150 }),

@@ -31,10 +31,10 @@ function showShelf() {
       rows
         .map(
           (r, i) =>
-            `<button class="entry-card" data-do="chapter" data-id="${i}"><small>${errors ? text(r.subject) + " · " + text(r.day) + " · 错 " + r.times + " 次" : r.extra ? "拓展练习" : r.variant ? "其他版次选文" : "第 " + (i + 1) + " 讲"}</small><strong>${text(errors ? r.stem : r.topic)}　›</strong></button>`,
+            `<button class="entry-card" data-do="chapter" data-id="${i}"><small>${errors ? text(r.subject) + " · " + text(r.day) + " · 错 " + r.times + " 次 · " + Companion.progress(r, Daily.date()) : r.extra ? "拓展练习" : r.variant ? "其他版次选文" : "第 " + (i + 1) + " 讲"}</small><strong>${text(errors ? r.stem : r.topic)}　›</strong></button>`,
         )
         .join("") ||
-      `<p class="guide">${mastered ? "重做答对的题会出现在这里。" : "暂无待复习的错题，去书院练一练吧。"}</p>`;
+      `<p class="guide">${mastered ? "订正后再完成 5 次间隔复习，就能掌握这道题。" : "暂无待复习的错题，去书院练一练吧。"}</p>`;
     if (!errors)
       html += `<a class="source" href="${Companion.platform}" target="_blank" rel="noopener noreferrer">国家中小学智慧教育平台 · 同步课堂 ↗</a>`;
   } else {
@@ -43,7 +43,7 @@ function showShelf() {
     html += `<div class="worked"><strong>${errors ? "再试一次" : "随堂练习"}</strong>${text(q.stem)}${q.sound ? `<button class="listen" data-do="wordReplay" data-id="${text(q.sound)}">▶ 再听单词</button>` : ""}
   ${q.options.map((o, i) => `<button class="bookopt ${pick < 0 ? "" : i === q.answer ? "right" : i === pick ? "wrong" : ""}" data-do="attempt" data-id="${i}" ${pick < 0 ? "" : "disabled"}>${text(String(o))}</button>`).join("")}</div>`;
     if (pick >= 0)
-      html += `<div class="explain" role="status"><strong>${pick === q.answer ? (errors ? "已掌握" : "答对了") : "已收进错题本"} · ${text(String(q.options[q.answer]))}</strong>${errors ? "上次选了 " + text(q.choice) + "。" : ""}${text(q.why)}</div><button class="bookopt right" data-do="${errors ? "shelf-back" : "save-book"}">${errors ? "返回错题本" : "记录本次学习"}</button>`;
+      html += `<div class="explain" role="status"><strong>${pick === q.answer ? (errors ? shelf.feedback : "答对了") : "已收进错题本"} · ${text(String(q.options[q.answer]))}</strong>${errors ? "上次选了 " + text(q.choice) + "。" : ""}${text(q.why)}</div><button class="bookopt right" data-do="${errors ? "shelf-back" : "save-book"}">${errors ? "返回错题本" : "记录本次学习"}</button>`;
   }
   const playing = pick >= 0 && root.querySelector("video.micro");
   if (playing) playing.pause();
@@ -108,7 +108,7 @@ function shelfAction(action, id) {
       if (s.pick !== -1) return;
       s.pick = Number(id);
       if (s.mode === "errors")
-        Companion.retry(profile, s.q, s.pick, Daily.date());
+        shelf.feedback = Companion.retry(profile, s.q, s.pick, Daily.date());
       else if (s.pick !== s.q.answer)
         Companion.miss(profile, s.q, s.q.options[s.pick], Daily.date());
       break;

@@ -1,0 +1,38 @@
+<form wx:if="{{locked}}" bindsubmit="unlock" class="box">
+ <view>{{setup?'首次使用，请设置六位家长码':'输入六位家长码'}}</view>
+ <input password type="number" maxlength="6" name="pin" placeholder="六位数字"/>
+ <input wx:if="{{setup}}" password type="number" maxlength="6" name="repeat" placeholder="再次输入"/>
+ <view class="hint">家长码仅防本机误操作，无法找回。开启后，学校作业、家务和自定义任务默认需审核。</view>
+ <button form-type="submit" type="primary">进入家长中心</button>
+</form>
+<block wx:else>
+ <view>本机家庭概览 · 选择孩子调整任务</view>
+ <view wx:for="{{reports}}" wx:key="id" class="box {{item.id===profile?'chosen':''}}" bindtap="select" data-id="{{item.id}}">
+ <view>{{item.name}} · {{item.grade}}</view>{{item.today}}
+ <view class="hint">{{item.week}}</view><view class="hint">{{item.studied}}</view><view class="hint">{{item.weak}}</view>
+ </view>
+ <view>待审核 · {{pending.length}}</view>
+ <form wx:for="{{pending}}" wx:key="id" class="box" data-id="{{item.id}}" bindsubmit="decide">
+ <view>{{item.child}} · {{item.day}} · {{item.category}}</view>
+ <view>{{item.title}} {{item.minutes?item.minutes+' 分钟':''}}</view>
+ <view>{{item.body}} {{item.source}}</view>
+ <image wx:if="{{item.photo}}" src="{{item.photo}}" data-path="{{item.photo}}" mode="widthFix" bindtap="photo"/>
+ <input name="note" maxlength="120" placeholder="鼓励或修改建议（退回必填）"/>
+ <button size="mini" form-type="submit" data-ok="no">退回修改</button>
+ <button size="mini" type="primary" form-type="submit" data-ok="yes">通过打卡</button>
+ </form>
+ <form class="box plan" bindsubmit="save">
+ <view>{{grade}} · 今日起生效</view>
+ <input name="name" maxlength="6" placeholder="昵称（选填）" value="{{plan.name}}"/>
+ 每日学习目标（次）<input type="number" name="goal" value="{{plan.goal}}"/>
+ 每日打卡项目
+ <checkbox-group name="visible"><label wx:for="{{tasks}}" wx:key="id"><checkbox value="{{item.id}}" checked="{{item.on}}"/>{{item.name}}</label></checkbox-group>
+ 自定义任务
+ <textarea name="text" value="{{text}}" maxlength="185" placeholder="每行一个，最多 6 个，删除对应行可取消"/>
+ <picker range="{{schedules}}" value="{{plan.schedule}}" bindchange="schedule">重复方式 · {{schedules[plan.schedule]}} ▾</picker>
+ 需要家长审核
+ <checkbox-group name="review"><label wx:for="{{reviews}}" wx:key="id"><checkbox value="{{item.id}}" checked="{{item.on}}"/>{{item.name}}</label></checkbox-group>
+ <view class="hint">仅影响接下来的提交，已保存的记录保留。</view>
+ <button type="primary" form-type="submit">保存计划</button>
+ </form>
+</block>

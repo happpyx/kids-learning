@@ -48,7 +48,7 @@ Page({
       wx.nextTick(() => wx.pageScrollTo({ scrollTop: 9999, duration: 150 }));
     const done = Daily.completion(this.profile, S, act);
     if (done) {
-      getApp().finishStudy = Daily.course(this.profile, done)[1];
+      getApp().finishStudy = { course: Daily.course(this.profile, done)[1] };
 
       wx.navigateBack();
       return;
