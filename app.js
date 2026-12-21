@@ -94,52 +94,8 @@ const task = (id) => Daily.tasks.find((t) => t.id === id);
 function icon(id) {
   return '<img class="badge" alt="" src="art/' + id + '.svg">';
 }
-let tab = "atlas",
+let tab = "daily",
   notice = "";
-function atlas(m) {
-  return `<section class="atlas" aria-label="山海成长记 · 山海地图">
-  <div class="realm">
-  <div class="pan"><div class="terrain">
-  <img class="landscape" draggable="false" src="art/world.jpg" alt="山海世界全景">
-  ${m.places.map((t) => `<button class="place spot-${t.id}" data-do="tab" data-id="${t.id}"><span class="sign">${t.name}</span><span class="stamp">${t.note}</span></button>`).join("")}
-  ${Daily.tales.map((t, i) => `<button class="glint star${i}" aria-label="探索${t.title}" data-do="reveal" data-id="${i}"><span class="gem">✦</span></button>`).join("")}
-  </div></div>
-  <div class="hud">
-  <button class="traveller" data-do="profiles" aria-expanded="false">${icon("logo")}${Daily.profiles[profile]} ▾</button>
-  <button class="purse" data-do="tab" data-id="pet">✦ ${Math.max(0, m.pet.balance)} 积分</button>
-  </div>
-  <div class="choices" hidden>${m.profiles.map((p) => `<button class="option" data-do="child" data-id="${p.id}">${p.name}</button>`).join("")}</div>
-  <div class="compass"><button data-do="hint" class="whisper" aria-live="polite">点地标出发，找找发光的星星</button><button class="zoom" data-do="zoom" aria-label="放大地图">＋</button></div>
-  </div></section>`;
-}
-function enablePan() {
-  const pane = root.querySelector(".pan");
-  let drag;
-  pane.onpointerdown = (e) => {
-    if (e.pointerType === "mouse" && pane.classList.contains("near"))
-      drag = {
-        x: e.clientX,
-        y: e.clientY,
-        left: pane.scrollLeft,
-        top: pane.scrollTop,
-      };
-  };
-  pane.onpointermove = (e) => {
-    if (!drag) return;
-    const dx = drag.x - e.clientX,
-      dy = drag.y - e.clientY;
-    if (Math.abs(dx) + Math.abs(dy) > 5) {
-      pane.setPointerCapture(e.pointerId);
-      pane.scrollTo(drag.left + dx, drag.top + dy);
-    }
-  };
-  pane.onpointerup =
-    pane.onpointercancel =
-    pane.onpointerleave =
-      () => {
-        drag = null;
-      };
-}
 function deck(m) {
   const p = m.pet;
   const study = tab === "study";
@@ -203,13 +159,8 @@ async function home() {
     if (ticket !== reading) return;
     const m = Daily.summary(day, profile, data.reverse(), tab);
     records = m.records;
-    if (tab === "atlas") {
-      root.innerHTML = atlas(m);
-      enablePan();
-      return;
-    }
     root.innerHTML = `
- <div class="world world-${tab}"><header class="skyline"><button class="to-map" data-do="tab" data-id="atlas">‹ 山海地图</button><button class="coin" data-do="tab" data-id="pet">✦ ${Math.max(0, m.pet.balance)} 积分</button></header>
+ <div class="world world-${tab}"><header class="skyline"><b>${icon("logo")}山海成长记</b><button class="coin" data-do="tab" data-id="pet">✦ ${Math.max(0, m.pet.balance)} 积分</button></header>
  <div class="switcher"><nav class="profiles">${m.profiles.map((p) => `<button data-do="child" data-id="${p.id}" aria-pressed="${p.id === profile}">${p.name}</button>`).join("")}</nav>
  ${tab === "pet" ? "" : `<button class="when" data-do="date">${m.today ? m.label : day} ▾</button>`}
  </div>
@@ -322,11 +273,6 @@ sheet.oncancel = (e) => {
 document.addEventListener("click", async (e) => {
   if (busy) return;
   const el = e.target.closest("[data-do],[data-act]");
-  const choices = root.querySelector(".choices");
-  if (choices && el?.dataset.do !== "profiles") {
-    choices.hidden = true;
-    root.querySelector(".traveller").setAttribute("aria-expanded", "false");
-  }
   if (!el) return;
   const { do: action, id, act, v } = el.dataset;
   if (act) {
@@ -343,31 +289,6 @@ document.addEventListener("click", async (e) => {
     return;
   }
   switch (action) {
-    case "profiles":
-      choices.hidden = !choices.hidden;
-      el.setAttribute("aria-expanded", String(!choices.hidden));
-      return;
-    case "zoom": {
-      const pane = root.querySelector(".pan");
-      const near = pane.classList.toggle("near");
-      pane.scrollTo(
-        (pane.scrollWidth - pane.clientWidth) / 2,
-        (pane.scrollHeight - pane.clientHeight) / 2,
-      );
-      el.textContent = near ? "−" : "＋";
-      el.setAttribute("aria-label", near ? "缩小地图" : "放大地图");
-      root.querySelector(".whisper").textContent = near
-        ? "拖动地图，探索山海"
-        : "点地标出发，找找发光的星星";
-      return;
-    }
-    case "hint":
-      el.textContent = "点地标出发，找找发光的星星";
-      return;
-    case "reveal":
-      el.classList.add("found");
-      root.querySelector(".whisper").textContent = Daily.tales[id].story;
-      return;
     case "tab":
       notice = "";
       tab = id;
