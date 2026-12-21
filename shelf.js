@@ -7,9 +7,15 @@ const shelf = {
   q: null,
   pick: -1,
 };
-function studyTools(p) {
-  const n = Companion.entries(p).filter((t) => !t.mastered).length;
-  return `<div class="study-tools">${Daily.level(p) === "preschool" ? "" : '<button data-do="shelf" data-id="books">课本讲解　›</button>'}<button data-do="shelf" data-id="errors">错题本 · ${n} 题　›</button></div>`;
+function studyTools(m, { subjects, active, tip }) {
+  const primary = m.level !== "preschool";
+  return `<div class="fields">${subjects.map((v) => `<button data-do="field" data-id="${v}" aria-pressed="${active === v}">${v}</button>`).join("")}</div>
+${
+  m.today
+    ? `<p class="field-tip">${tip}</p>
+${active === "英语" ? `<button class="ear-entry" data-do="ear">♫　英语磨耳朵<span>${m.listening ? "已听完 ✓" : "情景连听　›"}</span></button><div class="study-tools"><button data-do="follow">单词跟读 · 听写</button>${primary ? '<button data-do="tutorial">英语微课　›</button>' : ""}</div>` : primary ? `<button class="daily-guide" data-do="shelf" data-id="books">${active}课本讲解<span>${active === "语文" ? "按主题读课文" : "按知识点学习"} ›</span></button>` : ""}`
+    : ""
+}`;
 }
 function showShelf() {
   practice = true;
@@ -17,8 +23,11 @@ function showShelf() {
   const { mode, term, subject, mastered, q, pick } = shelf;
   const errors = mode === "errors";
   const rows = Companion.list(profile, mode, term, subject, mastered);
+  const themes = errors
+    ? []
+    : [...new Set(rows.map(Companion.theme).filter(Boolean))];
   const filters = (name, values, active) =>
-    `<div class="filters">${values.map((v) => `<button data-do="${name}" data-id="${v}" aria-pressed="${active === v}">${v}</button>`).join("")}</div>`;
+    `<div class="filters ${name}">${values.map((v) => `<button data-do="${name}" data-id="${v}" aria-pressed="${active === v}">${v}</button>`).join("")}</div>`;
   const text = escapeHTML;
   let html = `<header><button data-do="shelf-back">‹ ${q ? "目录" : "书院"}</button><b>${text(Daily.label(profile))} · ${errors ? "错题本" : "课本讲解"}</b></header>`;
   if (!q) {
@@ -26,12 +35,15 @@ function showShelf() {
       ? filters("status", ["待复习", "已掌握"], mastered ? "已掌握" : "待复习")
       : filters("term", ["上册", "下册"], term) +
         filters("subject", Companion.subjects, subject) +
-        `<p class="booknote">${rows[0].edition} · 共 ${rows.length} 讲 · 配音微课</p><input type="search" class="findlesson" placeholder="在本册搜索课名或知识点" aria-label="搜索本册课名或知识点" value="${text(shelf.search)}"><p hidden class="nomatch">没有找到，试试更短的关键词。</p>`;
+        (themes.length
+          ? filters("theme", ["全部", ...themes], shelf.theme)
+          : "") +
+        `<p class="booknote">${rows[0].edition} · 共 <span class="hits">${rows.length}</span> 讲 · 配音微课</p><input type="search" class="findlesson" placeholder="搜索当前范围内的课名或知识点" aria-label="搜索本册课名或知识点" value="${text(shelf.search)}"><p hidden class="nomatch">没有找到，试试更短的关键词。</p>`;
     html +=
       rows
         .map(
           (r, i) =>
-            `<button class="entry-card" data-do="chapter" data-id="${i}"><small>${errors ? text(r.subject) + " · " + text(r.day) + " · 错 " + r.times + " 次 · " + Companion.progress(r, Daily.date()) : r.extra ? "拓展练习" : r.variant ? "其他版次选文" : "第 " + (i + 1) + " 讲"}</small><strong>${text(errors ? r.stem : r.topic)}　›</strong></button>`,
+            `<button class="entry-card" data-do="chapter" data-id="${i}"><small>${errors ? text(r.subject) + " · " + text(r.day) + " · 错 " + r.times + " 次 · " + Companion.progress(r, Daily.date()) : r.extra ? "拓展练习" : r.variant ? "其他版次选文" : "第 " + (i + 1) + " 讲" + (Companion.theme(r) ? " · " + Companion.theme(r) : "")}</small><strong>${text(errors ? r.stem : r.topic)}　›</strong></button>`,
         )
         .join("") ||
       `<p class="guide">${mastered ? "订正后再完成 5 次间隔复习，就能掌握这道题。" : "暂无待复习的错题，去书院练一练吧。"}</p>`;
@@ -59,11 +71,14 @@ function showShelf() {
       let hits = 0;
       root.querySelectorAll(".entry-card").forEach((el, i) => {
         const r = rows[i];
-        el.hidden = !(r.topic + r.guide + r.example)
-          .toLowerCase()
-          .includes(key);
+        el.hidden =
+          (shelf.theme !== "全部" && Companion.theme(r) !== shelf.theme) ||
+          !(Companion.theme(r) + r.topic + r.guide + r.example)
+            .toLowerCase()
+            .includes(key);
         if (!el.hidden) hits++;
       });
+      root.querySelector(".hits").textContent = String(hits);
       root.querySelector(".nomatch").hidden = hits > 0;
     };
     input.oninput();
@@ -97,6 +112,8 @@ function shelfAction(action, id) {
     case "shelf":
       Object.assign(s, {
         mode: id,
+        theme: "全部",
+        subject: Companion.activeField(profile),
         search: "",
         mastered: false,
         q: null,
@@ -108,9 +125,12 @@ function shelfAction(action, id) {
       s.q = null;
       s.pick = -1;
       break;
+    case "theme":
     case "term":
     case "subject":
       s.search = "";
+      if (action !== "theme") s.theme = "全部";
+      if (action === "subject") Companion.selectField(profile, id);
       s[action] = id;
       break;
     case "status":

@@ -9,6 +9,12 @@ const Companion = (() => {
     },
     { id: "dragon", name: "沐沐", kind: "碧水青龙", alt: "青龙在溪水边嬉戏" },
     { id: "deer", name: "呦呦", kind: "星斑灵鹿", alt: "小鹿在月光下看花" },
+    {
+      id: "phoenix",
+      name: "小羽",
+      kind: "丹穴凤凰",
+      alt: "小凤凰在晨曦中展开双翼",
+    },
   ];
   const platform = "https://basic.smartedu.cn/syncClassroom";
   const subjects = ["语文", "数学", "英语"];
@@ -191,6 +197,113 @@ const Companion = (() => {
             q.profile === stage && q.term === term && q.subject === subject,
         );
   }
+  // Catalog clip prefixes identify grade, volume and subject. Each pair starts a reading theme.
+  const readingThemes = {
+    "3ac": [
+      [1, "校园生活"],
+      [4, "秋日观察"],
+      [8, "童话世界"],
+      [12, "预测故事"],
+      [15, "细致观察"],
+      [17, "祖国山河"],
+      [21, "自然之趣"],
+      [24, "人物品质"],
+    ],
+    "3bc": [
+      [1, "春日生灵"],
+      [5, "寓言道理"],
+      [9, "传统文化"],
+      [13, "观察发现"],
+      [16, "想象世界"],
+      [18, "童年记忆"],
+      [22, "奇妙自然"],
+      [25, "趣味故事"],
+    ],
+    "5ac": [
+      [1, "借物抒情"],
+      [5, "提高阅读速度"],
+      [9, "民间故事"],
+      [12, "家国情怀"],
+      [16, "说明方法"],
+      [18, "亲情细节"],
+      [21, "动静描写"],
+      [25, "读书方法"],
+    ],
+    "5bc": [
+      [1, "童年往事"],
+      [5, "古典名著"],
+      [9, "家国情怀"],
+      [13, "人物描写"],
+      [15, "思维策略"],
+      [18, "异域风情"],
+      [21, "语言妙趣"],
+    ],
+  };
+  const mathThemes = {
+    "3am":
+      "时间与测量 加减法 时间与测量 加减法 倍与乘法 倍与乘法 图形与周长 分数初步 集合 综合复习",
+    "3bm":
+      "方向与面积 乘除法 数据与搭配 乘除法 方向与面积 时间与日期 小数初步 数据与搭配 综合复习",
+    "5am":
+      "小数运算 位置与面积 小数运算 可能性 方程 位置与面积 植树问题 综合复习",
+    "5bm":
+      "空间与图形 因数与倍数 空间与图形 分数运算 空间与图形 分数运算 统计图 推理 综合复习",
+  };
+  function theme(q) {
+    if (q.subject === "英语" || !q.clip) return "";
+    if (q.extra) return "拓展练习";
+    if (q.variant) return "其他版次";
+    const prefix = q.clip.slice(0, 3),
+      n = Number(q.clip.slice(3));
+    if (mathThemes[prefix]) return mathThemes[prefix].split(" ")[n - 1];
+    const groups = readingThemes[prefix] || [];
+    return groups.filter(([start]) => start <= n).pop()?.[1] || "";
+  }
+  function field(id) {
+    if (["math", "math5", "count", "formula", "read"].includes(id))
+      return "数学";
+    if (["english", "english5"].includes(id)) return "英语";
+    if (id === "rotate") return "";
+    return "语文";
+  }
+  function activeField(profile) {
+    const subject = read("academy-" + profile, "语文");
+    return subjects.includes(subject) ? subject : "语文";
+  }
+  function academy(m) {
+    const active = activeField(m.profile);
+    const tips = {
+      preschool: [
+        "找一个熟悉的字，读出它的音，再用它说一句话。",
+        "指着苹果一个一个数，再想想多一个是几个。",
+        "先听一遍，再模仿发音，最后看图选词。",
+      ],
+      grade3: [
+        "读一读，圈出关键词，再用自己的话讲一遍。",
+        "先画图找数量关系，列式计算后检查单位。",
+        "听情景对话，跟读单词，再合上提示试试听写。",
+      ],
+      grade5: [
+        "找出描写细节，说说作者为什么这样写，再仿写一句。",
+        "标出已知量和未知量，列式后把结果代回原题。",
+        "先听懂大意，再跟读例句，最后听写关键词。",
+      ],
+    };
+    return {
+      subjects,
+      active,
+      tip: tips[m.level][subjects.indexOf(active)],
+      items: m.lessons
+        .filter((t) => field(t.id) === active)
+        .map((t) => ({
+          ...t,
+          name: subjects.includes(t.name) ? t.name + "闯关" : t.name,
+        })),
+    };
+  }
+  function selectField(profile, subject) {
+    if (subjects.includes(subject)) save("academy-" + profile, subject);
+  }
   return {
     watch(state, time, duration) {
       if (!Number.isFinite(duration) || duration <= 0 || !Number.isFinite(time))
@@ -209,6 +322,11 @@ const Companion = (() => {
         typeof module === "undefined" ? mixOptions : require("./shuffle")
       )(q);
     },
+    theme,
+    field,
+    academy,
+    activeField,
+    selectField,
     pets,
     pet,
     choose,
