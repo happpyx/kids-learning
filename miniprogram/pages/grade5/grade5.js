@@ -1,5 +1,9 @@
 const { S, SUBJECTS, LETTERS, handle } = require("../../utils/learning");
 Page({
+  finishStudy() {
+    getApp().finishStudy = true;
+    wx.navigateBack();
+  },
   data: { S, SUBJECTS, LETTERS },
   onShow() {
     this.setData({ S });

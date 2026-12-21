@@ -968,3 +968,4 @@ text {
 .game-panel {
   max-width: 100%;
 }
+.finish-study{margin:0 0 20rpx;background:#dbf5e9;color:#11634b;font-size:28rpx}

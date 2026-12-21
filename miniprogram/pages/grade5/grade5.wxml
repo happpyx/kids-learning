@@ -1,7 +1,6 @@
 <view class="g5-page">
-  <view class="demo-banner">
-    <text class="demo-banner-text">界面演示版 · 所有交互为模拟，数据不会保存</text>
-  </view>
+  <button class="finish-study" bindtap="finishStudy">完成练习后，点这里学习打卡</button>
+
   <view class="g5-header">
     <view>
       <text class="g5-title">安静模式</text>
@@ -119,8 +118,5 @@
       </view>
     </block>
   </view>
-  <view class="tip-card">
-    <text class="tip-title">关键：互动是手和脑的互动</text>
-    <text class="tip-text">不是花哨动画和音效——后者恰恰破坏她要的安静。答对轻微反馈，答错给提示不报错音，错题自动进本子周末回顾。</text>
-  </view>
+
 </view>

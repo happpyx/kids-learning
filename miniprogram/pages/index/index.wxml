@@ -1,57 +1,60 @@
-<view class="index-page">
-  <view class="demo-banner">
-    <text class="demo-banner-text">界面演示版 · 所有交互为模拟，数据不会保存</text>
+<block wx:if="{{!task}}">
+  <view class="line top">
+    <text class="heading">成长日记</text>
+    <picker mode="date" value="{{day}}" end="{{maxDay}}" bindchange="date">{{today?'今天 · ':''}}{{today?label:day}} ▾</picker>
   </view>
-  <view class="hero">
-    <text class="eyebrow">家长账号 · 微信登录</text>
-    <text class="title">今天谁来学习？</text>
-    <text class="subtitle">选一个孩子，进入他自己的学习空间</text>
+  <view class="line tabs">
+    <view wx:for="{{profiles}}" wx:key="id" class="{{profile===item.id?'active':''}}" data-id="{{item.id}}" bindtap="child">{{item.name}}</view>
   </view>
-  <view class="child-list">
-    <view class="child-card child-card--preschool" bindtap="onAction" data-act="open-child" data-v="preschool">
-      <view class="avatar avatar--preschool">小</view>
-      <view class="child-main">
-        <view class="child-row">
-          <text class="child-name">幼儿园小班</text>
-          <text class="tag tag-amber">游戏化</text>
-        </view>
-        <text class="child-desc">识字 · 拼音拼读 · 数苹果，打开就玩</text>
-        <text class="child-meta">每日 15 分钟 · 有玩就开心</text>
-      </view>
-      <text class="arrow">›</text>
-    </view>
-    <view class="child-card child-card--grade3" bindtap="onAction" data-act="open-child" data-v="grade3">
-      <view class="avatar avatar--grade3">三</view>
-      <view class="child-main">
-        <view class="child-row">
-          <text class="child-name">三年级</text>
-          <text class="tag tag-green">巩固拔高</text>
-        </view>
-        <text class="child-desc">语数英同步 · 每日打卡 · 连胜积分</text>
-        <text class="child-meta">每日 30 分钟 · 专注连贯任务</text>
-      </view>
-      <text class="arrow">›</text>
-    </view>
-    <view class="child-card child-card--grade5" bindtap="onAction" data-act="open-child" data-v="grade5">
-      <view class="avatar avatar--grade5">五</view>
-      <view class="child-main">
-        <view class="child-row">
-          <text class="child-name">五年级</text>
-          <text class="tag tag-blue">补漏重建信心</text>
-        </view>
-        <text class="child-desc">公式速选 · 审题拆题 · 从零英语</text>
-        <text class="child-meta">每日 35–45 分钟 · 安静环境</text>
-      </view>
-      <text class="arrow">›</text>
+  <view class="land">
+    <image src="/art/hills.png" mode="widthFix"/>
+    <view>{{today?'今日':'当日'}}进度</view>
+    <view class="number">{{count}} <text>/ 4 类</text></view>
+    <view>{{count===4?'四项集齐，今天真棒！':count===0?'从一件小事开始吧！':'每一步都算数！'}}</view>
+    <view class="meter"><view wx:for="{{rows}}" wx:key="id" class="{{index<count?'filled':''}}"></view></view>
+  </view>
+  <view class="line section">
+    <text class="heading">{{today?'今日任务':'打卡回顾'}}</text>
+    <text wx:if="{{!today}}" bindtap="today">回到今天</text>
+  </view>
+  <view class="tiles">
+    <view class="tile" wx:for="{{rows}}" wx:key="id" data-id="{{item.id}}" bindtap="open">
+      <view class="line"><image src="/art/{{item.id}}.png"/><text class="mark">{{item.count?'✓ 已打卡':today?'＋':'未打卡'}}</text></view>
+      <view class="name">{{item.name}}</view>
+      <view class="muted">{{item.detail}}</view>
     </view>
   </view>
-  <view class="parent-zone">
-    <view class="parent-zone-head">
-      <text class="lock-icon">锁</text>
-      <text class="parent-zone-title">家长设置区</text>
-      <text class="parent-zone-badge">需 PIN</text>
-    </view>
-    <text class="parent-zone-desc">学习报告 · 时长管控 · 内容管理（演示版未接入）</text>
+  <view class="line section">
+    <text class="heading">打卡记录 · {{records.length}} 条</text>
+    <picker mode="date" value="{{day}}" end="{{maxDay}}" bindchange="date">查看历史 ›</picker>
   </view>
-  <text class="footer-note">一套底座 · 三个档案 · 分龄内容引擎</text>
+  <view class="panel">
+    <view wx:if="{{!records.length}}" class="muted center">还没有记录</view>
+    <view class="line entry" wx:for="{{records}}" wx:key="id">
+      <image wx:if="{{item.photo}}" src="{{item.photo}}" data-path="{{item.photo}}" mode="aspectFill" bindtap="preview"/>
+      <image wx:else src="/art/{{item.type}}.png"/>
+      <view class="description">{{item.title}} {{item.minutes?item.minutes+' 分钟':''}}<view class="muted">{{item.time}}</view></view>
+      <text class="muted" bindtap="remove" data-index="{{index}}">删除</text>
+    </view>
+  </view>
+  <view class="center">照片和记录仅保存在本机，清除数据后将丢失</view>
+</block>
+<view wx:else class="panel">
+  <view class="line top"><text class="heading">{{task.name}}</text><text bindtap="close">取消</text></view>
+  <button wx:if="{{task.id==='study'&&!finished}}" bindtap="practice">进入分龄练习 ›</button>
+  <view>打卡内容</view>
+  <input maxlength="60" value="{{title}}" data-field="title" bindinput="type" placeholder="填写打卡内容"/>
+  <view class="choices">
+    <text wx:for="{{task.options}}" wx:key="*this" data-value="{{item}}" bindtap="choose">{{item}}</text>
+  </view>
+  <block wx:if="{{task.id==='sport'}}">
+    <view>运动时长（分钟）</view>
+    <input type="number" value="{{minutes}}" data-field="minutes" bindinput="type" placeholder="实际运动了几分钟？"/>
+  </block>
+  <block wx:if="{{task.id==='homework'}}">
+    <button bindtap="pick">{{photo?'重新选择':'拍照或从相册选择'}}</button>
+    <image class="photo" wx:if="{{photo}}" src="{{photo}}" mode="aspectFit" data-path="{{photo}}" bindtap="preview"/>
+    <view class="muted">每条一张照片，请避开姓名和人脸。</view>
+  </block>
+  <button type="primary" bindtap="save" disabled="{{busy}}">确认打卡</button>
 </view>

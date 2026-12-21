@@ -1,11 +1,10 @@
 <view class="pre-page">
-  <view class="demo-banner">
-    <text class="demo-banner-text">界面演示版 · 所有交互为模拟，数据不会保存</text>
-  </view>
+  <button class="finish-study" bindtap="finishStudy">完成练习后，点这里学习打卡</button>
+
   <view class="pre-header">
     <view class="pre-title-wrap">
       <text class="pre-title">开心玩</text>
-      <text class="pre-sub">今天的星星：{{S.stars}} ⭐</text>
+      <text class="pre-sub">本次星星：{{S.stars}} ⭐</text>
     </view>
     <view class="pre-avatar">小</view>
   </view>
@@ -31,10 +30,7 @@
       <text class="game-desc">看图选单词</text>
     </view>
   </view>
-  <view class="tip-card">
-    <text class="tip-title">家长小贴士</text>
-    <text class="tip-text">识字快破百了，别只堆新字。拼音“会读不会拼”是当前重点，多玩“拼一拼”就通了。</text>
-  </view>
+
   <block wx:if="{{S.currentGame}}">
     <view class="game-layer">
       <view class="game-panel">

@@ -97,7 +97,7 @@ const KNOWN_PINYIN = {
 const S = {
   page: "index",
   // 小班
-  stars: 12,
+  stars: 0,
   currentGame: "",
   gameTitle: "",
   shengmu: ["b", "m", "h", "d"],
@@ -126,8 +126,8 @@ const S = {
   englishFeedback: "",
   englishFeedbackType: "",
   // 三年级
-  streak: 5,
-  points: 128,
+
+  points: 0,
   doneCount: 0,
   activeSubject: "math",
   questions: BANK.math,
@@ -140,16 +140,6 @@ const S = {
   earned: 0,
   progressPercent: 0,
   taskFinished: false,
-  week: [
-    { day: "一", done: true },
-    { day: "二", done: true },
-    { day: "三", done: true },
-    { day: "四", done: true },
-    { day: "五", done: true },
-    { day: "六", done: false },
-    { day: "日", done: false },
-  ],
-  // 五年级
   modes: [
     { key: "formula", name: "公式速选" },
     { key: "read", name: "审题拆题" },
