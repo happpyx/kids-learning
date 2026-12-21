@@ -54,6 +54,10 @@ function parentPanel(child, rows) {
  <b>每日打卡项目</b><div class="checks">${checks(tasks, "visible")}</div>
  <label>自定义任务<textarea name="extra" maxlength="185" placeholder="每行一个，最多 6 个。删除对应行即可取消任务。">${esc(text)}</textarea></label>
  <label>自定义任务重复方式<select name="schedule">${schedules.map((s, i) => `<option value="${i}" ${i === plan.schedule ? "selected" : ""}>${s}</option>`).join("")}</select></label>
+ <b>E英语宝 · 当前课程</b>
+ <small>按孩子设置。仅填写官方课程分享链接，不要填账号或登录链接。留空时手动进入 App 选课。</small>
+ <label>学习内容<input name="unit" maxlength="35" placeholder="例如 三上 Unit 1" value="${esc(plan.eba?.unit || "")}"></label>
+ ${Eba.modes.map((m) => `<label>${m.name}<input name="${m.id}" maxlength="1600" placeholder="https://" value="${esc(plan.eba?.[m.id] || "")}"></label>`).join("")}
  <b>需要家长审核</b><div class="checks">${checks(reviews, "review")}</div>
  <small>仅影响接下来的提交，已保存的记录保留。日记和摘抄默认由孩子直接完成。</small>
  <button class="primary">保存计划</button></form></section>`,
@@ -71,6 +75,9 @@ function parentPanel(child, rows) {
     const data = new FormData(e.target);
     try {
       Family.configure(child, Daily.date(), {
+        eba: Object.fromEntries(
+          ["unit", "words", "ear", "lesson"].map((k) => [k, data.get(k)]),
+        ),
         name: data.get("nickname"),
         goal: data.get("goal"),
         text: data.get("extra"),
