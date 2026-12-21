@@ -114,9 +114,14 @@ Page({
   },
   practice(e) {
     if (!this.data.today) return;
-    const id = this.data.profile;
+    const profile = this.data.profile,
+      course = e.currentTarget.dataset.id;
+    const id = Daily.isSubject(profile, course) ? "grade3" : profile;
+    this.setData({ tab: "study" });
+    this.refresh();
     wx.navigateTo({
-      url: "/pages/" + id + "/" + id + "?course=" + e.currentTarget.dataset.id,
+      url:
+        "/pages/" + id + "/" + id + "?profile=" + profile + "&course=" + course,
     });
   },
   pick() {

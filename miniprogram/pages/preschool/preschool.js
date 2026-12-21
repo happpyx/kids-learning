@@ -5,6 +5,20 @@ Page({
     if (Daily.course("preschool", options.course))
       Daily.start("preschool", options.course, S, handle);
   },
+  listen(e) {
+    if (!this.voice) {
+      this.voice = wx.createInnerAudioContext();
+      this.voice.onError(() =>
+        wx.showToast({ title: "请重试播放", icon: "none" }),
+      );
+    }
+    this.voice.stop();
+    this.voice.src = "/audio/" + e.currentTarget.dataset.id + ".mp3";
+    this.voice.play();
+  },
+  onUnload() {
+    if (this.voice) this.voice.destroy();
+  },
   finishStudy() {
     getApp().finishStudy = S.gameTitle || "分龄练习";
     handle("close-game");

@@ -31,7 +31,7 @@
       <block wx:if="{{S.formulaAnswered}}">
         <view class="feedback-line">
           <text class="{{S.formulaCorrect ? 'fb-right' : 'fb-wrong'}}">{{S.formulaFeedback}}</text>
-        </view>
+        </view><view class="explain"><text class="guide-title">解析 · {{S.formulaQuestion.options[S.formulaQuestion.answer]}}</text>{{S.formulaQuestion.why}}</view>
       </block>
       <block wx:if="{{S.formulaAnswered}}">
         <view class="action-row-g5">
@@ -93,8 +93,9 @@
         <block wx:if="{{S.readStep > 0}}">
           <text class="action-btn-g5 action-btn-ghost" bindtap="onAction" data-act="prev-step">上一步</text>
         </block>
+        <text wx:if="{{S.readStep===2 && S.readOk}}" class="action-btn-g5 action-btn-primary" bindtap="onAction" data-act="finish-read">看懂了，记录学习</text>
         <block wx:if="{{S.readStep < 2}}">
-          <text class="action-btn-g5 action-btn-primary" bindtap="onAction" data-act="next-step">下一步</text>
+          <text class="action-btn-g5 action-btn-primary" bindtap="onAction" data-act="next-step">{{S.readStep===0 && !S.readOk?'检查条件':'下一步'}}</text>
         </block>
       </view>
     </block>

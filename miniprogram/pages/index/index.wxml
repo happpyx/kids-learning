@@ -39,6 +39,7 @@
       <view wx:else class="meter"><view wx:for="{{rows}}" wx:key="id" class="{{index<count?'lit':''}}"></view>{{count}} / {{total}}</view>
     </view>
     <view class="muted hint">{{tab==='study'?'选择课程，每天首次记录学习得 10 积分':count===total?'任务全部完成，小九为你喝彩！':today?'今日任务 · 每项首次打卡得 10 积分':'当天已完成 '+count+' / '+total+' 项'}}</view>
+    <view class="daily-guide" wx:if="{{tab==='daily' && today}}" bindtap="practice" data-id="{{featured.id}}">今日小课堂 · {{featured.name}}<text>去学习 ›</text></view>
     <view class="trail" wx:if="{{tab==='daily'}}">
       <view class="journey gate {{item.count?'sealed':''}}" wx:for="{{rows}}" wx:key="id" data-id="{{item.id}}" bindtap="open">
         <image class="badge badge-{{item.id}}" src="/art/{{item.id}}.png"/>

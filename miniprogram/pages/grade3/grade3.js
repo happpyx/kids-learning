@@ -2,8 +2,21 @@ const Daily = require("../../utils/daily");
 const { S, SUBJECTS, LETTERS, handle } = require("../../utils/learning");
 Page({
   onLoad(options) {
-    if (Daily.course("grade3", options.course))
-      Daily.start("grade3", options.course, S, handle);
+    this.profile = options.profile === "grade5" ? "grade5" : "grade3";
+    const name = Daily.profiles[this.profile];
+    wx.setNavigationBarTitle({ title: name + "练习" });
+    this.setData({
+      name,
+      SUBJECTS: SUBJECTS.map((s) => ({
+        ...s,
+        key: s.key + (this.profile === "grade5" ? "5" : ""),
+      })),
+    });
+    if (
+      Daily.course(this.profile, options.course) &&
+      Daily.isSubject(this.profile, options.course)
+    )
+      Daily.start(this.profile, options.course, S, handle);
   },
   finishStudy() {
     getApp().finishStudy = "分龄练习";
@@ -16,9 +29,19 @@ Page({
   onAction(event) {
     const { act, v } = event.currentTarget.dataset;
     handle(act, v);
-    const done = Daily.completion("grade3", S, act);
+    if (act === "next-q" || act === "next-formula")
+      wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+    if (
+      act === "answer" ||
+      act === "pick-formula" ||
+      act === "final" ||
+      act === "step2" ||
+      act === "next-step"
+    )
+      wx.nextTick(() => wx.pageScrollTo({ scrollTop: 9999, duration: 150 }));
+    const done = Daily.completion(this.profile, S, act);
     if (done) {
-      getApp().finishStudy = Daily.course("grade3", done)[1];
+      getApp().finishStudy = Daily.course(this.profile, done)[1];
 
       wx.navigateBack();
       return;

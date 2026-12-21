@@ -1,11 +1,11 @@
 <view class="g3-page scroll-room">
-  <view class="study-bar"><text>三年级 · 分龄练习</text><button class="finish-study" bindtap="finishStudy">记录学习</button></view>
+  <view class="study-bar"><text>{{name}} · 分龄练习</text><button class="finish-study" bindtap="finishStudy">记录学习</button></view>
 
   <view class="hall">
       <image class="hall-paint" mode="aspectFill" src="/art/library.jpg"/>
       <view class="hall-caption">
         <text class="hall-title">问道阁</text>
-        <text class="hall-sub">答对 {{S.correctCount}} 题　·　{{S.points}} 练习分</text>
+        <text class="hall-sub">答对 {{S.correctCount}} 题　·　{{S.earned}} 练习分</text>
       </view>
     </view>
     <view class="task-card">
@@ -20,7 +20,7 @@
         </view>
       </view>
       <text class="progress-text">第 {{S.currentIndex + 1}} / {{S.questions.length}} 题</text>
-      <view class="question-box">
+      <view class="guide"><text class="guide-title">跟小九学 · {{S.currentQuestion.topic}}</text>{{S.currentQuestion.guide}}</view><view class="question-box">
         <text class="question-text">{{S.currentQuestion.stem}}</text>
         <view class="answer-options">
           <view wx:for="{{S.currentQuestion.options}}" wx:for-item="o" wx:for-index="i" wx:key="*this" class="answer-opt {{S.selected == i ? 'answer-opt--selected' : ''}} {{S.answered && i == S.currentQuestion.answer ? 'answer-opt--right' : ''}} {{S.answered && S.selected == i && i != S.currentQuestion.answer ? 'answer-opt--wrong' : ''}}" bindtap="onAction" data-act="answer" data-v="{{i}}">
@@ -32,7 +32,7 @@
       <block wx:if="{{S.answered}}">
         <view class="feedback-line">
           <text class="{{S.isCorrect ? 'fb-right' : 'fb-wrong'}}">{{S.feedbackText}}</text>
-        </view>
+        </view><view class="explain"><text class="guide-title">解析 · {{S.currentQuestion.options[S.currentQuestion.answer]}}</text>{{S.currentQuestion.why}}</view>
       </block>
       <block wx:if="{{S.answered}}">
         <view class="action-row">

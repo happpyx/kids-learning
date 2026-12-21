@@ -49,9 +49,9 @@ const Daily = (() => {
   const courses = {
     preschool: [
       ["pinyin", "拼音拼一拼", "声母和韵母配对"],
-      ["literacy", "识字翻翻卡", "认识四个汉字"],
+      ["literacy", "识字翻翻卡", "看图跟读 10 个字"],
       ["count", "数苹果", "看图数一数"],
-      ["english", "英语看图选词", "认识水果单词"],
+      ["english", "英语看图选词", "水果与动物 · 6 个词"],
     ],
     grade3: [
       ["math", "数学", "5 题 · 计算与应用"],
@@ -59,6 +59,9 @@ const Daily = (() => {
       ["english", "英语", "5 题 · 词汇与语法"],
     ],
     grade5: [
+      ["math5", "数学", "小数、方程与分数"],
+      ["chinese5", "语文", "阅读与表达"],
+      ["english5", "英语", "作息、方位与时态"],
       ["formula", "公式速选", "4 道几何题"],
       ["read", "审题拆题", "3 步读懂应用题"],
       ["rotate", "今日轮换", "查看本周学习安排"],
@@ -161,9 +164,15 @@ const Daily = (() => {
   function course(profile, id) {
     return courses[profile].find((c) => c[0] === id);
   }
+  function isSubject(profile, id) {
+    return (
+      profile === "grade3" ||
+      (profile === "grade5" && ["math5", "chinese5", "english5"].includes(id))
+    );
+  }
   function start(profile, id, S, handle) {
     if (profile === "preschool") handle("open-game", id);
-    else if (profile === "grade3") {
+    else if (isSubject(profile, id)) {
       if (S.activeSubject !== id || S.taskFinished) handle("switch-sub", id);
     } else {
       if (id === "read" && S.readStep === 2 && S.readOk) {
@@ -177,10 +186,15 @@ const Daily = (() => {
     }
   }
   function completion(profile, S, act) {
-    if (profile === "grade3" && S.taskFinished) return S.activeSubject;
+    if (
+      act === "next-q" &&
+      S.taskFinished &&
+      isSubject(profile, S.activeSubject)
+    )
+      return S.activeSubject;
     if (profile === "grade5") {
       if (act === "next-formula" && S.formulaIndex === 0) return "formula";
-      if (act === "final" && S.readOk) return "read";
+      if (act === "finish-read" && S.readOk) return "read";
     }
     return "";
   }
@@ -222,6 +236,12 @@ const Daily = (() => {
       tab,
       menus,
       lessons,
+      featured:
+        lessons[
+          Math.floor(
+            Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000,
+          ) % (profile === "preschool" ? 4 : 3)
+        ],
       completed,
       pet,
       total: rows.length,
@@ -268,6 +288,7 @@ const Daily = (() => {
     wallet,
     spend,
     course,
+    isSubject,
     start,
     completion,
     mission,

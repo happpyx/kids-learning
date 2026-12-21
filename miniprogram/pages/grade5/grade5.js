@@ -16,6 +16,16 @@ Page({
   onAction(event) {
     const { act, v } = event.currentTarget.dataset;
     handle(act, v);
+    if (act === "next-q" || act === "next-formula")
+      wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+    if (
+      act === "answer" ||
+      act === "pick-formula" ||
+      act === "final" ||
+      act === "step2" ||
+      act === "next-step"
+    )
+      wx.nextTick(() => wx.pageScrollTo({ scrollTop: 9999, duration: 150 }));
     const done = Daily.completion("grade5", S, act);
     if (done) {
       getApp().finishStudy = Daily.course("grade5", done)[1];

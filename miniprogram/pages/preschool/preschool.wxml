@@ -57,14 +57,14 @@
             <text class="result-value">{{S.pinyinResult || '？'}}</text>
             <text class="result-char">{{S.pinyinChar || ''}}</text>
           </view>
-          <text class="feedback {{S.pinyinFeedbackType}}">{{S.pinyinFeedback}}</text>
+          <text class="feedback {{S.pinyinFeedbackType}}">{{S.pinyinFeedback}}</text><view wx:if="{{S.sound!=null}}" class="listen" data-id="{{S.sound}}" bindtap="listen">▶ 听一听，跟我读</view>
         </block>
         <block wx:if="{{S.currentGame == 'literacy'}}">
-          <text class="q-hint">点卡片翻过来看看是什么字</text>
+          <text class="q-hint">看图猜字 · 点卡片揭晓</text>
           <view class="flip-card" bindtap="onAction" data-act="flip-card">
-            <text class="flip-card-text">{{S.cardFlipped ? S.cards[S.cardIndex].char : '?'}}</text>
+            <text class="flip-card-text">{{S.cardFlipped ? S.cards[S.cardIndex].char : S.cards[S.cardIndex].pic}}</text>
           </view>
-          <text class="flip-pinyin">{{S.cardFlipped ? S.cards[S.cardIndex].pinyin : '点我翻卡'}}</text>
+          <text class="flip-pinyin">{{S.cardFlipped ? S.cards[S.cardIndex].pinyin+' · '+S.cards[S.cardIndex].word : '点我翻卡'}}</text><view wx:if="{{S.cardFlipped}}" class="kidline">{{S.cards[S.cardIndex].line}}</view><view wx:if="{{S.cardFlipped}}" class="listen" data-id="{{S.cards[S.cardIndex].sound}}" bindtap="listen">▶ 听一听，跟我读</view>
           <view class="next-row">
             <text class="next-btn" bindtap="onAction" data-act="next-card">下一张 →</text>
           </view>
@@ -85,13 +85,13 @@
         </block>
         <block wx:if="{{S.currentGame == 'english'}}">
           <text class="q-hint">看图，选出正确的单词</text>
-          <image class="word-picture" src="/art/apple.png" aria-label="苹果"/>
+          <view class="picture">{{S.fruit.pic}}</view><view wx:if="{{true}}" class="listen" data-id="{{S.fruit.sound}}" bindtap="listen">▶ 听一听，跟我读</view>
           <view class="option-row">
             <block wx:for="{{S.englishOptions}}" wx:for-item="w" wx:for-index="i" wx:key="*this">
               <view class="option-btn {{S.englishFeedbackType === 'feedback--right' && w === S.englishAnswer ? 'option-btn--right' : ''}}" bindtap="onAction" data-act="pick-eng" data-v="{{w}}" style="font-size:13px">{{w}}</view>
             </block>
           </view>
-          <text class="feedback {{S.englishFeedbackType}}">{{S.englishFeedback}}</text>
+          <text class="feedback {{S.englishFeedbackType}}">{{S.englishFeedback}}</text><view class="listen" wx:if="{{S.englishFeedbackType==='feedback--right'}}" bindtap="onAction" data-act="next-word">下一个单词 →</view>
         </block>
         <button class="finish-study" bindtap="finishStudy">记录本次学习</button>
       </view>

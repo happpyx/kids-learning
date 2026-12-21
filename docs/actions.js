@@ -12,13 +12,25 @@ function tryPinyin(sm, ym) {
     return;
   }
   const result = sm + ym;
-  const char = KNOWN_PINYIN[result] || "";
+  const [char, tone, sound] = KNOWN_PINYIN[result] || ["", "", null];
+  S.sound = sound;
   const ok = !!char;
   S.pickedShengmu = sm;
   S.pickedYunmu = ym;
   S.pinyinResult = result;
   S.pinyinChar = char;
-  S.pinyinFeedback = ok ? "太棒了！拼对了 ⭐" : "再换一个试试～";
+  S.pinyinFeedback = ok
+    ? sm +
+      " 和 " +
+      ym +
+      " 拼成 " +
+      result +
+      "，跟读 " +
+      tone +
+      "（" +
+      (result === "de" ? "好的" : result === "me" ? "什么" : char) +
+      "）。"
+    : sm + " 和 " + ym + " 不能这样拼。试试 " + sm + " 和 a。";
   S.pinyinFeedbackType = ok ? "feedback--right" : "feedback--hint";
   S.stars = ok ? S.stars + 1 : S.stars;
 }
@@ -38,6 +50,7 @@ function handle(act, v) {
       S.pickedShengmu = "";
       S.pickedYunmu = "";
       S.currentGame = v;
+      S.sound = null;
       S.gameTitle = titles[v];
       S.pinyinFeedback = "";
       S.pinyinResult = "";
@@ -68,14 +81,35 @@ function handle(act, v) {
     case "pick-count": {
       const num = Number(v);
       const ok = num === S.countAnswer;
-      S.countFeedback = ok ? "对啦！一共 4 个 🍎" : "再数一数哦～";
+      S.countFeedback =
+        (ok ? "对啦！" : "再数一次。") +
+        "从左到右点着数，1、2、3、4。最后数到 4，就有 4 个苹果。";
       S.countFeedbackType = ok ? "feedback--right" : "feedback--hint";
       S.stars = ok ? S.stars + 1 : S.stars;
       break;
     }
+    case "next-word":
+      S.fruitIndex = (S.fruitIndex + 1) % pictureWords.length;
+      S.fruit = pictureWords[S.fruitIndex];
+      S.englishAnswer = S.fruit.word;
+      S.englishOptions = pictureWords
+        .slice(S.fruitIndex < 3 ? 0 : 3, S.fruitIndex < 3 ? 3 : 6)
+        .map((f) => f.word);
+      S.englishFeedback = S.englishFeedbackType = "";
+      break;
     case "pick-eng": {
       const ok = v === S.englishAnswer;
-      S.englishFeedback = ok ? "Good! 苹果 apple ⭐" : "再看看～";
+      S.englishFeedback =
+        (ok
+          ? "答对啦！"
+          : v + " 是" + pictureWords.find((f) => f.word === v).cn + "。") +
+        "图中是" +
+        S.fruit.cn +
+        "，跟读 " +
+        S.fruit.word +
+        "。试着说 I see " +
+        S.fruit.phrase +
+        ".";
       S.englishFeedbackType = ok ? "feedback--right" : "feedback--hint";
       S.stars = ok ? S.stars + 1 : S.stars;
       break;
@@ -103,11 +137,10 @@ function handle(act, v) {
       S.isCorrect = correct;
       S.feedbackText = correct
         ? "答对了 +10 分！"
-        : "再想想～正确答案是 " + LETTERS[S.currentQuestion.answer];
+        : "正确答案是 " + LETTERS[S.currentQuestion.answer];
       if (correct) {
         S.correctCount++;
         S.earned += 10;
-        S.points += 10;
       }
       S.doneCount++;
       S.progressPercent = Math.round((100 * S.doneCount) / S.questions.length);
@@ -151,7 +184,7 @@ function handle(act, v) {
       S.formulaCorrect = correct;
       S.formulaFeedback = correct
         ? "选对了，公式记牢了 ⭐"
-        : "再想想～" + S.formulaQuestion.hint;
+        : "再想想～" + S.formulaQuestion.tip;
       break;
     }
     case "next-formula": {
@@ -181,20 +214,31 @@ function handle(act, v) {
       const ok = v === "先算还剩几个";
       S.readStep2Picked = v;
       S.readFeedback = ok
-        ? "对，先算吃完后剩几个 ⭐"
-        : "想想：吃了 3 个之后，先知道什么？";
+        ? "解析 · 先减去吃掉的，12 − 3 = 9（个），再加上买回来的。"
+        : "解析 · 已经知道吃掉 3 个。先从原来的数量中减去 3，求还剩几个。";
       S.readOk = ok;
       break;
     }
     case "final": {
       const ok = v === "14";
       S.readFeedback = ok
-        ? "正确！12−3+5=14，验算过了 ⭐"
-        : "算错了，代入题目再验算一遍～";
+        ? "解析 · 12 − 3 = 9，9 + 5 = 14。倒过来验算，14 − 5 + 3 = 12。"
+        : "解析 · 吃掉后剩 9 个，买回 5 个，一共 9 + 5 = 14 个。再选一次吧。";
       S.readOk = ok;
       break;
     }
     case "next-step":
+      if (S.readStep === 0 && !S.readOk) {
+        S.readOk = S.chips.every((c, i) => c.on === i < 3);
+        S.readFeedback = S.readOk
+          ? "解析 · 12 是原有的数量，吃掉 3 个要减，买回 5 个要加。"
+          : "解析 · 选出原有、吃掉、买回的数量。“喜欢苹果”不会改变个数。";
+        break;
+      }
+      if (!S.readOk) {
+        S.readFeedback = "先选出吃完后需要求的数量。";
+        break;
+      }
       S.readStep = Math.min(S.readStep + 1, 2);
       S.readFeedback = "";
       S.readOk = false;

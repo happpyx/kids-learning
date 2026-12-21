@@ -562,3 +562,10 @@ page .entry-form.panel {
   font-size: 26rpx;
   color: #607471;
 }
+.guide,.explain{font-size:15px;line-height:1.65;padding:13px 16px;border-radius:16px;background:#fff3de;color:#66411f;margin:14px 0;text-align:left}
+.explain{background:#e0f4eb;color:#155648}
+.guide-title{display:block;margin-bottom:4px;font-size:16px;font-weight:700}
+.listen,.daily-guide{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:16px;font-size:15px;color:#1b6054;background:#e1f4ef;margin:12px auto;font-weight:700}
+.daily-guide{width:100%;justify-content:space-between;background:#fff0d8;color:#844318;font-size:14px;gap:6px}
+.picture{font-size:72px;line-height:1.25}
+.kidline{font-size:16px;line-height:1.6;margin-top:6px}

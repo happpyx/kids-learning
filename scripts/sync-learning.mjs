@@ -1,0 +1,16 @@
+import { readFileSync, writeFileSync } from "node:fs";
+const read = (name) =>
+  readFileSync(new URL("../docs/" + name + ".js", import.meta.url), "utf8");
+const save = (name, body) =>
+  writeFileSync(
+    new URL("../miniprogram/utils/" + name + ".js", import.meta.url),
+    body,
+  );
+save(
+  "learning",
+  read("data") +
+    "\n" +
+    read("actions") +
+    "\nmodule.exports = { S, SUBJECTS, LETTERS, handle };\n",
+);
+save("daily", read("daily"));
