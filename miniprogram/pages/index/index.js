@@ -179,8 +179,7 @@ Page({
     return this.open(e);
   },
   open(e) {
-    if (this.data.day !== Daily.date()) return;
-    if (e.currentTarget.dataset.id === "dictation") return this.english(e);
+    if (this.data.day === Daily.date() && e.currentTarget.dataset.id === "dictation") return this.english(e);
     this.edit(e.currentTarget.dataset.id);
   },
   edit(id, preset, previous = null) {

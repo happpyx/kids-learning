@@ -1,0 +1,7 @@
+<view wx:for="{{photos}}" wx:key="*this" class="check-paper" style="text-align:center;margin-top:8px" data-index="{{index}}" bindtap="read">检查第 {{index+1}} 页算式</view>
+<view class="math-check" wx:if="{{active}}">
+  <view>本机检查 · 印刷体口算</view>
+  <view>{{message}}</view>
+  <textarea value="{{lines}}" maxlength="2000" placeholder="每行一道，如 12+8=21" bindinput="type"/>
+  <button bindtap="check">确认算式并检查</button>
+</view>

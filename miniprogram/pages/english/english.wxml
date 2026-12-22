@@ -45,4 +45,5 @@
  </block>
 </view>
 
+<week-log wx:if="{{s.mode==='read'||s.mode==='summary'}}" child="{{profile}}" kind="dictation" anchor="{{day}}"/>
 </view>

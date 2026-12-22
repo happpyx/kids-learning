@@ -97,6 +97,7 @@
       <view class="study-tools" wx:if="{{today}}"><view bindtap="shelf" data-id="errors">错题本 · {{outstanding}} 题　›</view><view wx:if="{{level==='grade5'}}" bindtap="practice" data-id="rotate">本周安排　›</view></view>
       <button class="extra" wx:if="{{today}}" data-id="study" bindtap="open">＋ 记录阅读或自主学习</button>
     </block>
+    <block wx:if="{{tab==='study'}}">
     <view class="line section">
       <view class="heading">{{tab==='study'?'学习':'打卡'}}记录 <text class="muted">{{tab==='study'?records.length+' 条':'已完成 '+count+' / '+total}}</text></view>
       <picker class="link" mode="date" value="{{day}}" end="{{maxDay}}" bindchange="date">查看历史 ›</picker>
@@ -111,6 +112,7 @@
         <text class="muted remove-entry" bindtap="remove" data-index="{{index}}">{{item.status==='pending'?'撤回':'删除'}}</text>
       </view>
     </view>
+    </block>
   </block>
   <view class="dock">
     <view wx:for="{{menus}}" wx:key="id" class="{{item.id===tab?'chosen':''}}" bindtap="menu" data-id="{{item.id}}"><image src="/art/{{item.id}}.png" mode="aspectFit"/>{{item.name}}</view>

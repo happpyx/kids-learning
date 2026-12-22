@@ -33,3 +33,5 @@ writeFileSync(
   new URL("../miniprogram/spirits.wxss", import.meta.url),
   readFileSync(new URL("../docs/spirits.css", import.meta.url)),
 );
+save("arithmetic", read("arithmetic"));
+save("print-model", read("print-model"));

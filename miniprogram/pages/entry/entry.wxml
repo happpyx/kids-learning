@@ -1,6 +1,8 @@
 <view wx:if="{{task}}" class="entry-form {{work?'school-page':''}}" style="{{buddy.style}}">
+  <block wx:if="{{!onlyHistory}}">
   <view wx:if="{{note}}">修改建议 · {{note}}</view>
   <block wx:if="{{work}}">
+    <view class="draft-status">{{draftStatus}}</view>
     <view class="work-block">
       <view class="work-heading">选择科目<text class="work-count">已提交 {{work.count}} 页</text></view>
       <view class="work-hint">{{work.required?'必交科目 · '+work.required:'先选科目，再拍照或从相册多选'}}</view>
@@ -33,6 +35,7 @@
               </view>
             </view>
           </view>
+          <math-check wx:if="{{course.name==='数学'}}" photos="{{course.photos}}" child="{{profile}}" day="{{day}}"/>
         </view>
       </block>
       <view class="work-privacy">请拍全纸张四角，避开姓名和人脸</view>
@@ -54,11 +57,13 @@
     <input wx:if="{{task.id==='quote'}}" value="{{source}}" maxlength="100" data-field="source" bindinput="type" placeholder="出处 · 书名或作者（选填）"/>
     <view class="muted">同一设备上的使用者可查看。</view>
   </block>
-  <block wx:if="{{task.writing||task.extra}}">
+  <block wx:if="{{task.id==='house'||task.writing||task.extra}}">
     <button bindtap="pick">{{photo?'重新选择':'拍照或从相册选择'}}</button>
     <image class="photo" wx:if="{{photo}}" src="{{photo}}" mode="aspectFit" data-path="{{photo}}" bindtap="preview"/>
     <view class="muted">每条一张照片，请避开姓名和人脸。</view>
   </block>
   <button type="primary" bindtap="save" disabled="{{busy}}">{{review?'提交家长审核':'确认打卡'}}</button>
   </block>
+  </block>
+  <week-log wx:if="{{task.id!=='study'}}" child="{{profile}}" kind="{{task.id}}" anchor="{{day}}" bind:edit="editRecord"/>
 </view>

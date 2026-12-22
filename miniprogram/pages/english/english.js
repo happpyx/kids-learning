@@ -12,7 +12,7 @@ Page({
     });
     wx.setBackgroundColor?.({ backgroundColor: spirit.sky });
 
-    const day = Daily.date();
+    const day = Daily.date();this.setData({profile,day});
     wx.setNavigationBarTitle({
       title: mode === "ear" ? "英语磨耳朵" : "每日英语",
     });

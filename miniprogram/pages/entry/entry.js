@@ -14,6 +14,7 @@ Page({
           profile,
           day,
           buddy: Companion.look(profile),
+          onlyHistory: !previous && day !== Daily.date() && id !== "study",
           rows: Daily.choices(profile, day),
         });
         this.edit(id, preset, previous);
@@ -39,14 +40,27 @@ Page({
             previous,
           )
         : null;
+    let selected, draft;
+    if (work) {
+      this.draftKey = Daily.draftKey(
+        this.data.profile,
+        previous?.day || this.data.day,
+        previous,
+      );
+      draft = wx.getStorageSync(this.draftKey);
+      selected = Daily.restoreWork(work, draft);
+    }
     this.setData({
+      draftStatus: draft ? "已恢复本机草稿" : "该设备自动保存草稿",
       task: { ...task, extra },
       work,
-      selected: work
-        ? work.subjects.findIndex((s) => s.name === work.subject)
+      selected: work ? work.subjects.findIndex((s) => s.name === selected) : 0,
+      photoCount: work
+        ? work.subjects.reduce((n, s) => n + s.photos.length, 0)
         : 0,
-      photoCount: previous?.photo ? 1 : 0,
-      subjectCount: previous?.photo ? 1 : 0,
+      subjectCount: work
+        ? work.subjects.filter((s) => s.photos.length).length
+        : 0,
       camera: false,
       body: previous?.body || "",
       source: previous?.source || "",
@@ -67,6 +81,72 @@ Page({
       finished: !!preset,
     });
   },
+  editRecord(e) {
+    const previous = (wx.getStorageSync(key) || []).find(
+      (r) =>
+        r.id === e.detail &&
+        r.profile === this.data.profile &&
+        r.status === "returned",
+    );
+    if (!previous) return;
+    const { profile, day } = this.data;
+    wx.navigateTo({
+      url: "/pages/entry/entry",
+      success: ({ eventChannel }) =>
+        eventChannel.emit("start", {
+          profile,
+          day: previous.day,
+          id: previous.type,
+          previous,
+        }),
+    });
+  },
+  persistDraft() {
+    if (!this.data.work) return;
+    const { work, selected } = this.data;
+    const before = wx.getStorageSync(this.draftKey);
+    const copy = Daily.draftData(work, work.subjects[selected].name);
+    const created = [];
+    const prefix = wx.env?.USER_DATA_PATH + "/school-";
+    try {
+      for (const s of Object.values(copy.groups)) {
+        s.photos = s.photos.map((path) => {
+          if (
+            !fs.copyFileSync ||
+            path === this.previous?.photo ||
+            path.startsWith(prefix)
+          )
+            return path;
+          const dst =
+            prefix +
+            Date.now() +
+            "-" +
+            Math.random().toString(36).slice(2) +
+            ".jpg";
+          fs.copyFileSync(path, dst);
+          created.push(dst);
+          return dst;
+        });
+      }
+      wx.setStorageSync(this.draftKey, copy);
+    } catch {
+      created.forEach((filePath) => fs.unlink({ filePath, fail() {} }));
+      this.setData({ draftStatus: "草稿未保存，请检查本机空间" });
+      return;
+    }
+    Daily.restoreWork(work, copy);
+    this.setData({ work, draftStatus: "草稿已自动保存到本机" });
+    const keep = new Set(work.subjects.flatMap((s) => s.photos));
+    for (const s of Object.values(before?.groups || {}))
+      for (const path of s.photos) {
+        if (
+          path.startsWith(prefix) &&
+          path !== this.previous?.photo &&
+          !keep.has(path)
+        )
+          fs.unlink({ filePath: path, fail() {} });
+      }
+  },
   close() {
     if (!this.data.busy) {
       wx.navigateBack();
@@ -75,11 +155,13 @@ Page({
   selectSubject(e) {
     if (this.data.busy || this.snapping) return;
     this.setData({ selected: e.currentTarget.dataset.index, camera: false });
+    this.persistDraft();
   },
   nameWork(e) {
-    this.setData({
-      ["work.subjects[" + this.data.selected + "].suffix"]: e.detail.value,
-    });
+    const { work, selected } = this.data;
+    work.subjects[selected].suffix = e.detail.value;
+    this.setData({ work });
+    this.persistDraft();
   },
   updatePhotos(index, photos) {
     const groups = this.data.work.subjects.map((s, i) =>
@@ -90,6 +172,7 @@ Page({
       photoCount: groups.reduce((n, s) => n + s.photos.length, 0),
       subjectCount: groups.filter((s) => s.photos.length).length,
     });
+    this.persistDraft();
   },
   removePage(e) {
     if (this.data.busy || this.snapping) return;
@@ -213,7 +296,11 @@ Page({
     const next = (i) => {
       if (i < batch.length) {
         const row = batch[i];
-        if (row.photo === this.previous?.photo) return next(i + 1);
+        if (
+          row.photo === this.previous?.photo ||
+          row.photo.startsWith(wx.env?.USER_DATA_PATH + "/school-")
+        )
+          return next(i + 1);
         return fs.saveFile({
           tempFilePath: row.photo,
           success: (r) => {
@@ -243,6 +330,7 @@ Page({
       } catch {
         return fail();
       }
+      wx.removeStorageSync?.(this.draftKey);
       if (
         this.previous?.photo &&
         !batch.some((r) => r.photo === this.previous.photo)

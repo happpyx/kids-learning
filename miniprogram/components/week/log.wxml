@@ -1,0 +1,27 @@
+<view class="week-log" wx:if="{{range}}">
+ <view class="log-title">打卡记录<text class="log-link" data-step="{{0}}" bindtap="move">本周</text></view>
+ <view class="week-switch"><text class="log-link" data-step="{{-1}}" bindtap="move">‹</text>{{range.caption}}<text class="log-link {{range.last?'faint':''}}" data-step="{{1}}" bindtap="move">›</text></view>
+ <view class="empty-work" wx:if="{{!rows.length}}">这周还没有打卡记录</view>
+ <view wx:for="{{rows}}" wx:key="id" class="log-entry">
+   <view class="log-meta">{{item.day}}　{{item.time}}　{{item.label}}</view>
+   <view>{{item.title}} {{item.minutes?item.minutes+' 分钟':''}}</view>
+   <view class="log-copy">{{item.body}}</view>
+   <view wx:if="{{item.source}}">出处 · {{item.source}}</view>
+   <image wx:if="{{item.photo}}" src="{{item.photo}}" mode="aspectFit" bindtap="preview" data-src="{{item.photo}}"/>
+   <view wx:if="{{item.note}}">{{item.note}}</view>
+   <view class="feedback" wx:if="{{item.comment}}">家长点评 · {{item.comment}}</view>
+   <math-check wx:if="{{item.math}}" photos="{{item.photos}}" child="{{child}}" day="{{item.day}}"/>
+   <view class="log-actions">
+     <text class="log-link" wx:if="{{item.writing}}" bindtap="prepare" data-action="comment" data-id="{{item.id}}">家长点评</text>
+     <text class="log-link" wx:if="{{item.status==='returned'}}" bindtap="revise" data-id="{{item.id}}">修改</text>
+     <text class="log-link" bindtap="prepare" data-action="remove" data-id="{{item.id}}">{{item.status==='pending'?'撤回':'删除'}}</text>
+   </view>
+   <view wx:if="{{active===item.id}}" class="feedback-form">
+     <textarea wx:if="{{comment}}" value="{{content}}" data-field="content" maxlength="500" bindinput="type" placeholder="写下鼓励或建议"/>
+     <view wx:else>确认移除这条记录和所附照片？</view>
+     <input wx:if="{{needsPin}}" password type="number" maxlength="6" value="{{pin}}" data-field="pin" bindinput="type" placeholder="六位家长码"/>
+     <view>{{message}}</view>
+     <view class="log-actions"><text class="log-link" bindtap="cancel">取消</text><text class="log-link" bindtap="save">{{comment?'保存点评':'确认移除'}}</text></view>
+   </view>
+ </view>
+</view>
