@@ -1,13 +1,13 @@
 <view wx:if="{{!task}}" class="world world-{{tab}}" style="{{buddy.style}}">
   <view class="line skyline">
     <view class="brand"><image src="/art/logo.png"/>山海成长记</view>
-    <text bindtap="parent">家长中心</text><text class="coin" data-id="pet" bindtap="menu">✦ {{pet.balance>0?pet.balance:0}} 积分</text>
+    <text class="parent-entry" aria-role="button" bindtap="parent">家长中心</text><text class="coin" data-id="pet" bindtap="menu"><text class="balance-chip">✦ {{pet.balance>0?pet.balance:0}} 积分</text></text>
   </view>
-  <view class="line switcher">
+  <view class="line switcher {{profiles[0].name.length>4||profiles[1].name.length>4||profiles[2].name.length>4?'long-profiles':''}}">
     <view class="tabs">
       <view wx:for="{{profiles}}" wx:key="id" class="{{profile===item.id?'active':''}}" data-id="{{item.id}}" bindtap="child">{{item.name}}</view>
     </view>
-    <picker wx:if="{{tab!=='pet'}}" mode="date" value="{{day}}" end="{{maxDay}}" bindchange="date">{{today?label:day}} ▾</picker>
+    <picker wx:if="{{tab!=='pet'}}" mode="date" value="{{day}}" end="{{maxDay}}" bindchange="date"><view class="when"><view wx:if="{{tab==='daily'}}" class="calendar-mark"></view>{{today?label:day}} ▾</view></picker>
   </view>
   <view class="habitat">
     <view class="greet" data-scene="1" bindtap="greet" data-id="pat" aria-label="摸摸{{buddy.name}}">
@@ -58,27 +58,28 @@
       <text class="heading">{{tab==='study'?'昆仑书院':today?buddy.realm+'历练':'打卡回顾'}}</text>
       <text class="link" wx:if="{{!today}}" bindtap="today">回到今天</text>
       <text class="muted" wx:elif="{{tab==='study'}}">学习 {{completed}} / {{goal}} 次</text>
-      <view wx:else class="meter">{{count}} / {{total}}</view>
+      <view wx:else class="meter">已完成 {{count}} / {{total}}</view>
     </view>
     <view wx:if="{{tab==='daily'}}" class="book-progress {{book.finished?'full':''}}"><view class="book-track"><view class="book-fill" style="width:{{book.percent}}%"></view></view><view class="chest"><view class="latch"></view><text class="book-gain" wx:if="{{book.gain}}">+{{book.gain}}</text></view><text class="day-earned">{{today?'今日':'当日'}} +{{book.earned}} 分</text></view>
-    <view class="muted hint">{{tab==='study'?'同项每天计一次，自主学习需家长审核':total===0?'今天没有安排打卡':count===total?'任务全部完成，'+buddy.name+'为你喝彩！':today?'每天每项首次完成 +10 分，需审核的通过后发放':'当天已完成 '+count+' / '+total+' 项'}}</view>
+    <view class="muted hint">{{tab==='study'?'同项每天计一次，自主学习需家长审核':total===0?'今天没有安排打卡':count===total?'任务全部完成，'+buddy.name+'为你喝彩！':today?'每项首次完成 +10 分，需审核的任务通过后计分':'当天已完成 '+count+' / '+total+' 项'}}</view>
     <view class="daily-guide" wx:if="{{today && revisit && tab==='daily'}}" bindtap="revisit">{{revisit}} 有打卡待修改<text>去查看 ›</text></view>
     <view class="daily-guide" wx:if="{{due && today}}" bindtap="shelf" data-id="errors">今日复习 · {{due}} 题<text>去订正 ›</text></view>
-    <view class="daily-guide study-link" wx:if="{{tab==='daily' && today}}" bindtap="practice" data-id="{{featured.id}}"><image class="study-symbol" src="/art/books.png"/>每日学习 {{completed}}/{{goal}} · {{featured.name}}<text class="study-go">{{completed>=goal?'已达标':'去学习'}} ›</text></view>
-    <view wx:if="{{tab==='daily'}}">
+    <view class="daily-guide study-link" wx:if="{{tab==='daily' && today}}" bindtap="practice" data-id="{{featured.id}}"><image class="study-symbol" src="/art/books.png"/><text>每日学习</text><text class="study-brief">{{featured.name}} · {{completed}}/{{goal}}</text><text class="study-go">{{completed>=goal?'已达标':'去学习'}} ›</text></view>
+    <view class="book-paper" wx:if="{{tab==='daily'}}">
       <view class="book-tabs">
-        <view wx:for="{{book.tabs}}" wx:key="key" class="book-choice {{book.filter===item.key?'selected':''}}" data-action="filter" data-id="{{item.key}}" bindtap="changeBook">{{item.name}} {{item.num}}</view>
+        <view wx:for="{{book.tabs}}" wx:key="key" class="book-choice {{book.filter===item.key?'selected':''}}" aria-role="button" aria-pressed="{{book.filter===item.key}}" data-action="filter" data-id="{{item.key}}" bindtap="changeBook">{{item.name}} {{item.num}}</view>
       </view>
       <view class="task-volume">
         <view class="volume-part part-{{group.key}}" wx:for="{{book.groups}}" wx:for-item="group" wx:key="key">
-          <view class="part-heading" data-action="fold" data-id="{{group.key}}" bindtap="changeBook"><view class="part-line"></view>{{group.name}}<text class="part-score">{{group.complete?'✓ ':''}}{{group.done}} / {{group.total}}</text><view class="part-arrow {{group.closed?'shut':''}}"></view></view>
+          <view class="part-heading" aria-role="button" aria-label="{{group.name}} {{group.done}}/{{group.total}} {{group.closed?'展开':'收起'}}" data-action="fold" data-id="{{group.key}}" bindtap="changeBook"><view class="part-line"></view>{{group.name}}<text class="part-score">{{group.complete?'✓ ':''}}{{group.done}} / {{group.total}}</text><view class="part-arrow {{group.closed?'shut':''}}"></view></view>
           <view wx:if="{{!group.closed}}" class="task-squares cols-{{group.columns}}">
-            <view wx:for="{{group.items}}" wx:key="id" class="square-entry is-{{item.state}} kind-{{item.kind}}" data-id="{{item.id}}" data-index="{{item.revise}}" bindtap="bookEntry" aria-label="{{item.name}} {{item.mark}} {{item.detail}}">
+            <view wx:for="{{group.items}}" wx:key="id" class="square-entry is-{{item.state}} kind-{{item.kind}} {{item.revise>=0?'needs-edit':''}}" data-id="{{item.id}}" data-index="{{item.revise}}" aria-role="button" bindtap="bookEntry" aria-label="{{item.name}} {{item.mark}} {{item.detail}}">
               <view class="square-icon"><image class="symbol" src="/art/{{item.icon}}.png"/><view class="task-tick" wx:if="{{item.count}}">✓</view></view>
               <view class="square-copy">{{item.title}}<view class="task-desc" wx:if="{{item.description}}">{{item.description}}</view></view>
               <text class="task-note" wx:if="{{item.note||group.key==='challenge'}}">{{item.mark}}</text>
             </view>
           </view>
+          <view class="homework-note" wx:if="{{!group.closed&&group.homeworkNote}}">学校作业 · {{group.homeworkNote}}</view>
         </view>
         <view wx:if="{{!book.groups.length}}" class="task-empty">{{book.empty}}</view>
       </view>
@@ -113,7 +114,7 @@
         <image wx:else src="/art/{{item.icon}}.png"/>
         <view class="description">{{item.title}} {{item.minutes?item.minutes+' 分钟':''}}<view class="muted">{{item.time}} {{item.score}} {{item.label}} {{item.note}}</view><view class="writing" user-select>{{item.body}} {{item.source}}</view></view>
         <text wx:if="{{item.status==='returned'}}" bindtap="revise" data-index="{{index}}">修改　</text>
-        <text class="muted" bindtap="remove" data-index="{{index}}">{{item.status==='pending'?'撤回':'删除'}}</text>
+        <text class="muted remove-entry" bindtap="remove" data-index="{{index}}">{{item.status==='pending'?'撤回':'删除'}}</text>
       </view>
     </view>
   </block>
@@ -129,7 +130,7 @@
   <view>{{task.writing?'标题（选填）':task.id==='system'?buddy.name+'布置的今日任务':'记录内容'}}</view>
   <input disabled="{{task.extra||task.id==='system'}}" maxlength="60" value="{{title}}" data-field="title" bindinput="type" placeholder="填写打卡内容"/>
   <view class="choices">
-    <text wx:for="{{task.options}}" wx:key="*this" data-value="{{item}}" bindtap="choose">{{item}}</text>
+    <text wx:for="{{task.options}}" wx:key="*this" class="{{title===item?'picked':''}}" data-value="{{item}}" bindtap="choose">{{item}}</text>
   </view>
   <block wx:if="{{task.id==='sport'}}">
     <view>运动时长（分钟）</view>

@@ -187,3 +187,25 @@ test("自定义任务、待审核和退回修改各有入口，不计入已完�
     m.total,
   );
 });
+
+test("学校作业的必交科目在整行提示中展示，折叠与筛选不丢失原信息", () => {
+  F.configure(p, day, {
+    text: "",
+    goal: 1,
+    schedule: 0,
+    hidden: [],
+    review: ["homework"],
+    homework: ["语文", "数学", "英语", "其他作业"],
+    name: "",
+  });
+  const m = D.summary(day, p, []);
+  const b = D.taskBook(m);
+  const learn = b.groups[0];
+  assert.equal(learn.homeworkNote, "待完成 语文、数学、英语、其他作业");
+  assert.equal(learn.items.find((x) => x.id === "homework").description, "");
+  assert.equal(
+    D.taskBook(m, b, "fold", "learn").groups[0].homeworkNote,
+    learn.homeworkNote,
+  );
+  assert.equal(D.taskBook(m, b, "filter", "done").groups.length, 0);
+});

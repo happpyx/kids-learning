@@ -369,3 +369,32 @@ page {
 .world .habitat .greet{height:341rpx}
 .world .actor{top:0;bottom:0;left:0;right:0}
 .entry-form button{background:var(--tone);color:white}
+.world.world-daily{padding:8px 16px calc(88px + env(safe-area-inset-bottom))}
+.world-daily .skyline .brand{font-size:17px;letter-spacing:0;gap:6px;white-space:nowrap}
+.world-daily .brand image{width:28px;height:28px}
+.world-daily .headline{margin-top:16px}
+.world-daily .headline .heading{font-size:21px;line-height:28px}
+.world-daily .link,.world-daily .section picker,.world-daily .entry > text,.entry-form .top text:last-child{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;color:var(--tone);font-size:14px;flex-shrink:0}
+.world-daily .entry .remove-entry{color:#984338}
+.world-daily .entry image{width:44px;height:44px;flex-shrink:0}
+.world-daily .entry .description{min-width:0;flex:1}
+.world-daily .section{margin:12px 0 4px}
+.world-daily .panel{padding:12px 16px;border-radius:18px}
+.world-daily .dock{padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:8px}
+.world-daily .dock view{font-size:12px;line-height:18px;padding:2px 0}
+.world.world-daily .dock .chosen{background:transparent}
+.world-daily .dock image{width:52px;height:28px;padding:2px 14px;margin:0 auto 3px;box-sizing:border-box}
+.world-daily .dock .chosen image{background:var(--mist)}
+.world-daily .vista{height:calc(50vw - 16px)}
+.entry-form .choices text{display:flex;align-items:center;min-height:44px;padding:8px 12px;background:#f5f3f1;color:#514b48;box-sizing:border-box}
+.entry-form .choices .picked{color:var(--tone);background:var(--mist);box-shadow:inset 0 0 0 1px var(--tone)}
+.entry-form input,.entry-form button{min-height:48px}
+@media(max-width:350px){
+ .world.world-daily{padding-left:12px;padding-right:12px}
+ .world-daily .skyline .brand{font-size:15px;gap:4px}
+ .world-daily .brand image{width:23px;height:23px}
+ .world-daily .vista{height:calc(50vw - 12px)}
+}
+.entry-form .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.entry-form .choices text{justify-content:center;border-radius:12px}
+@media(min-width:380px){.entry-form .choices{grid-template-columns:repeat(4,minmax(0,1fr))}.entry-form .choices text{padding:8px 4px;font-size:14px}}
