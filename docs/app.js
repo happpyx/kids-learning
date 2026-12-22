@@ -212,32 +212,30 @@ function interact(action, sceneTap = false, target, before) {
   else if (action === "star")
     stage.querySelector(".greet").focus({ preventScroll: true });
 }
-let bookState = {},
-  dayModel;
-function showBook(m, action, id) {
-  const b = (bookState = Daily.taskBook(m, bookState, action, id));
-  return `<div class="book-tabs" role="group" aria-label="任务筛选">${b.tabs.map((t) => `<button data-do="filterBook" data-id="${t.key}" aria-pressed="${t.key === b.filter}">${t.name} <span>${t.num}</span>${t.key === b.filter ? '<span class="paw-trail" aria-hidden="true"><span class="paw-print"></span></span>' : ""}</button>`).join("")}</div>
- <div class="task-volume">${
-   b.groups
-     .map(
-       (g) => `
+let bookState = {};
+function showBook(m) {
+  const b = (bookState = Daily.taskBook(m, bookState));
+  return `<div class="task-volume">${
+    b.groups
+      .map(
+        (g) => `
  <section class="volume-part part-${g.key}">
  <h3 class="part-heading">${g.name}</h3>
  <div class="task-squares">${g.items
    .map((t) => {
      const revise = t.revise >= 0;
      return `<button class="square-entry is-${t.state} kind-${t.kind} ${revise ? "needs-edit" : ""}" data-do="${revise ? "revise" : t.id === "dictation" ? "dictation" : "new"}" data-id="${escapeHTML(String(revise ? t.revise : t.id))}" ${m.today || revise ? "" : "disabled"} aria-label="${escapeHTML(t.name + " " + t.mark + " " + t.detail)}">
- <span class="square-icon">${icon(t.id)}${t.count ? '<span class="task-tick">✓</span>' : ""}</span>
+ <span class="square-icon">${icon(t.id)}</span>
  <span class="square-copy">${escapeHTML(t.title)}</span>
- ${t.note ? `<span class="task-note">${escapeHTML(t.mark)}</span>` : ""}</button>`;
+ <span class="task-note">${escapeHTML(t.mark)}</span></button>`;
    })
    .join(
      "",
    )}</div>${g.homeworkNote ? `<div class="homework-note">学校作业 · ${escapeHTML(g.homeworkNote)}</div>` : ""}
  </section>`,
-     )
-     .join("") || `<div class="task-empty">${b.empty}</div>`
- }</div>`;
+      )
+      .join("") || `<div class="task-empty">${b.empty}</div>`
+  }</div>`;
 }
 function bookProgress(b, m) {
   return `<div class="book-progress ${b.finished ? "full" : ""}"><div class="book-track" role="progressbar" aria-label="打卡进度" aria-valuenow="${b.percent}"><div class="book-fill" style="width:${b.percent}%"></div></div><span class="chest" aria-hidden="true"><span class="latch"></span>${b.gain ? `<span class="book-gain">+${b.gain}</span>` : ""}</span><span class="day-earned" aria-live="polite">${m.today ? "今日" : "当日"} +${b.earned} 分</span></div>`;
@@ -249,7 +247,7 @@ function deck(m) {
   const study = tab === "study";
   const school = study && Companion.academy(m);
   const scene = scenery(buddy, study);
-  const book = tab === "daily" ? showBook((dayModel = m)) : "";
+  const book = tab === "daily" ? showBook(m) : "";
   if (tab === "pet")
     return `<div class="expanse">${scene}<section class="contents">
   <div class="headline"><h2>${buddy.name} <span>${buddy.kind}</span></h2><b>Lv.${p.level} · ${p.mood}</b></div>
@@ -538,14 +536,6 @@ document.addEventListener("click", async (e) => {
     return;
   }
   switch (action) {
-    case "filterBook": {
-      const area = root.querySelector("#task-book");
-      area.innerHTML = showBook(dayModel, "filter", id);
-      area
-        .querySelector(`[data-do="${action}"][data-id="${id}"]`)
-        ?.focus({ preventScroll: true });
-      return;
-    }
     case "tab":
       notice = "";
       tab = id;

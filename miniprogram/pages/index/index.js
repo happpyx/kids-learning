@@ -178,12 +178,6 @@ Page({
         "/pages/english/english?profile=" + this.data.profile + "&mode=" + mode,
     });
   },
-  changeBook(e) {
-    const { action, id } = e.currentTarget.dataset;
-    this.setData({
-      book: Daily.taskBook(this.data, this.data.book, action, id),
-    });
-  },
   bookEntry(e) {
     if (e.currentTarget.dataset.index >= 0) return this.revise(e);
     return this.open(e);

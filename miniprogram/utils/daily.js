@@ -317,12 +317,10 @@ const Daily = (() => {
     return "";
   }
 
-  // Share status, grouping and filter rules between the web and WeChat clients.
-  function taskBook(m, view = {}, action = "", id = "") {
+  // Share status, grouping and progress rules between the web and WeChat clients.
+  function taskBook(m, view = {}) {
     const scope = m.profile + "/" + m.day;
     const prev = view.scope === scope ? view : {};
-    const filter = action === "filter" ? id : prev.filter || "all";
-
     const categories = [
       ["learn", "学习任务", ["homework", "dictation", "diary", "quote"]],
       ["life", "生活任务", ["house", "sport"]],
@@ -356,40 +354,24 @@ const Daily = (() => {
             : kind === "system"
               ? t.hint
               : t.name,
-        mark:
-          note || (state === "done" ? "已完成" : m.today ? "去打卡" : "未完成"),
+        mark: note || (state === "done" ? "已完成" : "未完成"),
       };
     });
-    const tabs = [
-      ["all", "全部"],
-      ["todo", "待完成"],
-      ["pending", "待审核"],
-      ["done", "已完成"],
-    ]
-      .map(([key, name]) => ({
-        key,
-        name,
-        num: rows.filter((t) => key === "all" || key === t.state).length,
-      }))
-      .filter((t) => t.key !== "pending" || t.num || filter === t.key);
     const groups = [];
     for (const [key, name, kinds] of categories) {
       const items = kinds.flatMap((kind) =>
         rows.filter((t) => t.kind === kind),
       );
       const done = items.filter((t) => t.count).length;
-      const visible = items
-        .filter((t) => filter === "all" || filter === t.state)
-        .sort((a, b) => Number(!!a.count) - Number(!!b.count));
-      if (!visible.length) continue;
+      if (!items.length) continue;
       groups.push({
         key,
         name,
         done,
         total: items.length,
-        items: visible,
+        items,
         homeworkNote:
-          visible.find((t) => t.kind === "homework" && t.note)?.detail || "",
+          items.find((t) => t.kind === "homework" && t.note)?.detail || "",
       });
     }
     const earned = m.pet.ledger.reduce(
@@ -400,20 +382,12 @@ const Daily = (() => {
       m.today && prev.earned != null ? Math.max(0, earned - prev.earned) : 0;
     return {
       scope,
-      filter,
-      tabs,
       groups,
       earned,
       gain,
       percent: m.total ? Math.round((m.count * 100) / m.total) : 0,
       finished: m.total > 0 && m.count === m.total,
-      empty: !m.total
-        ? "当天没有安排打卡"
-        : {
-            todo: "没有待完成的任务",
-            pending: "没有待审核的任务",
-            done: "还没有完成的任务",
-          }[filter] || "",
+      empty: "当天没有安排打卡",
     };
   }
   function summary(day, profile, all, tab = "daily") {
