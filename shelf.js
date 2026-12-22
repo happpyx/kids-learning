@@ -13,6 +13,7 @@ function studyTools(m, school) {
     `data-do="${t.action}" ${t.action === "follow" ? "" : 'data-id="' + t.id + '"'}`;
   return `<section class="campus">
  <div class="desk-row"><b>昆仑书院</b><span>${m.today ? "今日学习" : "当日学习"}　<strong>${m.completed} / ${m.goal}</strong></span></div>
+ ${m.today && m.level !== "preschool" ? `<button class="upper-door" data-do="revise-upper"><img src="art/learn-reading.svg" alt=""><span>上册 · 15 天复习</span><small>${Fortnight.plan(Companion, Daily, m.profile).label} ›</small></button>` : ""}
  <div class="study-fields">${school.subjects.map((v) => `<button class="field-tab ${v === active ? "current" : ""}" data-do="field" data-id="${v}" aria-pressed="${v === active}">${v}${school.flags[v] ? `<span class="study-flag">${school.flags[v]}</span>` : ""}</button>`).join("")}</div>
  ${m.today && next ? `<button class="continue-card" ${attrs(next)}><span class="course-info"><span class="course-meta">${escapeHTML(next.meta)}</span><b class="course-name">${escapeHTML(next.title)}</b>${next.percent ? `<span class="watch-track" aria-label="进度 ${Math.round(next.percent)}%"><span class="watch-fill" style="width:${next.percent}%"></span></span>` : ""}</span><span class="begin-course">${next.cta} ›</span></button>` : ""}
  ${m.today && school.unitTitle ? `<label class="unit-note">跟读 · 听写 · 磨耳朵<select aria-label="同步英语单元" id="unit-picker">${school.unitTitles.map((t, i) => `<option value="${i}" ${i === school.unitIndex ? "selected" : ""}>${safe(t)}</option>`).join("")}</select></label>` : ""}

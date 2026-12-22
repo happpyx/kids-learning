@@ -266,7 +266,12 @@ const Companion = (() => {
       times: (old?.times || 0) + 1,
       mastered: false,
       stage: 0,
-      next: day,
+      next: q.sprint
+        ? (typeof module === "undefined" ? Daily : require("./daily")).shift(
+            day,
+            1,
+          )
+        : day,
       lastReview: "",
     };
     return save("errors-v1-" + p, [item, ...rows.filter((r) => r !== old)]);
@@ -283,7 +288,9 @@ const Companion = (() => {
     r.lastReview = day;
     r.stage = stage + 1;
     r.mastered = stage === intervals.length;
-    r.next = r.mastered ? "" : D.shift(day, intervals[stage]);
+    r.next = r.mastered
+      ? ""
+      : D.shift(day, r.sprint ? [2, 4, 7, 14, 16][stage] : intervals[stage]);
     if (!save("errors-v1-" + p, rows)) return "本次进度未保存";
     return r.mastered ? "已掌握" : "答对了 · 下次 " + r.next;
   }
