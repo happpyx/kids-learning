@@ -121,7 +121,7 @@ Page({
     const local = !rate && Number.isInteger(this.data.q.audio);
     if (
       !local &&
-      !/^(w-[a-zA-Z]+|kid-[a-z0-9]+|han-[a-f0-9]{10}|lesson-[a-z0-9]+)$/.test(
+      !/^(w-[a-zA-Z]+|kid-[a-z0-9]+|s-[a-z0-9]+|han-[a-f0-9]{10}|lesson-[a-z0-9]+)$/.test(
         sound,
       )
     )

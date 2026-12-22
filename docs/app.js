@@ -836,6 +836,8 @@ document.addEventListener("click", async (e) => {
         "<p class='course-meta'>同一学习项目每天计一次，自主学习需家长审核。</p>",
       );
       return mountWeek(sheet, "study", day);
+    case "revise-upper":
+      return upperPage();
     case "resume":
       return shelfAction("resume", id);
     case "field":
@@ -955,7 +957,10 @@ document.addEventListener("click", async (e) => {
       voice.play().catch(() => (el.textContent = "播放失败，点此重试"));
       return;
     case "wordReplay":
-      if (!/^(w-[A-Za-z]+|han-[a-f0-9]{10}|kid-[a-z0-9]+)$/.test(id)) return;
+      if (
+        !/^(w-[A-Za-z]+|s-[a-z0-9]+|han-[a-f0-9]{10}|kid-[a-z0-9]+)$/.test(id)
+      )
+        return;
       voice?.pause();
       voice = new Audio("speech/" + id + ".mp3");
       voice.play().catch(() => (el.textContent = "播放失败，点此重试"));

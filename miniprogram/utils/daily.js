@@ -309,6 +309,7 @@ const Daily = (() => {
     if (r.english || r.eba) return "英语";
     const id = r.courseId || "";
     if (
+      id.startsWith("upper-") ||
       id.startsWith("clip-") ||
       id.startsWith("buds-") ||
       id.startsWith("lab-")

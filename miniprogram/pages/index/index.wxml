@@ -91,6 +91,7 @@
     </view>
     <view wx:else class="campus">
       <view class="desk-row"><text class="desk-title">昆仑书院</text><text>{{today?'今日学习':'当日学习'}}　<text class="desk-em">{{completed}} / {{goal}}</text></text></view>
+      <view wx:if="{{upper}}" class="upper-door" bindtap="upper"><image src="/art/learn-reading.png"/><text>上册 · 15 天复习</text><text class="upper-sub">{{upper}} ›</text></view>
       <view class="study-fields"><view wx:for="{{school.subjects}}" wx:key="*this" class="field-tab {{school.active===item?'current':''}}" data-id="{{item}}" bindtap="field">{{item}}<text wx:if="{{school.flags[item]}}" class="study-flag">{{school.flags[item]}}</text></view></view>
       <view wx:if="{{today && school.next}}" class="continue-card" data-action="{{school.next.action}}" data-id="{{school.next.id}}" bindtap="studyGo" aria-role="button">
         <view class="course-info"><text class="course-meta">{{school.next.meta}}</text><text class="course-name">{{school.next.title}}</text>

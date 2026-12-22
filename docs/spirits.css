@@ -419,3 +419,6 @@
 .kind-hanzi .square-icon{background:#ffebdf}
 .quest-head .box-tip{display:flex;align-items:center;line-height:1.5;min-height:40px;justify-content:flex-end}
 .box-tip .gift-art{width:27px;height:27px;margin-right:4px;flex-shrink:0}
+.upper-door{display:flex;align-items:center;text-align:left;gap:8px;padding:13px 12px;margin:14px 0 4px;width:100%;background:white;border-radius:17px;font-size:15px;font-weight:700;color:var(--tone);line-height:1.5}
+.upper-door img,.upper-door image{width:28px;height:28px;flex-shrink:0}
+.upper-door small,.upper-sub{font-size:12px;margin-left:auto;text-align:right;font-weight:500}

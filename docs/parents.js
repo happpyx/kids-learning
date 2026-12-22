@@ -29,6 +29,9 @@ function parentPanel(child, rows) {
     text,
     schedules,
   } = Family.dashboard(Daily, Companion, child, rows);
+  const upper =
+    Daily.level(child) !== "preschool" &&
+    Fortnight.plan(Companion, Daily, child);
   const esc = escapeHTML;
   const checks = (arr, n) =>
     arr
@@ -44,6 +47,7 @@ function parentPanel(child, rows) {
  <button type="button" class="daily-guide backup">家庭备份与换机<span>加密文件 ›</span></button>
  <small>本机家庭概览 · 选择孩子管理灵宠和任务</small>
  ${reports.map((r) => `<button class="report" data-profile="${r.id}" aria-pressed="${child === r.id}"><b>${esc(r.name)} · ${r.grade}</b><strong>${r.today}</strong><small>${r.week}</small><small>${esc(r.studied)}</small><small>${esc(r.weak)}</small><small>${esc(r.accuracy)}</small></button>`).join("")}
+ ${upper ? `<div class="report"><b>上册复习 · ${esc(Daily.label(child))}</b><small>${upper.label}　${upper.todo}</small>${upper.stats.map((x) => "<small>" + esc(x.line) + "</small>").join("")}<label><input type="checkbox" id="upper-light" ${upper.settings.light ? "checked" : ""}>轻量模式 · 新练习题量减半</label></div>` : ""}
  <h3>待审核 · ${pending.length}</h3>
  ${
    pending
@@ -74,6 +78,12 @@ function parentPanel(child, rows) {
  <small>仅影响接下来的提交，已保存的记录保留。日记和摘抄默认由孩子直接完成。</small>
  <button class="primary">保存计划</button></form></section>`,
   );
+  if (upper)
+    sheet.querySelector("#upper-light").onchange = (e) =>
+      Companion.save(upper.key + "-settings", {
+        ...upper.settings,
+        light: e.target.checked,
+      });
   sheet.scrollTop = 0;
   sheet
     .querySelector(".goto-books")
@@ -81,7 +91,7 @@ function parentPanel(child, rows) {
       sheet.querySelector(".book-head")?.scrollIntoView(),
     );
   sheet.querySelector(".backup").onclick = backupPage;
-  sheet.querySelectorAll(".report").forEach(
+  sheet.querySelectorAll(".report[data-profile]").forEach(
     (b) =>
       (b.onclick = () => {
         parentPanel(b.dataset.profile, rows);

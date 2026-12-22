@@ -1,0 +1,37 @@
+<view class="uf skin" style="{{skin}}" wx:if="{{v}}">
+ <block wx:if="{{!v.round}}">
+ <view class="uf-top">
+ <view class="uf-meta">{{v.label}} · 上册　{{v.settings.light?'轻量练习':'基础巩固'}}</view>
+ <view class="uf-title">第 {{v.n}} 天 · {{v.phase}}</view>
+ <view class="uf-meta">{{v.settings.start?'今天第 '+v.day+' 天 · 计划至 '+v.end:'首次答题开始计时 · 可选日期补练'}}</view>
+ <view class="uf-grid"><view wx:for="{{v.days}}" wx:key="n" data-act="day" data-id="{{item.n}}" bindtap="tap" class="uf-btn {{item.n===v.n?'chosen':''}} {{item.count?'marked':''}}">{{item.count===3?'✓ ':''}}{{item.n}}</view></view>
+ </view>
+ <view class="uf-caption">三科任务 · {{v.n===13?'交卷后统一解析':'答错后隔 1、3、7 天复习'}}</view>
+ <view wx:for="{{v.tasks}}" wx:key="subject" class="uf-btn uf-task" data-act="start" data-id="{{item.subject}}" bindtap="tap"><image src="/art/{{icons[index]}}.png"/>{{item.subject}}<text class="uf-action">{{item.saved?'接着做':item.score?item.score.ok+'/'+item.score.total+' 正确 · 再练':'开始练习'}}　›</text></view>
+ <view class="uf-card">复习足迹 · 各天最佳成绩<view wx:for="{{v.stats}}" wx:key="subject" class="uf-meta">{{item.line}}</view></view>
+ </block>
+ <block wx:else>
+ <view class="uf-btn uf-back" data-act="day" data-id="{{v.n}}" bindtap="tap">‹ 复习计划</view>
+ <view class="uf-meta">{{v.s}} · 第 {{v.n}} 天 · {{v.round.title}}</view>
+ <view class="uf-note" wx:if="{{v.round.hint&&v.round.pos===0}}">温习一下　{{v.round.hint}}</view>
+ <view class="uf-card" wx:if="{{v.q}}">
+ <view class="uf-meta">{{v.round.pos+1}} / {{v.round.questions.length}}　{{v.q.topic}}</view>
+ <view class="uf-title">{{v.q.stem}}</view>
+ <view wx:if="{{v.q.sound}}" class="uf-btn" bindtap="tap" data-act="sound">▶ 听一听</view>
+ <block wx:if="{{v.q.numeric}}">
+ <view wx:if="{{v.answered}}">我的答案　{{v.round.pick}}</view>
+ <block wx:else><input type="digit" class="uf-number" placeholder="填写数字" maxlength="14" bindinput="input" value="{{number}}"/><view class="uf-btn chosen" bindtap="tap" data-act="number">确认答案</view></block>
+ </block>
+ <block wx:else><view wx:for="{{v.q.options}}" wx:key="*this" class="uf-btn {{v.answered&&v.round.pick===item?'chosen':''}}" data-act="pick" data-id="{{index}}" bindtap="tap">{{item}}</view></block>
+ <block wx:if="{{v.answered}}">
+ <view class="uf-note" wx:if="{{v.n!==13}}">{{v.round.correct?'答对啦':'再看一遍 · '+v.q.options[v.q.answer]}}<view>{{v.q.why}}</view></view>
+ <view class="uf-btn chosen" bindtap="tap" data-act="next">{{v.round.pos+1===v.round.questions.length?'查看结果':'下一题'}}</view>
+ </block>
+ </view>
+ <view class="uf-card" wx:else>
+ <view class="uf-title">答对 {{v.round.ok}} / {{v.round.questions.length}} 题</view>
+ <view class="uf-btn chosen" data-act="finish" bindtap="tap">保存成绩 · 返回计划</view>
+ <view class="uf-note" wx:for="{{v.round.answers}}" wx:key="stem">{{item.ok?'✓':'订正'}}　{{item.stem}}<view>答案　{{item.right}}</view>{{item.why}}</view>
+ </view>
+ </block>
+</view>

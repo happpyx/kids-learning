@@ -7,6 +7,11 @@ const warn = (e) =>
   wx.showToast({ title: e.message || "操作失败", icon: "none" });
 Page({
   data: { locked: true },
+  light(e) {
+    const v = this.data.upper;
+    if (!this.data.locked)
+      C.save(v.key + "-settings", { ...v.settings, light: e.detail.value });
+  },
   onLoad({ profile }) {
     const spirit = require("../../utils/companion").look(profile);
     this.setData({ skin: spirit.style });
@@ -34,6 +39,10 @@ Page({
       ...data,
       paces: C.paces,
       versions: C.versions,
+      upper:
+        D.level(p) !== "preschool"
+          ? require("../../utils/fortnight").plan(C, D, p)
+          : null,
       bookLevel: D.level(p),
       syllabus: C.planEditor(
         D.level(p),

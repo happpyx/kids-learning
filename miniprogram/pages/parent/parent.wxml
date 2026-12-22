@@ -31,6 +31,7 @@
  <view>{{item.name}} · {{item.grade}}</view>{{item.today}}
  <view class="hint">{{item.week}}</view><view class="hint">{{item.studied}}</view><view class="hint">{{item.weak}}</view><view class="hint">{{item.accuracy}}</view>
  </view>
+ <view wx:if="{{upper}}" class="box">上册复习 · {{upper.label}}　{{upper.todo}}<view class="hint" wx:for="{{upper.stats}}" wx:key="subject">{{item.line}}</view><switch checked="{{upper.settings.light}}" bindchange="light"/>轻量模式 · 新练习题量减半</view>
  <view>待审核 · {{pending.length}}</view>
  <form wx:for="{{pending}}" wx:key="id" class="box" data-id="{{item.id}}" bindsubmit="decide">
  <view>{{item.child}} · {{item.day}} · {{item.category}}</view>

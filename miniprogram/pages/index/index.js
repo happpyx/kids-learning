@@ -176,6 +176,11 @@ Page({
         })[F.kind(id)] || id;
       this.setData({
         ...m,
+        upper:
+          m.today && m.level !== "preschool" && m.tab === "study"
+            ? require("../../utils/fortnight").plan(Companion, Daily, profile)
+                .label
+            : "",
         quest,
         arrived: -1,
         story: "",
@@ -293,6 +298,9 @@ Page({
       url:
         "/pages/english/english?profile=" + this.data.profile + "&mode=" + mode,
     });
+  },
+  upper() {
+    wx.navigateTo({ url: "/pages/shelf/upper?profile=" + this.data.profile });
   },
   bookEntry(e) {
     if (e.currentTarget.dataset.index >= 0) return this.revise(e);

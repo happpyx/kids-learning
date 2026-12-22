@@ -548,3 +548,108 @@
   font-size: 13px;
   text-wrap: balance;
 }
+.uf {
+  max-width: 550px;
+  margin: auto;
+  padding: 12px 16px 48px;
+  color: #363033;
+  line-height: 1.65;
+  font-size: 16px;
+  background: linear-gradient(var(--sky), #fffaf5);
+  min-height: 100vh;
+}
+.uf-top,
+.uf-card,
+.uf .uf-btn {
+  background: white;
+  border-radius: 19px;
+  padding: 16px;
+  margin: 10px 0;
+  box-sizing: border-box;
+}
+.uf-top {
+  background: linear-gradient(135deg, #fffdf9, var(--mist));
+}
+.uf-meta,
+.uf-caption {
+  font-size: 13px;
+  color: #665d59;
+  line-height: 1.7;
+  margin: 6px 0;
+}
+.uf-caption {
+  margin-top: 20px;
+}
+.uf-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 8px 0 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.uf-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 9px;
+  margin-top: 16px;
+}
+.uf .uf-btn {
+  display: block;
+  width: 100%;
+  text-align: center;
+  border: 0;
+  font-size: 16px;
+  color: var(--tone);
+  font-weight: 600;
+  line-height: 1.55;
+  padding: 12px 6px;
+}
+.uf-grid .uf-btn {
+  margin: 0;
+  padding: 10px 0;
+  border-radius: 14px;
+}
+.uf-card .uf-btn,
+.uf .uf-note {
+  background: var(--mist);
+  border-radius: 14px;
+}
+.uf .uf-note {
+  margin: 15px 0;
+  padding: 12px;
+  font-size: 15px;
+  white-space: pre-line;
+}
+.uf .marked {
+  box-shadow: inset 0 -3px #64b197;
+}
+.uf .chosen {
+  background: var(--tone);
+  color: white;
+}
+.uf .uf-task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+}
+.uf-task img,
+.uf-task image {
+  width: 34px;
+  height: 34px;
+}
+.uf-task span,
+.uf-task .uf-action {
+  margin-left: auto;
+  font-size: 14px;
+}
+.uf .uf-back {
+  background: transparent;
+  text-align: left;
+  margin: 0;
+}
+.uf .uf-number {
+  background: #faf7f2;
+  padding: 14px;
+  border-radius: 14px;
+}

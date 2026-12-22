@@ -10,7 +10,7 @@
   "subpackages": [
     {
       "root": "pages/shelf",
-      "pages": ["shelf", "dictate"]
+      "pages": ["shelf", "dictate", "upper"]
     },
     {
       "root": "pages/grade3",

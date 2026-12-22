@@ -17,6 +17,7 @@ save(
   "shuffle",
   read("data").split("function chapter(")[0] + "module.exports=mixOptions;\n",
 );
+save("fortnight", read("fortnight"));
 save("daily", read("daily"));
 save("portrait", read("portrait"));
 save("living", read("living"));
@@ -53,6 +54,7 @@ for (const name of [
   "guides",
   "han-data",
   "han",
+  "revision",
 ])
   writeFileSync(
     new URL("../miniprogram/pages/shelf/" + name + ".js", import.meta.url),
