@@ -28,10 +28,10 @@
     <view class="line headline"><view class="heading">{{buddy.name}} <text class="muted">{{buddy.kind}}</text></view><text class="level">Lv.{{pet.level}} · {{pet.mood}}</text></view>
     <view class="line growth"><progress class="bar" stroke-width="8" border-radius="10" percent="{{pet.xp*100/30}}" backgroundColor="#e3e4f6" activeColor="{{buddy.tone}}"/><text>{{pet.xp}} / 30</text></view>
     <view class="friends"><view class="touch" bindtap="greet" data-id="pat">摸摸头</view><view class="touch" bindtap="greet" data-id="start">✦ 摘星星</view></view>
-    <view class="guide" wx:if="{{adopted}}">已认领 · {{buddy.name}} 是你的专属灵宠</view>
+    <view class="guide" wx:if="{{adopted}}">已认领 · {{buddy.name}} 是你的专属灵宠。家长可在家长中心更换。</view>
     <block wx:else>
       <view class="adoption" bindtap="adopt" data-id="{{buddy.id}}">认领{{buddy.name}} · {{buddy.kind}}</view>
-      <text class="muted">点下方画像预览主题。每人限选一只，确认后不能更换。</text>
+      <text class="muted">点下方画像预览主题。每人限选一只，认领后仅家长可更换。</text>
       <view class="pet-pick"><view wx:for="{{pets}}" wx:key="id" class="pet-item {{buddy.id===item.id?'chosen':''}}" data-id="{{item.id}}" bindtap="tryPet"><image class="portrait" mode="aspectFill" src="/art/{{item.id}}.jpg"/>{{item.name}}<view class="species">{{item.kind}}</view></view></view>
     </block>
     <view class="panel nest">

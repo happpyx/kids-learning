@@ -76,7 +76,7 @@ test("错误答案才进错题本，答过的题不重复计错", () => {
   assert.equal(C.entries(other)[0].times, 1);
 });
 
-test("八只灵宠可选，确认凤凰后不可更换", () => {
+test("八只灵宠可选，确认凤凰后不可重复认领", () => {
   const p = "preschool";
   assert.equal(new Set(C.pets.map((x) => x.id)).size, 8);
   assert.ok(C.choose(p, "phoenix"));
@@ -141,4 +141,29 @@ test("八款主题可预览，互动不扣分，正式绑定后不能再预览�
   C.preview(p, "rabbit");
   assert.equal(C.look(p).id, "tiger");
   assert.equal(C.choose(p, "lion"), false);
+});
+test("家长更换只替换一个档案的当前灵宠，拒绝失效确认和无效选择", () => {
+  const D = require("../miniprogram/utils/daily"),
+    p = "grade3";
+  cache.set("adopted-v1-" + p, JSON.stringify("lion"));
+  const before = new Map(cache);
+  const records = Array.from({ length: 4 }, (_, i) => ({
+    id: String(i),
+    profile: p,
+    day: "2026-09-0" + (i + 1),
+    type: "study",
+  }));
+  for (let i = 0; i < 3; i++) records.unshift(D.spend(records, p, "feed"));
+  const old = D.wallet(records, p);
+  assert.ok(old.level > 1);
+  assert.equal(C.replacePet(p, "lion", "lion"), false);
+  assert.equal(C.replacePet(p, "lion", "fake"), false);
+  assert.equal(C.replacePet("unbound", "lion", "rabbit"), false);
+  assert.equal(C.replacePet(p, "lion", "rabbit"), true);
+  assert.equal(C.replacePet(p, "lion", "deer"), false);
+  assert.equal(C.choose(p, "tiger"), false);
+  assert.equal(C.look(p).id, "rabbit");
+  before.set("adopted-v1-" + p, JSON.stringify("rabbit"));
+  assert.deepEqual(cache, before);
+  assert.deepEqual(D.wallet(records, p), old);
 });

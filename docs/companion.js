@@ -189,6 +189,21 @@ const Companion = (() => {
     bound(p) || pets.find((t) => t.id === read("pet-" + p, "")) || pets[0];
   const choose = (p, id) =>
     !bound(p) && pets.some((t) => t.id === id) && save("adopted-v1-" + p, id);
+  // Parent screens already require the family PIN. Replace only the binding,
+  // rejecting confirmations made against a different or outdated selection.
+  function replacePet(p, expected, id) {
+    const current = bound(p);
+    if (
+      !current ||
+      current.id !== expected ||
+      id === expected ||
+      !pets.some((b) => b.id === id)
+    )
+      return false;
+    if (!save("adopted-v1-" + p, id)) return false;
+    previews.delete(p);
+    return true;
+  }
   const entries = (p) => read("errors-v1-" + p, []);
   function miss(p, q, choice, day) {
     const rows = entries(p);
@@ -475,6 +490,7 @@ const Companion = (() => {
     pets,
     pet,
     choose,
+    replacePet,
     bound,
     entries,
     miss,

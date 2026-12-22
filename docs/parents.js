@@ -41,7 +41,7 @@ function parentPanel(child, rows) {
     "家长中心",
     `<section class="family">
  <button type="button" class="daily-guide backup">家庭备份与换机<span>加密文件 ›</span></button>
- <small>本机家庭概览 · 选择孩子调整任务</small>
+ <small>本机家庭概览 · 选择孩子管理灵宠和任务</small>
  ${reports.map((r) => `<button class="report" data-profile="${r.id}" aria-pressed="${child === r.id}"><b>${esc(r.name)} · ${r.grade}</b><strong>${r.today}</strong><small>${r.week}</small><small>${esc(r.studied)}</small><small>${esc(r.weak)}</small></button>`).join("")}
  <h3>待审核 · ${pending.length}</h3>
  ${
@@ -57,6 +57,7 @@ function parentPanel(child, rows) {
      )
      .join("") || "<small>暂无需要审核的记录</small>"
  }
+ <section class="pet-manager"></section>
  <form class="plan"><h3>${Family.grades[Family.grade(child, Daily.date())]} · 今日起生效</h3>
  <label>昵称<input name="nickname" maxlength="6" placeholder="${Family.grades[Family.grade(child, Daily.date())]}" value="${esc(plan.name)}"></label>
  <label>在读年级<select name="grade">${Family.grades.map((name, i) => `<option value="${i}" ${Family.grade(child, Daily.date()) === i ? "selected" : ""}>${name}</option>`).join("")}</select></label>
@@ -77,9 +78,58 @@ function parentPanel(child, rows) {
     (b) =>
       (b.onclick = () => {
         parentPanel(b.dataset.profile, rows);
-        sheet.querySelector(".plan").scrollIntoView();
+        sheet.querySelector(".pet-manager").scrollIntoView();
       }),
   );
+  const manager = sheet.querySelector(".pet-manager");
+  function renderPet(message = "") {
+    const current = Companion.bound(child);
+    const name = Daily.label(child);
+    manager.innerHTML =
+      `<h3>${esc(name)}的灵宠</h3>` +
+      (current
+        ? `
+    <div class="pet-current"><img src="art/${current.id}.jpg" alt=""><b>${current.name}<small>${current.kind}</small></b>
+    <button type="button" aria-expanded="false">更换灵宠</button></div>
+    <small role="status">${esc(message)}</small>
+    <div hidden class="pet-options"><small>选一只新伙伴替换当前灵宠。等级、成长值和积分全部保留。</small>
+    <div class="pet-grid">${Companion.pets
+      .filter((b) => b.id !== current.id)
+      .map(
+        (b) =>
+          `<button type="button" data-pet="${b.id}"><img src="art/${b.id}.jpg" alt="">${b.name}<small>${b.kind}</small></button>`,
+      )
+      .join("")}</div></div>`
+        : "<small>还没有认领灵宠。请先在「灵宠与积分」选择一只。</small>");
+    if (!current) return;
+    const trigger = manager.querySelector(".pet-current button"),
+      options = manager.querySelector(".pet-options");
+    trigger.onclick = () => {
+      options.hidden = !options.hidden;
+      trigger.setAttribute("aria-expanded", String(!options.hidden));
+      trigger.textContent = options.hidden ? "更换灵宠" : "收起";
+      if (!options.hidden) manager.scrollIntoView({ block: "nearest" });
+    };
+    options.onclick = (e) => {
+      const button = e.target.closest("[data-pet]");
+      if (!button || !manager.isConnected || !sheet.open) return;
+      const next = Companion.pets.find((b) => b.id === button.dataset.pet);
+      if (
+        !confirm(
+          `把${name}的灵宠从${current.name}换成${next.name}（${next.kind}）？只保留新伙伴，等级、成长值和积分不变。`,
+        )
+      )
+        return;
+      if (!Companion.replacePet(child, current.id, next.id))
+        return renderPet("更换未完成，请核对当前灵宠后重试。");
+      renderPet("已更换为" + next.name + "，等级、成长值和积分已保留。");
+      if (profile === child) {
+        notice = "";
+        home();
+      }
+    };
+  }
+  renderPet();
   const grades = sheet.querySelector('[name="grade"]');
   grades.onchange = () => {
     sheet.querySelector(".level-picker").style.display = [

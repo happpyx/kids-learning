@@ -31,6 +31,7 @@ Page({
     const data = F.dashboard(D, C, p, wx.getStorageSync(key) || []);
     this.setData({
       ...data,
+      ...this.petInfo(p),
       locked: false,
       profile: p,
       grade: F.grades[F.grade(p, D.date())],
@@ -39,6 +40,49 @@ Page({
       levels: ["三年级", "五年级"],
       levelIndex: D.level(p) === "grade5" ? 1 : 0,
       reports: data.reports.map((r) => ({ ...r, grade: r.grade })),
+    });
+  },
+  petInfo(p) {
+    const current = C.bound(p) || null;
+    return {
+      current,
+      childLabel: D.label(p),
+      alternatives: C.pets.filter((b) => b.id !== current?.id),
+      showPets: false,
+      skin: C.look(p).style,
+    };
+  },
+  togglePets() {
+    if (!this.data.locked && this.data.current)
+      this.setData({ showPets: !this.data.showPets });
+  },
+  swapPet(e) {
+    const { locked, profile, current, childLabel, alternatives, showPets } =
+      this.data;
+    if (locked || !current || !showPets) return;
+    const next = alternatives.find((b) => b.id === e.currentTarget.dataset.id);
+    if (!next) return;
+    wx.showModal({
+      title: "确认更换灵宠",
+      content: `把${childLabel}的灵宠从${current.name}换成${next.name}（${next.kind}）？只保留新伙伴，等级、成长值和积分不变。`,
+      confirmText: "确认更换",
+      success: (r) => {
+        if (
+          !r.confirm ||
+          this.gone ||
+          this.data.locked ||
+          profile !== this.data.profile
+        )
+          return;
+        const ok = C.replacePet(profile, current.id, next.id);
+        this.setData(this.petInfo(profile));
+        if (!ok) return warn("更换未完成，请重试");
+        wx.setNavigationBarColor?.({
+          frontColor: "#ffffff",
+          backgroundColor: next.tone,
+        });
+        wx.showToast({ title: "已更换为" + next.name });
+      },
     });
   },
   clearFile() {
@@ -114,7 +158,7 @@ Page({
   },
   select(e) {
     this.refresh(e.currentTarget.dataset.id);
-    wx.pageScrollTo({ selector: ".plan" });
+    wx.pageScrollTo({ selector: ".pet-manager" });
   },
   setGrade(e) {
     this.setData({ [e.currentTarget.dataset.field]: Number(e.detail.value) });

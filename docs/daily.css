@@ -1098,3 +1098,45 @@ body .primary:not(:disabled),
     width: min(40vw, 430px);
   }
 }
+.pet-current {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+.pet-current img,
+.pet-grid img {
+  width: 70px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+}
+.pet-current button {
+  background: var(--tone);
+  color: white;
+  border-radius: 14px;
+  padding: 12px;
+  margin-left: auto;
+}
+.pet-manager small {
+  display: block;
+  line-height: 1.55;
+  font-size: 13px;
+}
+.pet-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+.pet-grid button {
+  font-size: 15px;
+  background: var(--sky);
+  border-radius: 12px;
+  padding: 4px 4px 8px;
+}
+.pet-grid img {
+  width: 100%;
+  margin-bottom: 4px;
+}

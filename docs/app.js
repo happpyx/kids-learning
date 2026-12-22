@@ -237,7 +237,7 @@ function deck(m) {
   <div class="headline"><h2>${buddy.name} <span>${buddy.kind}</span></h2><b>Lv.${p.level} · ${p.mood}</b></div>
   <div class="growth"><progress max="30" value="${p.xp}" aria-label="成长值"></progress><small>${p.xp} / 30</small></div>
   <div class="friends"><button class="touch" data-do="pat">摸摸头</button><button class="touch" data-do="start">✦ 摘星星</button></div>
-  ${Companion.bound(profile) ? `<p class="guide">已认领 · ${buddy.name} 是你的专属灵宠</p>` : `<button class="adoption" data-do="adopt" data-id="${buddy.id}">认领${buddy.name} · ${buddy.kind}</button><small>点下方画像预览主题。每人限选一只，确认后不能更换。</small><div class="pet-pick">${Companion.pets.map((b) => `<button class="pet-item ${b.id === buddy.id ? "chosen" : ""}" aria-pressed="${b.id === buddy.id}" data-do="preview" data-id="${b.id}"><img class="portrait" alt="" src="art/${b.id}.jpg">${b.name}<small>${b.kind}</small></button>`).join("")}</div>`}
+  ${Companion.bound(profile) ? `<p class="guide">已认领 · ${buddy.name} 是你的专属灵宠。家长可在家长中心更换。</p>` : `<button class="adoption" data-do="adopt" data-id="${buddy.id}">认领${buddy.name} · ${buddy.kind}</button><small>点下方画像预览主题。每人限选一只，认领后仅家长可更换。</small><div class="pet-pick">${Companion.pets.map((b) => `<button class="pet-item ${b.id === buddy.id ? "chosen" : ""}" aria-pressed="${b.id === buddy.id}" data-do="preview" data-id="${b.id}"><img class="portrait" alt="" src="art/${b.id}.jpg">${b.name}<small>${b.kind}</small></button>`).join("")}</div>`}
   <div class="nest">
     <p aria-live="polite">${notice || "喂过 " + p.feeds + " 次灵果，陪玩 " + p.plays + " 次"}</p>
     <div class="care">${p.care.map((a) => `<button class="primary" data-do="care" data-id="${a.id}" ${!Companion.bound(profile) || p.balance < a.cost ? "disabled" : ""}>${icon(a.id === "feed" ? "apple" : "orb")}<b>${a.name}</b><small>${a.cost} 积分</small></button>`).join("")}</div>
@@ -495,7 +495,7 @@ document.addEventListener("click", async (e) => {
           escapeHTML(Daily.label(profile)) +
             " · 确认认领" +
             Companion.pets.find((t) => t.id === id).name +
-            "？每个孩子只能选一只，确认后无法更换。",
+            "？每个孩子只能选一只，认领后仅家长可更换。",
         )
       )
         return;

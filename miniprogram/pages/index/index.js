@@ -22,6 +22,8 @@ Page({
   },
   onShow() {
     const app = getApp();
+    if (this.data.buddy?.id !== Companion.look(this.data.profile).id)
+      this.setData({ notice: "" });
     this.refresh();
     if (app.finishStudy) {
       const title = app.finishStudy;
@@ -195,7 +197,8 @@ Page({
     wx.showModal({
       title: "确认认领" + Companion.pets.find((t) => t.id === id).name + "？",
       content:
-        Daily.label(profile) + "只能认领一只，确认后无法更换。等级和积分保留。",
+        Daily.label(profile) +
+        "只能认领一只，认领后仅家长可更换。等级和积分保留。",
       confirmText: "确认认领",
       success: (r) => {
         if (r.confirm && profile === this.data.profile) {
