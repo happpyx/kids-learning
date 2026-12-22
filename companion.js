@@ -15,7 +15,149 @@ const Companion = (() => {
       kind: "丹穴凤凰",
       alt: "小凤凰在晨曦中展开双翼",
     },
+    {
+      id: "tiger",
+      name: "团团",
+      kind: "竹林白虎",
+      alt: "白虎宝宝在竹林瀑布前晒太阳",
+    },
+    {
+      id: "rabbit",
+      name: "月芽",
+      kind: "月宫玉兔",
+      alt: "玉兔坐在月光下的紫藤花间",
+    },
+    {
+      id: "turtle",
+      name: "泡泡",
+      kind: "沧海灵龟",
+      alt: "灵龟在水晶宫前吐泡泡",
+    },
+    {
+      id: "lion",
+      name: "阿焰",
+      kind: "赤枫瑞狮",
+      alt: "瑞狮在红枫和灯笼下玩耍",
+    },
   ];
+  // Keep palettes and interactions identical across the web and WeChat clients.
+  const realms = {
+    evening: [
+      "青丘",
+      "#a44133",
+      "#ffe1cc",
+      "#fff7ee",
+      "#ffad64",
+      "✿",
+      "尾巴借你当小被子！",
+    ],
+    dragon: [
+      "碧水",
+      "#06685c",
+      "#c4f0e6",
+      "#effbf8",
+      "#55cbb8",
+      "❖",
+      "一起去溪边踩水吧！",
+    ],
+    deer: [
+      "星林",
+      "#405597",
+      "#dbe5ff",
+      "#f3f5ff",
+      "#eeb57c",
+      "✧",
+      "鹿角上挂了颗星星！",
+    ],
+    phoenix: [
+      "丹穴",
+      "#9c490b",
+      "#ffe6af",
+      "#fff9e9",
+      "#ff8852",
+      "☀",
+      "送你一根暖暖的羽毛！",
+    ],
+    tiger: [
+      "竹林",
+      "#346623",
+      "#d7f0c3",
+      "#f5fbed",
+      "#fff7ec",
+      "❀",
+      "嗷呜！我的爪垫软不软？",
+    ],
+    rabbit: [
+      "月宫",
+      "#724090",
+      "#eedcff",
+      "#faf3ff",
+      "#fff3fa",
+      "☾",
+      "嘘，听见月亮唱歌了吗？",
+    ],
+    turtle: [
+      "沧海",
+      "#066187",
+      "#c4ecfa",
+      "#eefaff",
+      "#65d6bd",
+      "○",
+      "咕噜咕噜，吹个泡泡！",
+    ],
+    lion: [
+      "赤枫",
+      "#a12239",
+      "#ffd6dc",
+      "#fff3f2",
+      "#ffa839",
+      "✦",
+      "摇摇鬃毛，舞个狮！",
+    ],
+  };
+  for (const b of pets) {
+    const [realm, tone, mist, sky, fur, symbol, hello] = realms[b.id];
+    Object.assign(b, {
+      realm,
+      tone,
+      sky,
+      symbol,
+      hello,
+      style: `--tone:${tone};--mist:${mist};--sky:${sky};--fur:${fur};`,
+    });
+  }
+  const previews = new Map();
+  function preview(p, id) {
+    if (!bound(p) && pets.some((b) => b.id === id)) previews.set(p, id);
+  }
+  function look(p) {
+    return bound(p) || pets.find((b) => b.id === previews.get(p)) || pet(p);
+  }
+  function response(b, action, previous = {}) {
+    const taps = (previous.taps || 0) + (action === "pat" ? 1 : 0);
+    const stars =
+      action === "star"
+        ? Math.min(3, (previous.stars || 0) + 1)
+        : action === "start"
+          ? 0
+          : -1;
+    const text =
+      action === "pat"
+        ? [b.hello, "再摸摸我的小脑袋！", "最喜欢和你一起学习啦！"][
+            (taps - 1) % 3
+          ]
+        : action === "feed"
+          ? "啊呜，灵果真甜！"
+          : action === "play"
+            ? "接住啦！再来一圈！"
+            : stars === 3
+              ? "三颗星集齐啦！送给你！"
+              : stars >= 0
+                ? "点亮星星　" + stars + " / 3"
+                : "点点我";
+    return { taps, stars, text, action, beat: previous.beat === 1 ? 2 : 1 };
+  }
+
   const platform = "https://basic.smartedu.cn/syncClassroom";
   const subjects = ["语文", "数学", "英语"];
   function read(key, initial) {
@@ -327,6 +469,9 @@ const Companion = (() => {
     academy,
     activeField,
     selectField,
+    preview,
+    look,
+    response,
     pets,
     pet,
     choose,

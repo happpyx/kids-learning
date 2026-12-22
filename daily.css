@@ -1037,3 +1037,64 @@ body:has(.world-pet) {
 .books .gate:last-child:nth-child(odd) {
   grid-column: 1/-1;
 }
+body[style],
+body[style]:has(.world) {
+  background: linear-gradient(var(--mist), var(--sky) 440px) fixed;
+  background-color: var(--sky);
+}
+.world .pet-item small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+}
+.world .fields button[aria-pressed="true"],
+.world .care button.primary,
+.filters button[aria-pressed="true"],
+body .primary:not(:disabled),
+.world .growth progress::-webkit-progress-value {
+  background: var(--tone);
+  color: white;
+}
+.world .study-tools button:nth-child(n),
+.world .dock button[aria-pressed="true"],
+.filters button,
+.study-bar,
+.soundbox,
+.guide,
+.world .extra {
+  background: var(--mist);
+  color: var(--tone);
+}
+.world .dock button[aria-pressed="true"] {
+  border-radius: 17px;
+}
+.habitat .greet:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -5px;
+}
+.world .habitat .greet:active,
+.world .habitat .star:active {
+  transform: none;
+}
+@media (min-width: 900px) {
+  .world .habitat {
+    align-self: start;
+    position: sticky;
+    top: 26px;
+    height: auto;
+    aspect-ratio: 1.42;
+    min-height: 0;
+  }
+}
+.world .pet-item {
+  scroll-margin-bottom: 100px;
+}
+@media (min-width: 900px) {
+  .skyline [data-do="parent"] {
+    margin-left: auto;
+    margin-right: 16px;
+  }
+  .world .dock {
+    width: min(40vw, 430px);
+  }
+}

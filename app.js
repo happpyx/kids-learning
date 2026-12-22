@@ -174,9 +174,47 @@ function icon(id) {
 }
 let tab = "daily",
   notice = "";
+function sprite(b, r) {
+  return `<span class="whisper ${r.action ? "talking" : ""}" aria-live="polite">${r.text}</span>
+  <span class="sprite ${b.id} beat${r.beat}" aria-hidden="true">
+    <span class="ear left"></span><span class="ear right"></span>
+    <span class="face"><span class="eyes"></span><span class="nose"></span></span>
+    <span class="paw left"></span><span class="paw right"></span>
+  </span>
+  ${r.action ? `<span class="spark beat${r.beat}">${r.action === "feed" ? "🍎" : r.action === "play" ? "⚽" : r.action === "pat" ? "♥" : b.symbol}</span>` : ""}`;
+}
+function scenery(b, art, alt, study) {
+  const image = b.id === "evening" ? art : b.id;
+  const r = Companion.response(b, "");
+  return `<section class="land habitat ${study ? "academy" : tab === "pet" ? "companion" : "mission"}">
+ <button class="greet" data-do="pat" aria-label="摸摸${b.name}"><img class="vista" alt="${b.id === "evening" ? alt : b.alt}" src="art/${image}.jpg"><span class="actor">${sprite(b, r)}</span></button>
+ <button class="star" data-do="star" aria-label="摘一颗星星" hidden>★</button>
+ </section>`;
+}
+function interact(action, sceneTap = false) {
+  const stage = root.querySelector(".habitat");
+  if (!stage) return;
+  if (
+    sceneTap &&
+    action === "pat" &&
+    stage.reaction?.stars >= 0 &&
+    stage.reaction.stars < 3
+  )
+    return;
+  const b = Companion.look(profile),
+    star = stage.querySelector(".star");
+  const r = (stage.reaction = Companion.response(b, action, stage.reaction));
+  stage.querySelector(".actor").innerHTML = sprite(b, r);
+  star.hidden = r.stars < 0 || r.stars >= 3;
+  star.className = "star spot" + r.stars;
+  if (!star.hidden) star.focus({ preventScroll: true });
+  else if (action === "star")
+    stage.querySelector(".greet").focus({ preventScroll: true });
+}
 function deck(m) {
   const p = m.pet,
-    buddy = Companion.pet(profile);
+    buddy = Companion.look(profile);
+  document.body.style.cssText = buddy.style;
   const study = tab === "study";
   const school = study && Companion.academy(m);
   const art = study
@@ -193,12 +231,13 @@ function deck(m) {
         ? "小九正在品尝灵果"
         : "小九在荷塘边追逐发光的蝴蝶"
       : "小九踏过青丘的花海，远处仙鹤飞过群山";
-  const scene = `<section class="land ${study ? "academy" : tab === "pet" ? "companion" : "mission"}"><img class="vista" alt="${tab === "pet" && buddy.id !== "evening" ? buddy.alt : alt}" src="art/${tab === "pet" && buddy.id !== "evening" ? buddy.id : art}.jpg"></section>`;
+  const scene = scenery(buddy, art, alt, study);
   if (tab === "pet")
     return `<div class="expanse">${scene}<section class="contents">
   <div class="headline"><h2>${buddy.name} <span>${buddy.kind}</span></h2><b>Lv.${p.level} · ${p.mood}</b></div>
   <div class="growth"><progress max="30" value="${p.xp}" aria-label="成长值"></progress><small>${p.xp} / 30</small></div>
-  ${Companion.bound(profile) ? `<p class="guide">已认领 · ${buddy.name} 是你的专属灵宠</p>` : `<div class="pet-pick">${Companion.pets.map((b) => `<button class="pet-item ${b.id === buddy.id ? "chosen" : ""}" aria-pressed="${b.id === buddy.id}" data-do="adopt" data-id="${b.id}"><img class="portrait" alt="" src="art/${b.id}.jpg">${b.kind}<br>认领${b.name}</button>`).join("")}</div><small>上方为预览。点选并确认后不能更换，保留等级和积分。</small>`}
+  <div class="friends"><button class="touch" data-do="pat">摸摸头</button><button class="touch" data-do="start">✦ 摘星星</button></div>
+  ${Companion.bound(profile) ? `<p class="guide">已认领 · ${buddy.name} 是你的专属灵宠</p>` : `<button class="adoption" data-do="adopt" data-id="${buddy.id}">认领${buddy.name} · ${buddy.kind}</button><small>点下方画像预览主题。每人限选一只，确认后不能更换。</small><div class="pet-pick">${Companion.pets.map((b) => `<button class="pet-item ${b.id === buddy.id ? "chosen" : ""}" aria-pressed="${b.id === buddy.id}" data-do="preview" data-id="${b.id}"><img class="portrait" alt="" src="art/${b.id}.jpg">${b.name}<small>${b.kind}</small></button>`).join("")}</div>`}
   <div class="nest">
     <p aria-live="polite">${notice || "喂过 " + p.feeds + " 次灵果，陪玩 " + p.plays + " 次"}</p>
     <div class="care">${p.care.map((a) => `<button class="primary" data-do="care" data-id="${a.id}" ${!Companion.bound(profile) || p.balance < a.cost ? "disabled" : ""}>${icon(a.id === "feed" ? "apple" : "orb")}<b>${a.name}</b><small>${a.cost} 积分</small></button>`).join("")}</div>
@@ -212,10 +251,10 @@ function deck(m) {
     ${p.ledger.map((r) => `<article><div>${escapeHTML(r.name)}<small>${r.day}</small></div><b>${r.delta}</b></article>`).join("") || `<p>完成第一项任务，就能给${buddy.name}换颗灵果。</p>`}</div>`;
   return `<div class="expanse">${scene}
     <section class="contents">
-    <div class="headline"><h2>${study ? "昆仑书院" : m.today ? "青丘历练" : "打卡回顾"}</h2>
+    <div class="headline"><h2>${study ? "昆仑书院" : m.today ? buddy.realm + "历练" : "打卡回顾"}</h2>
       ${!m.today ? '<button data-do="today">回到今天</button>' : study ? `<small>今日学习 ${m.completed} / ${m.goal} 次</small>` : `<div class="meter">${(m.total > 7 ? [] : m.rows).map((_, i) => `<i class="${i < m.count ? "lit" : ""}"></i>`).join("")}<b>${m.count} / ${m.total}</b></div>`}
     </div>
-    <p class="hint">${study ? "同项每天计一次，自主学习需家长审核" : m.total === 0 ? "今天没有安排打卡" : m.count === m.total ? "任务全部完成，小九为你喝彩！" : m.today ? "每项每天首次完成 +10 分，需审核的通过后发放" : "当天已完成 " + m.count + " / " + m.total + " 项"}</p>
+    <p class="hint">${study ? "同项每天计一次，自主学习需家长审核" : m.total === 0 ? "今天没有安排打卡" : m.count === m.total ? "任务全部完成，" + buddy.name + "为你喝彩！" : m.today ? "每项每天首次完成 +10 分，需审核的通过后发放" : "当天已完成 " + m.count + " / " + m.total + " 项"}</p>
     ${m.today && !study && m.revisit ? `<button class="daily-guide" data-do="revisit" data-id="${m.revisit}">${m.revisit} 有打卡待修改<span>去查看 ›</span></button>` : ""}
     ${m.today && Companion.due(profile, day) ? `<button class="daily-guide" data-do="shelf" data-id="errors">错题回顾 · 今天复习 ${Companion.due(profile, day)} 题<span>去订正 ›</span></button>` : ""}
     ${!study && m.today ? `<button class="daily-guide" data-do="lesson" data-id="${m.featured.id}">学习 ${m.completed}/${m.goal} · ${m.featured.name}<span>${m.completed >= m.goal ? "已达标" : "去学习"} ›</span></button>` : ""}
@@ -437,6 +476,18 @@ document.addEventListener("click", async (e) => {
       day = Daily.date();
       window.scrollTo(0, 0);
       break;
+    case "start":
+    case "star":
+    case "pat":
+      interact(action, el.classList.contains("greet"));
+      if (action !== "star" && el.closest(".friends"))
+        root.querySelector(".habitat").scrollIntoView({ block: "nearest" });
+      return;
+    case "preview":
+      Companion.preview(profile, id);
+      await home();
+      window.scrollTo(0, 0);
+      return;
     case "adopt":
       if (Companion.bound(profile)) break;
       if (
@@ -472,6 +523,10 @@ document.addEventListener("click", async (e) => {
         notice = Daily.care
           .find((a) => a.id === id)
           .message.replace("小九", Companion.pet(profile).name);
+        await home();
+        interact(id);
+        root.querySelector(".habitat")?.scrollIntoView({ block: "nearest" });
+        return;
       } catch (err) {
         notice = err.message;
       } finally {
