@@ -1,12 +1,22 @@
 function upperPage() {
-  const run = Revision.session(Companion, Daily, profile);
+  let run = Revision.session(Companion, Daily, profile);
   openPage("上册 · 15 天复习", '<div class="uf"></div>');
   const el = sheet.querySelector(".uf");
   let audio,
     posting = false;
-  sheet.cleanup = () => audio?.pause();
+  const rollover = setInterval(() => {
+    const v = run.state();
+    if (v.today !== Daily.date() && !v.round) {
+      run = Revision.session(Companion, Daily, profile);
+      draw();
+    }
+  }, 30000);
+  sheet.cleanup = () => {
+    clearInterval(rollover);
+    audio?.pause();
+  };
   const b = (act, label, id = "", cls = "") =>
-    `<button class="uf-btn ${cls}" data-uf="${act}" data-val="${id}">${label}</button>`;
+    `<button class="uf-btn ${cls}" ${act === "start" && run.state().upcoming ? "disabled" : ""} data-uf="${act}" data-val="${id}">${label}</button>`;
   function draw() {
     const {
       n,
@@ -17,20 +27,24 @@ function upperPage() {
       days,
       tasks,
       phase,
-      label,
+      childName,
+      selectedDate,
+      upcoming,
+      ended,
+      range,
       settings,
-      end,
+
       day: todayIndex,
       stats,
     } = run.state();
     let html = "";
     if (!r) {
-      html = `<section class="uf-top"><div class="uf-meta">${safe(label)} · 上册　${settings.light ? "轻量练习" : "基础巩固"}</div>
- <div class="uf-title">第 ${n} 天 · ${phase}</div>
- <div class="uf-meta">${settings.start ? "今天第 " + todayIndex + " 天 · 计划至 " + end : "首次答题开始计时 · 可选日期补练"}</div>
+      html = `<section class="uf-top"><div class="uf-meta">${safe(childName)} · 上册　${settings.light ? "轻量练习" : "基础巩固"}</div>
+ <div class="uf-title">${upcoming ? "预览 · " : ""}第 ${n} 天 · ${phase}</div>
+ <div class="uf-meta">${range}<br>${upcoming ? "周六开始 · 仅可预览" : ended ? "计划已结束 · 可补练" : "今天第 " + todayIndex + " 天"}</div>
  <div class="uf-grid">${days.map((x) => b("day", x.count === 3 ? "✓ " + x.n : x.n, x.n, (x.n === n ? "chosen " : "") + (x.count ? "marked" : ""))).join("")}</div></section>
- <div class="uf-caption">三科任务　·　${n === 13 ? "交卷后统一解析" : "答错后隔 1、3、7 天复习"}</div>
- ${tasks.map((t, i) => b("start", `<img src="art/${["learn-writing", "learn-oral", "dictation"][i]}.svg" alt=""><b>${t.subject}</b><span>${t.saved ? "接着做" : t.score ? t.score.ok + "/" + t.score.total + " 正确 · 再练" : "开始练习"}　›</span>`, t.subject, "uf-task")).join("")}
+ <div class="uf-caption">${selectedDate} · ${n === 13 ? "交卷后统一解析" : "答错后隔 1、3、7 天复习"}</div>
+ ${tasks.map((t, i) => b("start", `<img src="art/${["learn-writing", "learn-oral", "dictation"][i]}.svg" alt=""><b>${t.subject}</b><span>${upcoming ? "尚未开始" : t.saved ? "接着做" : t.score ? t.score.ok + "/" + t.score.total + " 正确 · 再练" : "开始练习"}${upcoming ? "" : "　›"}</span>`, t.subject, "uf-task")).join("")}
  <section class="uf-card"><b>复习足迹 · 各天最佳成绩</b>${stats.map((t) => `<div class="uf-meta">${safe(t.line)}</div>`).join("")}</section>`;
     } else {
       html =
