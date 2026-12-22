@@ -4,3 +4,5 @@
 .entry-form input{width:100%;padding:10px 12px;border-radius:12px;background:#f7f7f8;margin:10px 0;box-sizing:border-box}
 .entry-form .photo{width:100%;height:38vh;background:#f7f7f8;border-radius:14px}
 .entry-form button[type=primary]{width:100%;background:var(--tone);border-radius:14px}
+.school-page button[type=primary][disabled]{background:#e3e0df;color:#716967}
+.school-page button[type=primary]{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:1}

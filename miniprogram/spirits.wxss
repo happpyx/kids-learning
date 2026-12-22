@@ -203,18 +203,9 @@
 }
 
 /* 每日历练任务簿 */
-.book-progress,.square-entry,.study-link,.square-icon{
+.square-entry,.square-icon{
  display:flex;align-items:center;
 }
-.book-track{flex:1;background:#422b181a;height:8px;border-radius:8px;overflow:hidden}
-.book-fill{height:100%;background:var(--tone);border-radius:8px}
-.day-earned{font-size:14px;color:var(--tone);font-weight:700}
-.chest{width:23px;height:17px;box-sizing:border-box;position:relative;border-radius:6px 6px 4px 4px;border:2px solid #9f562a;background:linear-gradient(#ffbd47 37%,#9f562a 38%,#9f562a 53%,#dc632a 54%);box-shadow:inset 3px 0 #ffe398,inset -3px 0 #ffbb45}
-.latch{position:absolute;top:4px;left:7px;width:5px;height:6px;background:#ffe67f;border-radius:2px;box-shadow:0 0 0 1px #995130}
-.full .chest{box-shadow:0 0 0 4px #ffe79a,0 0 14px #ffac1d;transform:rotate(-8deg)}
-.world .study-link{gap:7px;justify-content:flex-start;padding:8px 12px;font-weight:650;font-size:14px;margin:9px 0;border-radius:14px;min-height:48px;box-sizing:border-box}
-.study-link .study-symbol,.world .study-link .badge{width:24px;height:24px;padding:0;border-radius:0;flex:none}
-.study-go,.study-link span{margin-left:auto;white-space:nowrap}
 .task-squares{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 8px}
 .square-entry{min-width:0;min-height:44px;gap:8px;justify-content:flex-start;text-align:center;padding:0;flex-direction:column;font-size:14px;font-weight:600;line-height:20px}
 .square-entry:disabled{opacity:1}
@@ -226,14 +217,6 @@
 .kind-extra .square-icon{background:#fff3d8}
 .square-copy{min-width:0;max-width:100%;text-wrap:balance;overflow-wrap:anywhere;word-break:break-word}
 .task-empty{text-align:center;font-size:14px;color:#706d68;padding:28px 0}
-.book-gain{position:absolute;bottom:0;left:-8px;color:var(--tone);background:#fff4c9;font-size:14px;font-weight:700;border-radius:14px;padding:2px 7px;white-space:nowrap;opacity:0;animation:bookReward 1.1s ease-out}
-@keyframes bookReward{
-  0%{opacity:0;transform:translate(-54px,15px) scale(.75)}
-  25%{opacity:1}
-  75%{opacity:1;transform:translate(0,-22px) scale(1)}
-  100%{opacity:0;transform:translate(0,-32px)}
-}
-@media(prefers-reduced-motion:reduce){.book-gain{animation:none}}
 /* 每日打卡，统一网页与小程序的触控区域和状态 */
 .world.world-daily{--sub:#605c60;--ink:#302a30;font-variant-numeric:tabular-nums}
 .world-daily .skyline{gap:8px;justify-content:flex-start;min-height:44px}
@@ -255,17 +238,16 @@
 .world-daily .whisper{border-radius:14px 14px 4px 14px;padding:6px 12px}
 .world-daily .meter,.world-daily .meter b{font-size:14px;font-weight:600;color:var(--tone)}
 .world-daily .hint,.world-daily .muted.hint{margin:4px 0 0;line-height:18px;color:var(--sub);font-size:12px}
-.world-daily .book-progress{gap:8px;margin:4px 0;min-height:20px}
 .world-daily .daily-guide{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;min-height:48px;padding:8px 12px;border-radius:14px;box-sizing:border-box;margin:12px 0 0}
-.world-daily .study-link{justify-content:flex-start;color:var(--tone)}
-.world-daily .study-link .study-brief{font-size:13px;font-weight:500;min-width:0;color:var(--tone);overflow-wrap:anywhere}
-.study-link strong,.study-go{white-space:nowrap}
 .book-paper{margin-top:12px}
 .task-volume{background:#fff;border-radius:20px;padding:20px 16px 24px}
-.task-note{margin-top:-5px;font-size:12px;line-height:18px;color:#74717a;font-weight:400;white-space:nowrap}
-.is-done .task-note{color:#107152;font-weight:600}
-.is-done .task-note::before{content:"✓";margin-right:3px}
-.is-pending .task-note,.needs-edit .task-note{padding:0 5px;border-radius:6px;background:#fff3d6;color:#834810;font-weight:600}
+.status-dot{position:absolute;right:-5px;top:-5px;width:18px;height:18px;box-sizing:border-box;border:2px solid #fff;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.6px #a9b2bd}
+.is-done .status-dot,.is-pending .status-dot,.needs-edit .status-dot{box-shadow:none;background:#148260}
+.is-done .status-dot::before{content:"";position:absolute;left:5px;top:2px;width:3px;height:7px;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.is-pending .status-dot{background:#d88a10}
+.is-pending .status-dot::before{content:"";position:absolute;left:6px;top:3px;width:3px;height:4px;border-left:1.6px solid white;border-bottom:1.6px solid white}
+.needs-edit .status-dot{background:#ce452e}
+.needs-edit .status-dot::before{content:"!";position:absolute;inset:0;color:white;font-size:12px;font-weight:800;line-height:14px;text-align:center;border:0;transform:none;width:auto;height:auto}
 .world-daily .square-entry:active{opacity:.7}
 @media(max-width:380px){
  .world-daily .when{font-size:12px}
@@ -278,10 +260,7 @@
 @media(max-width:350px){
  .world-daily .calendar-mark{display:none}
  .world-daily .skyline{gap:4px}
- .world-daily .study-link{gap:5px;font-size:13px;padding:8px}
- .world-daily .study-brief{font-size:12px}
 }
-.task-volume .needs-edit .task-note{background:#ffebe6;color:#982e1b}
 
 @media(max-width:480px){
  .world-daily .long-profiles{flex-wrap:wrap;gap:0}
@@ -314,3 +293,18 @@
 .work-title{display:block;font-size:14px;margin-top:18px}
 .clear-photo{display:block;margin:8px auto 0;color:#9c392a;font-size:14px;padding:8px;text-align:center}
 @media(max-width:350px){.work-subjects button,.work-choice{font-size:12px}.work-block{padding:16px 12px}}
+.work-actions .snap,.work-actions .album{margin:0;padding:0;border:0}
+.work-privacy,.empty-work{color:#706970;font-size:12px;text-align:center;line-height:20px}
+.work-privacy{margin-top:14px}
+.empty-work{padding:24px 8px;background:#f8f7f6;border-radius:14px;margin-top:14px}
+.work-group{margin-top:16px}
+.group-title{font-size:14px;font-weight:600;margin-bottom:10px;overflow-wrap:anywhere}
+.work-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+.paper{min-width:0;background:#f7f7f8;border-radius:13px;overflow:hidden}
+.paper-preview{display:block;width:100%;position:relative;padding:0}
+.paper-preview img,.paper-preview image{width:100%;height:135px;object-fit:cover;display:block}
+.paper-number,.paper-preview span{position:absolute;bottom:6px;left:6px;border-radius:9px;background:#192130cc;color:white;font-size:12px;padding:2px 8px}
+.paper-actions{display:flex}
+.paper-actions button,.paper-actions text{display:block;flex:1;min-height:44px;line-height:44px;font-size:14px;color:#365465;text-align:center;padding:0}
+.paper-actions button:last-child,.paper-actions text:last-child{color:#a33724}
+.camera-tools{margin-top:12px}

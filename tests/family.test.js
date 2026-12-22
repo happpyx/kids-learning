@@ -228,3 +228,36 @@ test("两行入口逐页显示，作业优先选择尚未提交的必交科目",
   assert.equal(hw.subjects[1].status, "待审核");
   assert.equal(D.schoolwork(p, day, rows, rows[0]).suffix, "练习册");
 });
+
+test("多科多页统一提交，退回后只替换原页，所有页面通过才计一次分", () => {
+  F.configure(p, day, {
+    text: "",
+    goal: 1,
+    schedule: 0,
+    hidden: [],
+    review: ["homework"],
+    homework: ["数学", "英语"],
+    name: "",
+  });
+  const work = D.schoolwork(p, day, []);
+  assert.throws(() => D.schoolBatch(p, day, work), /照片|拍照/);
+  work.subjects[1].photos.push("math1", "math2");
+  work.subjects[1].suffix = "练习册";
+  work.subjects[2].photos.push("english1");
+  const batch = D.schoolBatch(p, day, work);
+  assert.deepEqual(
+    batch.map((r) => r.title),
+    ["数学 练习册 第1页", "数学 练习册 第2页", "英语"],
+  );
+  assert.equal(new Set(batch.map((r) => r.id)).size, 3);
+  const rows = batch.map((r, i) => F.decide(r, i !== 1, "请重拍"));
+  assert.equal(D.wallet(rows, p).earned, 0);
+  const revision = D.schoolwork(p, day, rows, rows[1]);
+  revision.subjects[1].photos[0] = "better";
+  const [updated] = D.schoolBatch(p, day, revision, rows[1]);
+  assert.equal(updated.id, rows[1].id);
+  assert.equal(updated.photo, "better");
+  assert.equal(updated.status, "pending");
+  rows[1] = F.decide(updated, true, "");
+  assert.equal(D.wallet(rows, p).earned, 10);
+});

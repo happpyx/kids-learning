@@ -42,8 +42,12 @@ Page({
     this.setData({
       task: { ...task, extra },
       work,
-      subject: work?.subject || "",
-      suffix: work?.suffix || "",
+      selected: work
+        ? work.subjects.findIndex((s) => s.name === work.subject)
+        : 0,
+      photoCount: previous?.photo ? 1 : 0,
+      subjectCount: previous?.photo ? 1 : 0,
+      camera: false,
       body: previous?.body || "",
       source: previous?.source || "",
       note: previous?.note || "",
@@ -68,43 +72,201 @@ Page({
       wx.navigateBack();
     }
   },
+  selectSubject(e) {
+    if (this.data.busy || this.snapping) return;
+    this.setData({ selected: e.currentTarget.dataset.index, camera: false });
+  },
+  nameWork(e) {
+    this.setData({
+      ["work.subjects[" + this.data.selected + "].suffix"]: e.detail.value,
+    });
+  },
+  updatePhotos(index, photos) {
+    const groups = this.data.work.subjects.map((s, i) =>
+      i === index ? { ...s, photos } : s,
+    );
+    this.setData({
+      work: { ...this.data.work, subjects: groups },
+      photoCount: groups.reduce((n, s) => n + s.photos.length, 0),
+      subjectCount: groups.filter((s) => s.photos.length).length,
+    });
+  },
+  removePage(e) {
+    if (this.data.busy || this.snapping) return;
+    const { group, index } = e.currentTarget.dataset;
+    this.stopCamera();
+    this.updatePhotos(
+      group,
+      this.data.work.subjects[group].photos.filter((_, i) => i !== index),
+    );
+  },
+  previewWork(e) {
+    const { group, index } = e.currentTarget.dataset;
+    const urls = this.data.work.subjects[group].photos;
+    wx.previewImage({ urls, current: urls[index] });
+  },
+  openCamera(e) {
+    if (this.data.singleCamera) return this.pick(e);
+    if (this.data.busy || this.snapping) return;
+    const { group, index } = e.currentTarget.dataset;
+    this.replaceIndex = index;
+    this.setData(
+      {
+        camera: true,
+        selected: group ?? this.data.selected,
+        retake: index != null,
+      },
+      () => wx.pageScrollTo({ selector: ".camera-tools", duration: 100 }),
+    );
+  },
+  stopCamera() {
+    this.replaceIndex = null;
+    this.setData({ camera: false });
+  },
+  cameraError() {
+    if (!this.data.camera) return;
+    this.setData({ camera: false, singleCamera: true });
+    warn("请使用单张拍照或从相册多选");
+  },
+  capture() {
+    if (this.snapping || !this.data.camera) return;
+    const group = this.data.selected,
+      index = this.replaceIndex;
+    this.snapping = true;
+    wx.createCameraContext().takePhoto({
+      quality: "high",
+      success: (r) => {
+        if (!this.data.camera) return;
+        this.addPhotos(group, index, [r.tempImagePath]);
+        if (index != null) this.stopCamera();
+      },
+      fail: () => warn("拍照失败，请重试"),
+      complete: () => {
+        this.snapping = false;
+      },
+    });
+  },
+  addPhotos(group, index, files) {
+    const photos = this.data.work.subjects[group].photos.slice();
+    if (index != null) photos[index] = files[0];
+    else photos.push(...files);
+    this.updatePhotos(group, photos);
+  },
   type(e) {
     this.setData({ [e.currentTarget.dataset.field]: e.detail.value });
   },
   choose(e) {
     this.setData({
-      [this.data.work ? "subject" : "title"]: e.currentTarget.dataset.value,
+      title: e.currentTarget.dataset.value,
     });
   },
   pick(e) {
+    if (this.data.busy || this.snapping) return;
+    const {
+      group = this.data.selected,
+      index,
+      source,
+    } = e?.currentTarget.dataset || {};
+    if (this.data.work) this.stopCamera();
     wx.chooseMedia({
-      count: 1,
+      count: this.data.work && source === "album" ? 9 : 1,
       mediaType: ["image"],
       sourceType: e?.currentTarget.dataset.source
         ? [e.currentTarget.dataset.source]
         : ["camera", "album"],
       sizeType: ["compressed"],
-      success: (res) => this.setData({ photo: res.tempFiles[0].tempFilePath }),
+      success: (res) =>
+        this.data.work
+          ? this.addPhotos(
+              group,
+              index,
+              res.tempFiles.map((f) => f.tempFilePath),
+            )
+          : this.setData({ photo: res.tempFiles[0].tempFilePath }),
       fail: (err) => {
         if (!err.errMsg.includes("cancel"))
           warn("无法选择照片，请检查相机和相册权限");
       },
     });
   },
+  saveWork() {
+    const { profile, day, work } = this.data;
+    let batch;
+    try {
+      batch = Daily.schoolBatch(
+        profile,
+        this.previous?.day || day,
+        work,
+        this.previous,
+      );
+    } catch (err) {
+      return warn(err.message);
+    }
+    this.setData({ busy: true });
+    const saved = [];
+    const remove = (path) => fs.unlink({ filePath: path, fail() {} });
+    const fail = () => {
+      saved.forEach(remove);
+      this.setData({ busy: false });
+      warn("未提交，请检查存储空间后重试");
+    };
+    const next = (i) => {
+      if (i < batch.length) {
+        const row = batch[i];
+        if (row.photo === this.previous?.photo) return next(i + 1);
+        return fs.saveFile({
+          tempFilePath: row.photo,
+          success: (r) => {
+            saved.push(r.savedFilePath);
+            row.photo = r.savedFilePath;
+            next(i + 1);
+          },
+          fail,
+        });
+      }
+      try {
+        const rows = wx.getStorageSync(key) || [];
+        if (
+          this.previous &&
+          !rows.some(
+            (r) =>
+              r.id === this.previous.id &&
+              r.profile === profile &&
+              r.status === "returned",
+          )
+        )
+          throw Error("记录已变更");
+        wx.setStorageSync(key, [
+          ...batch,
+          ...rows.filter((r) => r.id !== this.previous?.id),
+        ]);
+      } catch {
+        return fail();
+      }
+      if (
+        this.previous?.photo &&
+        !batch.some((r) => r.photo === this.previous.photo)
+      )
+        remove(this.previous.photo);
+      this.setData({ busy: false });
+      this.close();
+      wx.showToast({
+        title: batch.some((r) => r.status) ? "等待家长审核" : "作业已提交",
+      });
+    };
+    next(0);
+  },
   save() {
     const { profile, day, task, title, minutes, photo, busy } = this.data;
     if (busy) return;
+    if (this.data.work) return this.saveWork();
     let entry;
     try {
       entry = Daily.record(
         profile,
         this.previous?.day || day,
         task.id,
-        this.data.work
-          ? [this.data.subject, this.data.suffix.trim()]
-              .filter(Boolean)
-              .join(" ")
-          : title,
+        title,
         minutes,
         photo,
         this.data.body,
