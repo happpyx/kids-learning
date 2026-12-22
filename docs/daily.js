@@ -299,7 +299,11 @@ const Daily = (() => {
   function studySubject(r) {
     if (r.english || r.eba) return "英语";
     const id = r.courseId || "";
-    if (id.startsWith("clip-") || id.startsWith("buds-"))
+    if (
+      id.startsWith("clip-") ||
+      id.startsWith("buds-") ||
+      id.startsWith("lab-")
+    )
       return r.title.split(" · ")[0];
     if (["math", "math5", "count", "read", "formula"].includes(id))
       return "数学";

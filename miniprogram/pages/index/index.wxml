@@ -100,6 +100,7 @@
           <view wx:if="{{school.next.percent}}" class="watch-track"><view class="watch-fill" style="width:{{school.next.percent}}%"></view></view>
         </view><text class="begin-course">{{school.next.cta}} ›</text>
       </view>
+      <view class="unit-note" wx:if="{{today && school.unitTitle}}">跟读 · 听写 · 磨耳朵<picker range="{{school.unitTitles}}" value="{{school.unitIndex}}" bindchange="selectUnit">{{school.unitTitle}} ▾</picker></view>
       <view class="task-squares">
         <view wx:for="{{school.links}}" wx:key="id" class="square-entry kind-{{item.kind}} {{item.done?'is-done':''}}" data-id="{{item.id}}" data-action="{{item.action}}" bindtap="studyGo" aria-role="button">
           <view class="square-icon"><image class="symbol" src="/art/{{item.icon}}.png"/><view wx:if="{{item.done}}" class="status-dot"></view></view>{{item.name}}

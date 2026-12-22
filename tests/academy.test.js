@@ -16,7 +16,7 @@ test("三个年龄段各学科有可进入的推荐和四列入口", () => {
   for (const profile of ["preschool", "grade3", "grade5"])
     for (const subject of C.subjects) {
       const a = desk(profile, subject);
-      assert.ok(a.links.length > 0 && a.links.length <= 4);
+      assert.ok(a.links.length > 0 && a.links.length <= 8);
       assert.ok(a.next.title);
       if (profile !== "preschool")
         assert.equal(

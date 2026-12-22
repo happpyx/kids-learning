@@ -34,10 +34,13 @@
  </block>
  <view class="challenge {{q.pic?'buds':''}}">
  <view class="r-line"><text class="r-bold">{{errors?'再试一次':kids?q.topic:'随堂练习'}}</text><text class="r-meta">{{errors?progress:(pos+1)+' / '+total}}</text></view>
- <block wx:if="{{kids||q.pic}}"><view class="r-pic">{{q.pic}}</view><view class="r-note">{{q.guide}}</view></block>
+ <view wx:if="{{lab}}" class="lab-track"><view style="width:{{(pos+(correct?1:0))*100/total}}%"></view></view>
+ <view wx:if="{{q.pic}}" class="r-pic">{{q.pic}}</view>
+ <view wx:if="{{q.material||(q.pic&&q.guide)}}" class="lab-text">{{q.material||q.guide}}</view>
  <view class="worked">{{q.stem}}</view>
  <view wx:if="{{q.sound||q.audio>=0}}" class="r-link" bindtap="wordReplay">▶ 听一听</view>
- <view wx:for="{{q.options}}" wx:key="*this" data-id="{{index}}" class="bookopt {{pick===-1?'':index===q.answer?'right':index===pick?'wrong':''}}" bindtap="attempt"><text class="r-letter">{{pick>=0&&index===q.answer?'✓':index===pick?'×':index+1}}</text>{{item}}</view>
+ <view wx:if="{{q.numeric}}" class="lab-calc"><view class="lab-value"><input type="digit" maxlength="12" value="{{typed}}" placeholder="填写答案" disabled="{{pick>=0}}" bindinput="numberInput" bindconfirm="checkNumber"/><text>{{q.unit}}</text></view><view wx:if="{{pick===-1}}" class="r-main" bindtap="checkNumber">核对答案</view></view>
+ <block wx:else><view wx:for="{{q.options}}" wx:key="*this" data-id="{{index}}" class="bookopt {{pick===-1?'':index===q.answer?'right':index===pick?'wrong':''}}" bindtap="attempt"><text class="r-letter">{{pick>=0&&index===q.answer?'✓':index===pick?'×':index+1}}</text>{{item}}</view></block>
  <block wx:if="{{pick>=0}}">
   <view class="explain {{correct?'good':''}}"><text class="r-bold">{{note}} · {{q.options[q.answer]}}</text>{{q.why}}</view>
   <view wx:if="{{ready}}" class="r-main" bindtap="save">{{label}}</view>

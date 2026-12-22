@@ -367,6 +367,16 @@ function deck(m) {
     </section>
     <div id="task-book" class="book-paper">${book}</div></div>`;
 }
+root.addEventListener("change", (e) => {
+  if (e.target.id !== "unit-picker") return;
+  Companion.chooseUnit(
+    profile,
+    Daily.level(profile),
+    Daily.date(),
+    Number(e.target.value),
+  );
+  home();
+});
 let focusStudy = false;
 async function home() {
   if (shelf.blob) {
@@ -931,7 +941,7 @@ document.addEventListener("click", async (e) => {
       voice.play().catch(() => (el.textContent = "播放失败，点此重试"));
       return;
     case "wordReplay":
-      if (!/^w-[A-Za-z]+$/.test(id)) return;
+      if (!/^(w-[A-Za-z]+|kid-[a-z0-9]+)$/.test(id)) return;
       voice?.pause();
       voice = new Audio("speech/" + id + ".mp3");
       voice.play().catch(() => (el.textContent = "播放失败，点此重试"));

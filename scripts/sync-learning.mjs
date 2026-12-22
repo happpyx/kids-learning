@@ -37,7 +37,7 @@ save("arithmetic", read("arithmetic"));
 save("print-model", read("print-model"));
 save("trail", read("trail"));
 
-for (const name of ["times", "workshop"])
+for (const name of ["times", "workshop", "pathways"])
   writeFileSync(
     new URL("../miniprogram/pages/shelf/" + name + ".js", import.meta.url),
     read(name),

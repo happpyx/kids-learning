@@ -295,3 +295,59 @@
   line-height: 46px;
   width: 100%;
 }
+.lab-track {
+  height: 6px;
+  margin: 12px 0 20px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--mist);
+}
+.lab-track > div,
+.lab-track > view {
+  height: 100%;
+  background: var(--tone);
+  border-radius: 6px;
+  transition: width 0.24s ease;
+}
+.lab-text {
+  margin: 14px 0;
+  background: var(--sky);
+  color: #413741;
+  border-radius: 15px;
+  padding: 15px 17px;
+  line-height: 1.9;
+  font-size: 17px;
+}
+.lab-value {
+  margin: 20px 0 8px;
+  display: flex;
+  align-items: center;
+  background: var(--sky);
+  gap: 12px;
+  padding: 14px;
+  border-radius: 15px;
+  border: 1px solid var(--mist);
+  color: var(--tone);
+}
+.lab-value input {
+  font-size: 21px;
+  height: 35px;
+  line-height: 35px;
+  width: 0;
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  color: inherit;
+}
+.lab-value input:focus {
+  outline-color: var(--tone);
+}
+.reader .buds .r-pic {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-size: 32px;
+}
+.reader .buds .bookopt {
+  font-size: 22px;
+}

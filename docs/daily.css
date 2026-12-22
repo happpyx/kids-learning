@@ -1028,7 +1028,7 @@ body:has(.world-pet) {
 }
 body[style],
 body[style]:has(.world) {
-  background: linear-gradient(var(--mist), var(--sky) 440px) fixed;
+  background: linear-gradient(var(--mist), var(--sky) 440px) fixed no-repeat var(--sky);
   background-color: var(--sky);
 }
 .world .pet-item small {
@@ -1245,10 +1245,10 @@ body:has(.assignment),#sheet:has(.assignment){background:linear-gradient(var(--m
 .g3-page .answer-opt{width:100%;text-align:left;min-height:49px;font-size:16px;opacity:1}
 .g3-page .action-btn{width:100%;border-radius:15px}
 #screen .g3-page .hall-paint{height:105px}
-body[style]:has(.reader){background:linear-gradient(var(--mist),var(--sky) 440px)}
+body[style]:has(.reader){background:linear-gradient(var(--mist),var(--sky) 440px) no-repeat var(--sky)}
 .reader .chip{border:none}
 #screen:has(.g3-page){background:transparent}
-body[style]:has(.g3-page){background:linear-gradient(var(--mist),var(--sky) 440px)}
+body[style]:has(.g3-page){background:linear-gradient(var(--mist),var(--sky) 440px) no-repeat var(--sky)}
 #screen:has(.g3-page) .practice-top button{color:var(--tone)}
 #screen:has(.g3-page) .practice-top{color:#322d38}
 #screen:has(.reader){padding-top:14px}

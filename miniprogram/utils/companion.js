@@ -1191,6 +1191,12 @@ const Companion = (() => {
       : read(bookmarkKey(p, level, q.subject) + "-" + q.clip, null);
   }
   function openClip(profile, level, q) {
+    if (q.subject === "英语") {
+      const E = typeof module === "undefined" ? English : require("./english");
+      const D = typeof module === "undefined" ? Daily : require("./daily");
+      const link = E.related(q);
+      if (link) chooseUnit(profile, level, D.date(), link.index);
+    }
     const previous = bookmark(profile, level, q.subject);
     const key = bookmarkKey(profile, level, q.subject);
     if (
@@ -1294,8 +1300,25 @@ const Companion = (() => {
   }
   // Persist positions only; question content always comes from the local bank.
   const activityKey = (p, level, id) =>
-    "lesson-draft-" + p + "-" + level + "-" + id;
+    "lesson-draft-" +
+    p +
+    "-" +
+    level +
+    "-" +
+    id +
+    (id === "lab-unit"
+      ? "-" +
+        unitIndex(
+          p,
+          level,
+          (typeof module === "undefined" ? Daily : require("./daily")).date(),
+        )
+      : "");
   function clearActivity(p, level, id) {
+    if (id.startsWith("lab-")) {
+      const k = "round-" + p + "-" + level + "-" + id;
+      save(k, read(k, 0) + 1);
+    }
     if (!id.startsWith("clip-")) save(activityKey(p, level, id), null);
   }
   function saveActivity(p, level, s) {
@@ -1503,6 +1526,58 @@ const Companion = (() => {
     if (todo.length && !todo.some((x) => x.subject === current))
       selectField(m.profile, todo[0].subject);
   }
+  function chooseUnit(p, level, day, index) {
+    save("unit-" + p + "-" + level, {
+      index,
+      anchor: anchor(p, level, "英语", day)?.clip || "",
+    });
+  }
+  function unitIndex(p, level, day) {
+    const start = anchor(p, level, "英语", day);
+    const selected = read("unit-" + p + "-" + level, null);
+    if (
+      selected?.anchor === (start?.clip || "") &&
+      Number.isInteger(selected.index) &&
+      selected.index >= 0 &&
+      selected.index < 38
+    )
+      return selected.index;
+    const last = bookmark(p, level, "英语");
+    const q =
+      start ||
+      Chapters.find((x) => x.profile === level && x.clip === last?.clip);
+    const E = typeof module === "undefined" ? English : require("./english");
+    return q ? (E.related(q)?.index ?? 14) : 14;
+  }
+  const labs = {
+    words: ["字词积累", "leaf", "house"],
+    poetry: ["古诗赏读", "study", "homework"],
+    reading: ["阅读理解", "learn-reading", "quote"],
+    writing: ["表达训练", "learn-writing", "diary"],
+    oral: ["每日口算", "learn-oral", "house"],
+    units: ["单位换算", "learn-units", "quote"],
+    shape: ["图形天地", "learn-shape", "homework"],
+    solve: ["应用题", "learn-solve", "diary"],
+    unit: ["单元检测", "learn-unit", "quote"],
+    story: ["听故事", "orb", "house"],
+    play: ["森林数趣", "leaf", "diary"],
+    sounds: ["听音寻宝", "pet", "house"],
+  };
+  function labList(level, subject) {
+    const ids = (
+      level === "preschool"
+        ? { 语文: ["story"], 数学: ["play"], 英语: ["sounds"] }
+        : {
+            语文: ["words", "poetry", "reading", "writing"],
+            数学: ["oral", "units", "shape", "solve"],
+            英语: ["unit"],
+          }
+    )[subject];
+    return ids.map((key) => {
+      const [name, icon, kind] = labs[key];
+      return { action: "shelf", id: "lab-" + key, name, icon, kind };
+    });
+  }
   function desk(m) {
     const a = academy(m),
       { profile, level, day } = m,
@@ -1563,6 +1638,25 @@ const Companion = (() => {
         kind: "quote",
         done: m.records.some((r) => r.courseId === "buds-" + subject),
       });
+    const index = english && !young ? unitIndex(profile, level, day) : "daily";
+    const unitTitles =
+      english && !young
+        ? (typeof module === "undefined"
+            ? English
+            : require("./english")
+          ).library[level].map((x) => x.title)
+        : [];
+    for (const item of labList(level, subject)) {
+      links.push({
+        ...item,
+        done: m.records.some(
+          (r) =>
+            r.courseId === item.id &&
+            (item.id !== "lab-unit" ||
+              r.title.endsWith(" · " + unitTitles[index])),
+        ),
+      });
+    }
     for (const item of links) {
       const id = item.id === "buds" ? "buds-" + subject : item.id;
       item.continuing = !!read(activityKey(profile, level, id), null);
@@ -1571,7 +1665,11 @@ const Companion = (() => {
     let next;
     if (young) {
       const pool = links.filter(
-        (l) => l.action === "lesson" || l.action === "ear" || l.id === "buds",
+        (l) =>
+          l.action === "lesson" ||
+          l.action === "ear" ||
+          l.id === "buds" ||
+          l.id.startsWith("lab-"),
       );
       const item =
         pool.find((l) => l.continuing) || pool.find((l) => !l.done) || pool[0];
@@ -1663,12 +1761,32 @@ const Companion = (() => {
           cta: "继续练习",
         };
     }
+    if (english && !young && index >= 14 && next?.action === "resume") {
+      const clip =
+        (level === "grade3" ? "3" : "5") +
+        (index >= 26 ? "be" : "ae") +
+        (((index - 14) % 12) + 1);
+      const q = Chapters.find((q) => q.clip === clip);
+      const log = q && clipLog(profile, level, q);
+      if (q && next.id !== clip && courseState(log) !== "已学完") {
+        next = {
+          action: "resume",
+          id: clip,
+          title: q.topic,
+          meta: "同步微课 · " + unitTitles[index].split(" · ")[0],
+          cta: courseState(log) ? "继续学习" : "开始学习",
+          percent: log?.duration
+            ? Math.floor((log.seen.length * 25) / log.duration)
+            : 0,
+        };
+      }
+    }
     const speech =
       english &&
       ["read", "ear"]
         .map((mode) =>
           read(
-            "speech-draft-" + profile + "-" + level + "-" + mode + "-daily",
+            "speech-draft-" + profile + "-" + level + "-" + mode + "-" + index,
             null,
           ),
         )
@@ -1712,6 +1830,9 @@ const Companion = (() => {
     return {
       ...a,
       links,
+      unitTitles,
+      unitIndex: index,
+      unitTitle: unitTitles[index] || "",
       flags: Object.fromEntries(
         (m.targets || []).map((x) => [x.subject, x.done ? "✓" : "必学"]),
       ),
@@ -1759,6 +1880,11 @@ const Companion = (() => {
         typeof module === "undefined" ? mixOptions : require("./shuffle")
       )(q);
     },
+    activityKey,
+    labs,
+    labList,
+    unitIndex,
+    chooseUnit,
     weeklyPractice,
     focusPlan,
     saveActivity,

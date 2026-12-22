@@ -591,13 +591,13 @@ My birthday is ___ March.|in|on|只有月份时用 in。
       };
     });
   }
-  function answer(C, p, q, index, day, review) {
+  function answer(C, p, q, index, day, review, typed) {
     if (!Number.isInteger(index) || index < 0 || index >= q.options.length)
       throw Error("请选择一个答案");
     const correct = index === q.answer;
     let note = correct ? "答对了" : "已收进错题本";
     if (!correct) {
-      if (!C.miss(p, q, q.options[index], day))
+      if (!C.miss(p, q, typed || q.options[index], day))
         note = "保存失败，请检查存储空间";
     } else if (
       review ||
@@ -616,19 +616,39 @@ My birthday is ___ March.|in|on|只有月份时用 in。
   }
   function session(C, D, p, mode, subject, base, reviewSubject) {
     const errors = mode === "errors",
-      kids = mode === "buds";
+      lab = mode.startsWith("lab-"),
+      kids = mode === "buds" || lab;
     const level = D.level(p);
     const watch = errors || kids ? null : C.openClip(p, level, base);
-    const rows = errors ? [base] : kids ? children(subject) : exercises(base);
-    const key = "lesson-draft-" + p + "-" + level + "-buds-" + subject;
+    const id = lab ? mode : "buds-" + subject;
+    const key = C.activityKey(p, level, id);
+    const unit = mode === "lab-unit" ? C.unitIndex(p, level, D.date()) : null;
+    const draft = kids ? C.read(key, null) : null;
+    const prior = lab && draft?.unit !== unit ? null : draft;
+    const seed = prior?.seed ?? Math.floor(Math.random() * 4294967296);
+    const turn =
+      prior?.turn ?? C.read("round-" + p + "-" + level + "-" + id, 0);
+    let rows;
+    if (lab) {
+      const paths =
+        typeof module === "undefined" ? Pathways : require("./pathways");
+      const eng =
+        typeof module === "undefined"
+          ? English
+          : require("../../utils/english");
+      rows = paths
+        .build(level, id.slice(4), seed, turn, eng, unit)
+        .map((q) => ({ ...q, subject, profile: level }));
+    } else rows = errors ? [base] : kids ? children(subject) : exercises(base);
     const reviewKey = "review-draft-" + p + "-" + base?.subject;
     const saved = kids
-      ? C.read(key, null)
+      ? prior
       : errors && !base.stage
         ? C.read(reviewKey, null)
         : watch?.draft;
     let pos = rows[saved?.pos] ? saved.pos : watch?.step === 1 ? 1 : 0;
-    let question = C.shuffle(rows[pos]),
+    let typed = saved?.typed || "",
+      question = C.shuffle(rows[pos]),
       pick = -1,
       note = "",
       correct = false,
@@ -658,6 +678,10 @@ My birthday is ___ March.|in|on|只有月份时用 in。
     }
     function checkpoint() {
       const draft = {
+        seed,
+        turn,
+        unit,
+        typed,
         pos,
         pick,
         retrying,
@@ -679,6 +703,7 @@ My birthday is ___ March.|in|on|只有月份时用 in。
         : 0;
       return {
         q: question,
+        typed,
         pos,
         total: rows.length,
         pick,
@@ -705,7 +730,7 @@ My birthday is ___ March.|in|on|只有月份时用 in。
     }
     function answerAt(index) {
       if (pick >= 0) return state();
-      const result = answer(C, p, question, index, D.date(), errors);
+      const result = answer(C, p, question, index, D.date(), errors, typed);
       C.trace(
         p,
         D.date(),
@@ -719,6 +744,22 @@ My birthday is ___ March.|in|on|只有月份时用 in。
       checkpoint();
       return state();
     }
+    function type(value) {
+      if (question.numeric && pick < 0) {
+        typed = String(value).slice(0, 12);
+        checkpoint();
+      }
+    }
+    function check() {
+      if (!question.numeric || pick >= 0) return state();
+      const v = typed.trim();
+      if (!/^\d+(?:\.\d+)?$/.test(v)) return null;
+      return answerAt(
+        Number(v) === Number(question.options[question.answer])
+          ? question.answer
+          : (question.answer + 1) % question.options.length,
+      );
+    }
     function advance() {
       if (pick < 0 || state().ready) return state();
       if (correct) {
@@ -727,6 +768,7 @@ My birthday is ___ March.|in|on|只有月份时用 in。
         question = C.shuffle(rows[pos]);
       }
       // Preserve the options on correction. Swapping two choices rewards tapping the same slot.
+      typed = "";
       retrying = !correct;
       pick = -1;
       correct = false;
@@ -737,7 +779,16 @@ My birthday is ___ March.|in|on|只有月份时用 in。
     function record() {
       if (!state().ready) return null;
       return kids
-        ? { id: "buds-" + subject, course: subject + " · " + kidsName(subject) }
+        ? {
+            id,
+            course:
+              subject +
+              " · " +
+              (lab
+                ? C.labs[id.slice(4)][0] +
+                  (unit !== null ? " · " + question.topic : "")
+                : kidsName(subject)),
+          }
         : {
             id: "clip-" + base.clip,
             course: subject + " · " + base.topic,
@@ -745,7 +796,8 @@ My birthday is ___ March.|in|on|只有月份时用 in。
             watch,
           };
     }
-    return { state, answerAt, advance, record, watch };
+    if (lab && !prior) checkpoint();
+    return { state, answerAt, advance, record, watch, type, check };
   }
   function kidsName(s) {
     return { 语文: "听音认字", 数学: "趣味思维", 英语: "听词找图" }[s];

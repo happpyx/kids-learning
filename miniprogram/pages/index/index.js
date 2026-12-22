@@ -397,6 +397,11 @@ Page({
       });
     this.english(e);
   },
+  selectUnit(e) {
+    const { profile, level, day } = this.data;
+    Companion.chooseUnit(profile, level, day, Number(e.detail.value));
+    this.refresh();
+  },
   field(e) {
     Companion.selectField(this.data.profile, e.currentTarget.dataset.id);
     this.refresh();

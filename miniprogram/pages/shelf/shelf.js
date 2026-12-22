@@ -15,7 +15,7 @@ Page({
     rows: [],
     search: "",
   },
-  onLoad({ profile, mode, clip }) {
+  onLoad({ profile, mode = "books", clip }) {
     const planned = mode === "due";
     if (planned) mode = "errors";
     const spirit = C.look(profile);
@@ -31,7 +31,8 @@ Page({
       mode: mode === "tutorial" ? "books" : mode,
       subject: mode === "tutorial" ? "英语" : C.activeField(profile),
       errors: mode === "errors",
-      kids: mode === "buds",
+      kids: mode === "buds" || mode.startsWith("lab-"),
+      lab: mode.startsWith("lab-"),
     });
     wx.setNavigationBarTitle({
       title:
@@ -40,7 +41,7 @@ Page({
         (mode === "errors"
           ? "错题本"
           : this.data.kids
-            ? W.kidsName(this.data.subject)
+            ? C.labs[mode.slice(4)]?.[0] || W.kidsName(this.data.subject)
             : "课本讲解"),
     });
     if (this.data.kids) return this.start(null);
@@ -114,7 +115,8 @@ Page({
     const rate = e.currentTarget.dataset.rate;
     const sound = rate ? "lesson-" + this.data.q.clip : this.data.q.sound;
     const local = !rate && Number.isInteger(this.data.q.audio);
-    if (!local && !/^(w-[a-zA-Z]+|lesson-[a-z0-9]+)$/.test(sound)) return;
+    if (!local && !/^(w-[a-zA-Z]+|kid-[a-z0-9]+|lesson-[a-z0-9]+)$/.test(sound))
+      return;
     if (rate) wx.createVideoContext("micro", this).pause();
     this.onHide();
     this.voice = wx.createInnerAudioContext();
@@ -251,6 +253,14 @@ Page({
         "&initial=" +
         this.data.related.index,
     });
+  },
+  numberInput(e) {
+    this.run.type(e.detail.value);
+  },
+  checkNumber() {
+    const data = this.run.check();
+    if (!data) return wx.showToast({ title: "请填写数字", icon: "none" });
+    this.setData(data);
   },
   attempt(e) {
     this.onHide();
