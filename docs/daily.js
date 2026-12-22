@@ -317,12 +317,12 @@ const Daily = (() => {
     return "";
   }
 
-  // Share status, grouping and collapse rules between the web and WeChat clients.
+  // Share status, grouping and filter rules between the web and WeChat clients.
   function taskBook(m, view = {}, action = "", id = "") {
     const scope = m.profile + "/" + m.day;
     const prev = view.scope === scope ? view : {};
     const filter = action === "filter" ? id : prev.filter || "all";
-    const folds = action === "filter" ? {} : { ...prev.folds };
+
     const categories = [
       ["learn", "学习任务", ["homework", "dictation", "diary", "quote"]],
       ["life", "生活任务", ["house", "sport"]],
@@ -348,7 +348,6 @@ const Daily = (() => {
         state,
         revise,
         note,
-        canCheck: m.today && state === "todo" && revise < 0,
         title:
           kind === "dictation"
             ? m.level === "preschool"
@@ -357,7 +356,6 @@ const Daily = (() => {
             : kind === "system"
               ? t.hint
               : t.name,
-        description: kind === "system" ? "每日小挑战" : "",
         mark:
           note || (state === "done" ? "已完成" : m.today ? "去打卡" : "未完成"),
       };
@@ -384,21 +382,14 @@ const Daily = (() => {
         .filter((t) => filter === "all" || filter === t.state)
         .sort((a, b) => Number(!!a.count) - Number(!!b.count));
       if (!visible.length) continue;
-      const complete = done === items.length && !items.some((t) => t.note);
-      const slot = key + (complete ? "-done" : "");
-      let closed = folds[slot] ?? (complete && filter === "all" && m.today);
-      if (action === "fold" && id === key) folds[slot] = closed = !closed;
       groups.push({
         key,
         name,
         done,
         total: items.length,
-        complete,
-        closed,
         items: visible,
         homeworkNote:
           visible.find((t) => t.kind === "homework" && t.note)?.detail || "",
-        columns: key === "challenge" ? 1 : visible.length,
       });
     }
     const earned = m.pet.ledger.reduce(
@@ -410,7 +401,6 @@ const Daily = (() => {
     return {
       scope,
       filter,
-      folds,
       tabs,
       groups,
       earned,

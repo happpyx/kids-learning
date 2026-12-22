@@ -115,7 +115,7 @@ test("小程序家长页设置和审核", () => {
   assert.equal(page.data.pending.length, 0);
 });
 
-test("任务簿按档案与日期隔离，分类折叠和筛选不影响计分", () => {
+test("任务簿按档案与日期隔离，分类展示和筛选不影响计分", () => {
   const rows = ["house", "sport", "house"].map((type) =>
     D.record(
       p,
@@ -135,18 +135,20 @@ test("任务簿按档案与日期隔离，分类折叠和筛选不影响计分",
     initial.groups.map((g) => g.total),
     [4, 2, 1],
   );
-  assert.equal(initial.groups[1].closed, true);
+  assert.deepEqual(
+    initial.groups[1].items.map((t) => t.id),
+    ["house", "sport"],
+  );
   assert.equal(initial.earned, 20);
   assert.equal(initial.gain, 20);
-  const open = D.taskBook(m, initial, "fold", "life");
-  assert.equal(open.groups[1].closed, false);
+  const open = D.taskBook(m, initial);
   assert.equal(open.gain, 0);
   const done = D.taskBook(m, open, "filter", "done");
   assert.deepEqual(
     done.groups.map((g) => g.key),
     ["life"],
   );
-  assert.equal(done.groups[0].closed, false);
+  assert.equal(done.groups[0].items.length, 2);
   const kid = D.taskBook(D.summary(day, "preschool", rows), done);
   assert.equal(kid.filter, "all");
   assert.equal(kid.earned, 0);
@@ -188,7 +190,7 @@ test("自定义任务、待审核和退回修改各有入口，不计入已完�
   );
 });
 
-test("学校作业的必交科目在整行提示中展示，折叠与筛选不丢失原信息", () => {
+test("学校作业的必交科目在整行提示中展示，筛选不丢失原信息", () => {
   F.configure(p, day, {
     text: "",
     goal: 1,
@@ -202,9 +204,8 @@ test("学校作业的必交科目在整行提示中展示，折叠与筛选不�
   const b = D.taskBook(m);
   const learn = b.groups[0];
   assert.equal(learn.homeworkNote, "待完成 语文、数学、英语、其他作业");
-  assert.equal(learn.items.find((x) => x.id === "homework").description, "");
   assert.equal(
-    D.taskBook(m, b, "fold", "learn").groups[0].homeworkNote,
+    D.taskBook(m, b, "filter", "todo").groups[0].homeworkNote,
     learn.homeworkNote,
   );
   assert.equal(D.taskBook(m, b, "filter", "done").groups.length, 0);

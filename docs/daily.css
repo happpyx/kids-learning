@@ -1145,8 +1145,6 @@ body .primary:not(:disabled),
  .world-daily .land{min-height:0;height:auto;aspect-ratio:2/1}
  .world-daily .contents{grid-column:1}
  .world-daily #task-book{grid-column:2;grid-row:1/3}
- .world-daily .part-heading{min-height:52px;font-size:16px}
- .world-daily .task-squares{padding-bottom:16px}
  .world-daily .square-entry:hover:not(:disabled){color:var(--tone)}
  .world-daily .square-entry:hover:not(:disabled) .square-icon{transform:translateY(-2px)}
 }
@@ -1159,7 +1157,7 @@ body .primary:not(:disabled),
 .world-daily .contents{margin:16px 0 0}
 .world-daily .headline h2{font-size:21px;line-height:28px;letter-spacing:0}
 .world-daily .daily-guide span{white-space:nowrap}
-.world-daily .book-tabs button:hover,.world-daily .part-heading:hover{color:var(--tone)}
+.world-daily .book-tabs button:hover{color:var(--tone)}
 .world-daily > h2{margin:12px 0 4px;gap:8px}
 .world-daily h2 button,.world-daily .headline button,.world-daily article button,.world-daily article summary{min-height:44px;min-width:44px;font-size:14px;font-weight:600}
 .world-daily article summary{line-height:44px;cursor:pointer;color:var(--tone)}
