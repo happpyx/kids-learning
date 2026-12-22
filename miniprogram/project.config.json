@@ -14,6 +14,26 @@
       {
         "type": "file",
         "value": "art/supper.jpg"
+      },
+      {
+        "type": "file",
+        "value": "art/quest/land.png"
+      },
+      {
+        "type": "file",
+        "value": "art/quest/0.png"
+      },
+      {
+        "type": "file",
+        "value": "art/quest/1.png"
+      },
+      {
+        "type": "file",
+        "value": "art/quest/2.png"
+      },
+      {
+        "type": "file",
+        "value": "art/quest/3.png"
       }
     ]
   }

@@ -983,6 +983,6 @@ void main(){
       },
     };
   }
-  return { create, poses, motion, fallback, layers, route, articulate };
+  return { create, poses, motion, fallback, layers, route, articulate, paintFallback };
 })();
 if (typeof module !== "undefined") module.exports = Portrait;

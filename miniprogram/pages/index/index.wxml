@@ -73,7 +73,7 @@
       <view class="task-volume">
         <view class="task-squares size-{{book.entries.length+1}}">
             <view wx:for="{{book.entries}}" wx:key="id" class="square-entry is-{{item.state}} kind-{{item.kind}} {{item.revise>=0?'needs-edit':''}}" data-id="{{item.id}}" data-index="{{item.revise}}" aria-role="button" bindtap="bookEntry" aria-label="{{item.name}} {{item.mark}} {{item.detail}}">
-              <view class="square-icon"><image class="symbol" src="/art/{{item.icon}}.png"/><view class="status-dot" aria-hidden="true"></view></view>
+              <view class="square-icon"><image class="symbol" src="/art/{{item.icon}}.png"/><view wx:if="{{item.state!=='todo'||item.revise>=0}}" class="status-dot" aria-hidden="true"></view></view>
               <view class="square-copy">{{item.title}}</view>
             </view>
             <view wx:if="{{total}}" class="square-entry treasure {{quest.box.state}} {{opening?'opening':''}}" bindtap="gift" aria-role="button" aria-label="每日宝箱 {{quest.box.hint}}">
@@ -91,9 +91,9 @@
       <view class="atlas">
         <view class="quest-head"><text>{{quest.current?'本周':'当周'}}奇遇</text><text class="tip">{{quest.steps}} 步 · {{quest.tip}}</text></view>
         <view class="valley">
-          <image class="quest-land" src="/art/quest/land.png"/>
-          <view class="trail"><view class="miles" style="width:{{quest.progress}}%"></view></view>
-          <view wx:for="{{quest.nodes}}" wx:key="name" data-index="{{index}}" class="stop {{index===quest.index?'here':''}} {{item.open?'lit':'foggy'}}" bindtap="node" aria-role="button"><image class="place" mode="widthFix" src="/art/quest/{{index}}.png"/><text>{{item.name}}</text></view>
+          <image class="quest-land" src="/art/quest/shanhai.jpg"/>
+          <canvas wx:if="{{quest}}" type="2d" id="traveller" class="traveller"></canvas>
+          <view wx:for="{{quest.nodes}}" wx:key="name" data-index="{{index}}" class="stop {{index===quest.index?'here':''}} {{item.open?'lit':'foggy'}} {{arrived===index?'discovered':''}}" bindtap="node" aria-role="button"><text class="stop-name">{{item.name}}</text></view>
         </view>
         <view class="tale" wx:if="{{story}}">{{story}}</view>
       </view>

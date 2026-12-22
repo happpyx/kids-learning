@@ -35,3 +35,4 @@ writeFileSync(
 );
 save("arithmetic", read("arithmetic"));
 save("print-model", read("print-model"));
+save("trail",read("trail"));

@@ -1,3 +1,4 @@
+const Trail = require("../../utils/trail");
 const confirmPage = require("../../utils/confirm-page");
 const Living = require("../../utils/living");
 const F = require("../../utils/family");
@@ -55,6 +56,7 @@ Page({
   stopScene() {
     clearTimeout(this.bubble);
     this.renderTicket = (this.renderTicket || 0) + 1;
+    this.traveller?.stop();
     this.player?.stop();
     this.player = null;
   },
@@ -70,9 +72,31 @@ Page({
         .fields({ node: true })
         .select("#portrait")
         .fields({ node: true })
+        .select("#traveller")
+        .fields({ node: true })
         .exec((res) => {
           const canvas = res?.[0]?.node;
           if (!canvas || ticket !== this.renderTicket) return;
+          const map = res?.[2]?.node;
+          if (map && this.data.quest) {
+            const { buddy, quest, profile } = this.data;
+            this.traveller = Trail.mount(map, buddy, quest, profile, {
+              image: () => map.createImage(),
+              path: "/art/",
+              request: (f) => map.requestAnimationFrame(f),
+              cancel: (n) => map.cancelAnimationFrame(n),
+              arrive: (i) => {
+                if (ticket === this.renderTicket)
+                  this.setData({
+                    arrived: i,
+                    story:
+                      "已抵达" +
+                      quest.nodes[i].name +
+                      "，点亮地名，听听这里的故事吧！",
+                  });
+              },
+            });
+          }
           const surface = res?.[1]?.node;
           if (surface) {
             surface.width = 900;
@@ -123,6 +147,7 @@ Page({
       this.setData({
         ...m,
         quest,
+        arrived: -1,
         story: "",
         giftText: "",
         opening: false,
@@ -167,9 +192,13 @@ Page({
     }
   },
   node(e) {
+    this.traveller?.tap(e.currentTarget.dataset.index);
     const n = this.data.quest.nodes[e.currentTarget.dataset.index];
     const story = n.name + " · " + n.story;
-    this.setData({ story: this.data.story === story ? "" : story });
+    this.setData({
+      arrived: -1,
+      story: this.data.story === story ? "" : story,
+    });
     if (this.data.story) wx.pageScrollTo({ selector: ".atlas", duration: 200 });
   },
   gift() {
