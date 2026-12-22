@@ -176,11 +176,11 @@ let tab = "daily",
   notice = "";
 function scenery(b, study) {
   return `<section data-stage="${b.form.stage}" class="land habitat ${study ? "academy" : tab === "pet" ? "companion" : "mission"}">
- <button class="greet" data-do="pat" aria-label="摸摸${b.name}"><img class="vista" alt="" src="art/${b.form.image}.jpg"><canvas class="living model" aria-hidden="true"></canvas><canvas class="living effects" aria-label="${b.form.name}"></canvas><span class="whisper" aria-live="polite">摸摸我</span></button>
+ <button class="greet" data-do="pat" aria-label="摸摸${b.name}"><img class="vista" alt="" src="art/realm-${b.id}.jpg"><canvas class="living model" aria-hidden="true"></canvas><canvas class="living effects" aria-label="${b.form.name}"></canvas><span class="whisper" aria-live="polite">摸摸我</span></button>
  <button class="star" data-do="star" aria-label="摘一颗星星" hidden>★</button>
  </section>`;
 }
-function interact(action, sceneTap = false, target) {
+function interact(action, sceneTap = false, target, before) {
   const stage = root.querySelector(".habitat");
   if (!stage) return;
   if (
@@ -193,7 +193,7 @@ function interact(action, sceneTap = false, target) {
   const b = stage.buddy,
     star = stage.querySelector(".star");
   const r = (stage.reaction = Companion.response(b, action, stage.reaction));
-  stage.player.update(b, action, target);
+  stage.player.update(b, action, target, before);
   const bubble = stage.querySelector(".whisper");
   bubble.textContent =
     action === "evolve" ? (target ? "进化回放" : "进化啦！") : r.text;
@@ -204,7 +204,7 @@ function interact(action, sceneTap = false, target) {
       bubble.textContent = "摸摸我";
       bubble.classList.remove("talking");
     },
-    action === "evolve" ? 4100 : 2300,
+    action === "evolve" ? (before === "feed" ? 7300 : 4100) : 2300,
   );
   star.hidden = r.stars < 0 || r.stars >= 3;
   star.className = "star spot" + r.stars;
@@ -225,7 +225,7 @@ function deck(m) {
   <div class="growth"><progress max="30" value="${p.xp}" aria-label="成长值"></progress><small>${p.xp} / 30</small></div>
   <div class="evo-line"><b>${buddy.form.name}</b><button data-do="forms">进化图鉴 ›</button></div>
   <small class="evo-goal">${buddy.goal}</small>
-  <div class="friends"><button class="touch" data-do="signature">${buddy.form.move}</button><button class="touch" data-do="pat">摸摸头</button><button class="touch" data-do="start">✦ 摘星星</button></div>
+  <div class="friends"><button class="touch" data-do="signature">${Living.routeLabel(buddy)}</button><button class="touch" data-do="pat">摸摸头</button><button class="touch" data-do="start">✦ 摘星星</button></div>
   ${Companion.bound(profile) ? `<p class="guide">已认领 · ${buddy.name} 是你的专属灵宠。家长可在家长中心更换。</p>` : `<button class="adoption" data-do="adopt" data-id="${buddy.id}">认领${buddy.name} · ${buddy.kind}</button><small>点下方画像预览主题。每人限选一只，认领后仅家长可更换。</small><div class="pet-pick">${Companion.pets.map((b) => `<button class="pet-item ${b.id === buddy.id ? "chosen" : ""}" aria-pressed="${b.id === buddy.id}" data-do="preview" data-id="${b.id}"><img class="portrait" alt="" src="art/${b.id}.jpg">${b.name}<small>${b.kind}</small></button>`).join("")}</div>`}
   <div class="nest">
     <p aria-live="polite">${notice || "喂过 " + p.feeds + " 次灵果，陪玩 " + p.plays + " 次"}</p>
@@ -567,7 +567,7 @@ document.addEventListener("click", async (e) => {
         await home();
         const evolved =
           root.querySelector(".habitat")?.buddy.form.stage > before;
-        interact(evolved ? "evolve" : id);
+        interact(evolved ? "evolve" : id, false, undefined, id);
         root.querySelector(".habitat")?.scrollIntoView({ block: "nearest" });
         return;
       } catch (err) {
