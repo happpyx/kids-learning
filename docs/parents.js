@@ -47,7 +47,14 @@ function parentPanel(child, rows) {
  <button type="button" class="daily-guide backup">家庭备份与换机<span>加密文件 ›</span></button>
  <small>本机家庭概览 · 选择孩子管理灵宠和任务</small>
  ${reports.map((r) => `<button class="report" data-profile="${r.id}" aria-pressed="${child === r.id}"><b>${esc(r.name)} · ${r.grade}</b><strong>${r.today}</strong><small>${r.week}</small><small>${esc(r.studied)}</small><small>${esc(r.weak)}</small><small>${esc(r.accuracy)}</small></button>`).join("")}
- ${upper ? `<div class="report"><b>上册复习 · ${esc(Daily.label(child))}</b><small>${upper.label}　${upper.todo}</small>${upper.stats.map((x) => "<small>" + esc(x.line) + "</small>").join("")}<label><input type="checkbox" id="upper-light" ${upper.settings.light ? "checked" : ""}>轻量模式 · 新练习题量减半</label></div>` : ""}
+ ${
+   upper
+     ? `<div class="report"><b>上册复习 · ${esc(Daily.label(child))}</b><small id="upper-status">${upper.label}　${upper.todo}</small>
+ <label for="upper-date">复习开始日期</label>
+ <div class="upper-dates"><input type="date" id="upper-date" min="${upper.today}" value="${upper.start}"><button type="button" id="upper-clear">暂不安排</button></div>
+ <small id="upper-range" role="status">${upper.range} · 选定即保存，改期保留成绩</small>${upper.stats.map((x) => "<small>" + esc(x.line) + "</small>").join("")}<label><input type="checkbox" id="upper-light" ${upper.settings.light ? "checked" : ""}>轻量模式 · 新练习题量减半</label></div>`
+     : ""
+ }
  <h3>待审核 · ${pending.length}</h3>
  ${
    pending
@@ -78,12 +85,29 @@ function parentPanel(child, rows) {
  <small>仅影响接下来的提交，已保存的记录保留。日记和摘抄默认由孩子直接完成。</small>
  <button class="primary">保存计划</button></form></section>`,
   );
-  if (upper)
-    sheet.querySelector("#upper-light").onchange = (e) =>
-      Companion.save(upper.key + "-settings", {
-        ...upper.settings,
-        light: e.target.checked,
-      });
+  if (upper) {
+    const date = sheet.querySelector("#upper-date"),
+      light = sheet.querySelector("#upper-light"),
+      range = sheet.querySelector("#upper-range");
+    let current = upper;
+    function apply(patch) {
+      try {
+        current = Fortnight.update(Companion, Daily, child, patch);
+        sheet.querySelector("#upper-status").textContent =
+          current.label + "　" + current.todo;
+        range.textContent = "已保存 · " + current.range;
+        home();
+      } catch (e) {
+        range.textContent = e.message;
+      }
+      date.value = current.start;
+      light.checked = !!current.settings.light;
+    }
+    date.onchange = () => apply({ scheduled: date.value });
+    sheet.querySelector("#upper-clear").onclick = () =>
+      apply({ scheduled: "" });
+    light.onchange = () => apply({ light: light.checked });
+  }
   sheet.scrollTop = 0;
   sheet
     .querySelector(".goto-books")

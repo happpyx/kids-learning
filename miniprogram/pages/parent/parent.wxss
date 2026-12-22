@@ -24,3 +24,6 @@ image{width:100%}
 .volumes .selected{box-shadow:inset 0 0 0 2px var(--tone);color:var(--tone);background:var(--mist)}
 .volumes text{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#675d63;font-size:12px}
 .all-books{background:white;color:var(--tone);font-size:14px}
+.upper-dates{display:flex;align-items:center;gap:6px;margin:12px 0;font-size:14px}
+.upper-dates picker{flex:1;color:var(--tone);padding:10px 0}
+.upper-dates button{margin:0;padding:0 7px}

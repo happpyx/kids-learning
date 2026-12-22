@@ -32,6 +32,7 @@ function upperPage() {
       upcoming,
       ended,
       range,
+      preview,
       settings,
 
       day: todayIndex,
@@ -41,9 +42,9 @@ function upperPage() {
     if (!r) {
       html = `<section class="uf-top"><div class="uf-meta">${safe(childName)} · 上册　${settings.light ? "轻量练习" : "基础巩固"}</div>
  <div class="uf-title">${upcoming ? "预览 · " : ""}第 ${n} 天 · ${phase}</div>
- <div class="uf-meta">${range}<br>${upcoming ? "周六开始 · 仅可预览" : ended ? "计划已结束 · 可补练" : "今天第 " + todayIndex + " 天"}</div>
+ <div class="uf-meta">${range}<br>${upcoming ? preview : ended ? "计划已结束 · 可补练" : "今天第 " + todayIndex + " 天"}</div>
  <div class="uf-grid">${days.map((x) => b("day", x.count === 3 ? "✓ " + x.n : x.n, x.n, (x.n === n ? "chosen " : "") + (x.count ? "marked" : ""))).join("")}</div></section>
- <div class="uf-caption">${selectedDate} · ${n === 13 ? "交卷后统一解析" : "答错后隔 1、3、7 天复习"}</div>
+ <div class="uf-caption">${selectedDate || "三科安排"} · ${n === 13 ? "交卷后统一解析" : "答错后隔 1、3、7 天复习"}</div>
  ${tasks.map((t, i) => b("start", `<img src="art/${["learn-writing", "learn-oral", "dictation"][i]}.svg" alt=""><b>${t.subject}</b><span>${upcoming ? "尚未开始" : t.saved ? "接着做" : t.score ? t.score.ok + "/" + t.score.total + " 正确 · 再练" : "开始练习"}${upcoming ? "" : "　›"}</span>`, t.subject, "uf-task")).join("")}
  <section class="uf-card"><b>复习足迹 · 各天最佳成绩</b>${stats.map((t) => `<div class="uf-meta">${safe(t.line)}</div>`).join("")}</section>`;
     } else {

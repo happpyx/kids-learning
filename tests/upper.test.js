@@ -44,6 +44,7 @@ test("摸底续答、错题间隔、学科记录和分档进度", (t) => {
   F.initBooks(false);
   const p = "grade3",
     day = D.date();
+  P.update(C, D, p, { scheduled: day });
   let r = R.session(C, D, p);
   r.start("语文");
   assert.throws(() => r.result());
@@ -74,7 +75,7 @@ test("微信端减量、数字题批改与学习记录", (t) => {
   mem.clear();
   F.initBooks(false);
   const p = "grade5";
-  C.save(P.plan(C, D, p).key + "-settings", { light: true });
+  P.update(C, D, p, { scheduled: D.date(), light: true });
   let page;
   global.Page = (o) =>
     (page = {
@@ -108,13 +109,16 @@ test("微信端减量、数字题批改与学习记录", (t) => {
   assert.equal(mem.get("daily-records-v1")[0].courseId, "upper-4-数学");
   assert.equal(page.data.v.days[3].count, 1);
 });
-test("周六统一开课，预览不创建进度，跨年按自然日推进", (t) => {
+test("家长指定周六开课，预览不创建进度，跨年按自然日推进", (t) => {
   t.mock.timers.enable({ apis: ["Date"], now: new Date(2026, 11, 25, 12) });
   mem.clear();
   F.initBooks(false);
   for (const p of ["grade3", "grade5"]) {
     const v = P.plan(C, D, p);
     C.save(v.key + "-settings", { start: "2026-12-22", light: true });
+    assert.equal(P.plan(C, D, p).start, "");
+    assert.throws(() => R.session(C, D, p).start("数学"), /家长中心/);
+    P.update(C, D, p, { scheduled: "2026-12-26" });
     const before = new Map(mem);
     const r = R.session(C, D, p);
     assert.equal(r.state().day, 0);
@@ -138,4 +142,23 @@ test("周六统一开课，预览不创建进度，跨年按自然日推进", (t
       assert.equal(v.settings.light, true);
     }
   }
+});
+test("按孩子独立选日、改期、取消，保留轻量设置和草稿", (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: new Date(2026, 11, 22, 12) });
+  mem.clear();
+  F.initBooks(false);
+  const p = "grade3",
+    set = (scheduled) => P.update(C, D, p, { scheduled });
+  assert.throws(() => set("2026-12-21"));
+  assert.throws(() => set("2027-02-29"));
+  assert.equal(set("2027-01-02").end, "2027-01-16");
+  assert.equal(P.plan(C, D, "grade5").start, "");
+  assert.equal(P.update(C, D, p, { light: true }).start, "2027-01-02");
+  assert.equal(set(D.date()).day, 1);
+  const r = R.session(C, D, p);
+  r.start("英语");
+  assert.equal(set("").day, 0);
+  assert.throws(() => r.answer(0));
+  assert.equal(set("2026-12-24").settings.light, true);
+  assert.ok(R.session(C, D, p).state().tasks[2].saved);
 });

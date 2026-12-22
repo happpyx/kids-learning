@@ -19,18 +19,18 @@ const Fortnight = (() => {
     const version = C.subjects.map((s) => +C.usesEdition(p, s)).join("");
     const id = key + "-" + version;
     const history = C.read(id, {});
-    // The two upper-term groups share a school calendar, independent of first use.
-    const start = "2026-12-26";
-    const end = D.shift(start, 14);
-    const upcoming = today < start,
-      ended = today > end;
-    const elapsed = Math.floor(
-      (Date.parse(today) - Date.parse(start)) / 86400000,
-    );
+    // Legacy settings.start was first use, never a parent-selected date.
+    const start = valid(D, settings.scheduled) ? settings.scheduled : "";
+    const end = start ? D.shift(start, 14) : "";
+    const upcoming = !start || today < start,
+      ended = !!start && today > end;
+    const elapsed = start
+      ? Math.floor((Date.parse(today) - Date.parse(start)) / 86400000)
+      : -1;
     const day = Math.min(15, Math.max(0, elapsed + 1));
     const days = phases.map((phase, i) => ({
       n: i + 1,
-      date: D.shift(start, i),
+      date: start ? D.shift(start, i) : "",
       phase,
       count: C.subjects.filter((s) => history[i + 1]?.[s]).length,
     }));
@@ -69,7 +69,12 @@ const Fortnight = (() => {
       };
     });
     const label = upcoming
-      ? "12 月 26 日开始"
+      ? start
+        ? Number(start.slice(5, 7)) +
+          " 月 " +
+          Number(start.slice(8)) +
+          " 日开始"
+        : "开始日期待定"
       : ended
         ? "计划已结束 · 回顾"
         : "第 " +
@@ -90,7 +95,8 @@ const Fortnight = (() => {
       todo,
       upcoming,
       ended,
-      range: start + " 至 " + end,
+      range: start ? start + " 至 " + end : "开始日期待定",
+      preview: start ? "开始前仅可预览" : "请家长在家长中心设置开始日期",
       today,
       level,
       key,
@@ -106,6 +112,29 @@ const Fortnight = (() => {
       left: Math.min(15, Math.max(0, 14 - elapsed)),
     };
   }
-  return { plan };
+  function valid(D, date) {
+    return (
+      typeof date === "string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+      D.shift(date, 0) === date &&
+      D.shift(date, 14).length === 10
+    );
+  }
+  function update(C, D, p, patch) {
+    const v = plan(C, D, p);
+    if (v.level === "preschool") throw Error("请先选择小学档案");
+    const next = { scheduled: v.start, light: !!v.settings.light };
+    if (patch.scheduled !== undefined) {
+      const date = patch.scheduled;
+      if (date !== "" && (!valid(D, date) || date < v.today))
+        throw Error("请选择今天或之后的日期");
+      next.scheduled = date;
+    }
+    if (typeof patch.light === "boolean") next.light = patch.light;
+    if (!C.save(v.key + "-settings", next))
+      throw Error("设置未保存，请检查存储空间");
+    return plan(C, D, p);
+  }
+  return { plan, update };
 })();
 if (typeof module !== "undefined") module.exports = Fortnight;

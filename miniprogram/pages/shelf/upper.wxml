@@ -3,10 +3,10 @@
  <view class="uf-top">
  <view class="uf-meta">{{v.childName}} · 上册　{{v.settings.light?'轻量练习':'基础巩固'}}</view>
  <view class="uf-title">{{v.upcoming?'预览 · ':''}}第 {{v.n}} 天 · {{v.phase}}</view>
- <view class="uf-meta">{{v.range}}<view>{{v.upcoming?'周六开始 · 仅可预览':v.ended?'计划已结束 · 可补练':'今天第 '+v.day+' 天'}}</view></view>
+ <view class="uf-meta">{{v.range}}<view>{{v.upcoming?v.preview:v.ended?'计划已结束 · 可补练':'今天第 '+v.day+' 天'}}</view></view>
  <view class="uf-grid"><view wx:for="{{v.days}}" wx:key="n" data-act="day" data-id="{{item.n}}" bindtap="tap" class="uf-btn {{item.n===v.n?'chosen':''}} {{item.count?'marked':''}}">{{item.count===3?'✓ ':''}}{{item.n}}</view></view>
  </view>
- <view class="uf-caption">{{v.selectedDate}} · {{v.n===13?'交卷后统一解析':'答错后隔 1、3、7 天复习'}}</view>
+ <view class="uf-caption">{{v.selectedDate||"三科安排"}} · {{v.n===13?'交卷后统一解析':'答错后隔 1、3、7 天复习'}}</view>
  <view wx:for="{{v.tasks}}" wx:key="subject" class="uf-btn uf-task" aria-disabled="{{v.upcoming}}" data-act="start" data-id="{{item.subject}}" bindtap="tap"><image src="/art/{{icons[index]}}.png"/>{{item.subject}}<text class="uf-action">{{v.upcoming?'尚未开始':item.saved?'接着做':item.score?item.score.ok+'/'+item.score.total+' 正确 · 再练':'开始练习'}}{{v.upcoming?'':'　›'}}</text></view>
  <view class="uf-card">复习足迹 · 各天最佳成绩<view wx:for="{{v.stats}}" wx:key="subject" class="uf-meta">{{item.line}}</view></view>
  </block>

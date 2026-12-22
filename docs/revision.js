@@ -490,7 +490,12 @@ const Revision = (() => {
       key = "";
     if (v.level === "preschool") throw Error("请切换至小学档案");
     function check() {
-      if (v.today !== D.date() || v.id !== plan(C, D, p).id)
+      const current = plan(C, D, p);
+      if (
+        v.today !== current.today ||
+        v.start !== current.start ||
+        v.id !== current.id
+      )
         throw Error("日期或教材已变化，请重新进入");
     }
     function save(k, x) {
@@ -530,6 +535,7 @@ const Revision = (() => {
     }
     function start(subject) {
       check();
+      if (!v.start) throw Error(v.preview);
       if (v.upcoming) throw Error("复习将于 " + v.start + " 开始");
       s = subject;
       key = v.id + "-" + n + "-" + s;

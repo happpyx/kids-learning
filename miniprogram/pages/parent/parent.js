@@ -8,9 +8,28 @@ const warn = (e) =>
 Page({
   data: { locked: true },
   light(e) {
-    const v = this.data.upper;
-    if (!this.data.locked)
-      C.save(v.key + "-settings", { ...v.settings, light: e.detail.value });
+    this.updateUpper({ light: e.detail.value });
+  },
+  selectStart(e) {
+    this.updateUpper({ scheduled: e.detail.value });
+  },
+  clearStart() {
+    this.updateUpper({ scheduled: "" });
+  },
+  updateUpper(patch) {
+    if (this.data.locked || !this.data.upper) return;
+    try {
+      const upper = require("../../utils/fortnight").update(
+        C,
+        D,
+        this.data.profile,
+        patch,
+      );
+      this.setData({ upper });
+      wx.showToast({ title: "已保存" });
+    } catch (e) {
+      warn(e);
+    }
   },
   onLoad({ profile }) {
     const spirit = require("../../utils/companion").look(profile);
