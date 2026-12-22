@@ -174,32 +174,13 @@ function icon(id) {
 }
 let tab = "daily",
   notice = "";
-function sprite(b, r) {
-  const burst = r.special
-    ? Array.from(
-        { length: b.form.stage + 2 },
-        (_, i) => `<span class="mote m${i} beat${r.beat}">${b.mark}</span>`,
-      ).join("")
-    : "";
-  return `<span class="whisper ${r.action ? "talking" : ""}" aria-live="polite">${r.text}</span>
-  ${burst}<span class="sprite ${b.id} beat${r.beat} phase${b.form.stage} ${r.special ? "perform" : ""}" aria-hidden="true">
-    <span class="crest">${b.form.stage === 3 ? "♛" : b.form.stage === 2 ? "✦" : ""}</span>
-    <span class="ear left"></span><span class="ear right"></span>
-    <span class="face"><span class="eyes"></span><span class="nose"></span></span>
-    <span class="paw left"></span><span class="paw right"></span>
-  </span>
-  ${r.action ? `<span class="spark beat${r.beat}">${r.action === "feed" ? "🍎" : r.action === "play" ? "⚽" : r.action === "pat" ? "♥" : b.symbol}</span>` : ""}`;
-}
-function scenery(b, art, alt, study) {
-  const original = b.id === "evening" && b.form.stage === 1;
-  const image = original ? art : b.form.image;
-  const r = Companion.response(b, "");
+function scenery(b, study) {
   return `<section data-stage="${b.form.stage}" class="land habitat ${study ? "academy" : tab === "pet" ? "companion" : "mission"}">
- <button class="greet" data-do="pat" aria-label="摸摸${b.name}"><img class="vista" alt="${original ? alt : b.name + " · " + b.form.name}" src="art/${image}.jpg"><span class="actor">${sprite(b, r)}</span></button>
+ <button class="greet" data-do="pat" aria-label="摸摸${b.name}"><img class="vista" alt="" src="art/realm-${b.id}.jpg"><canvas class="living" aria-label="${b.form.name}"></canvas><span class="whisper" aria-live="polite">摸摸我</span></button>
  <button class="star" data-do="star" aria-label="摘一颗星星" hidden>★</button>
  </section>`;
 }
-function interact(action, sceneTap = false) {
+function interact(action, sceneTap = false, target) {
   const stage = root.querySelector(".habitat");
   if (!stage) return;
   if (
@@ -212,7 +193,19 @@ function interact(action, sceneTap = false) {
   const b = stage.buddy,
     star = stage.querySelector(".star");
   const r = (stage.reaction = Companion.response(b, action, stage.reaction));
-  stage.querySelector(".actor").innerHTML = sprite(b, r);
+  stage.player.update(b, action, target);
+  const bubble = stage.querySelector(".whisper");
+  bubble.textContent =
+    action === "evolve" ? (target ? "进化回放" : "进化啦！") : r.text;
+  bubble.classList.toggle("talking", !!action);
+  clearTimeout(stage.clear);
+  stage.clear = setTimeout(
+    () => {
+      bubble.textContent = "摸摸我";
+      bubble.classList.remove("talking");
+    },
+    action === "evolve" ? 4100 : 2300,
+  );
   star.hidden = r.stars < 0 || r.stars >= 3;
   star.className = "star spot" + r.stars;
   if (!star.hidden) star.focus({ preventScroll: true });
@@ -225,21 +218,7 @@ function deck(m) {
   document.body.style.cssText = buddy.style;
   const study = tab === "study";
   const school = study && Companion.academy(m);
-  const art = study
-    ? "library"
-    : tab === "pet"
-      ? p.fed
-        ? "supper"
-        : "evening"
-      : "morning";
-  const alt = study
-    ? "小九在昆仑书院的圆窗旁读书"
-    : tab === "pet"
-      ? p.fed
-        ? "小九正在品尝灵果"
-        : "小九在荷塘边追逐发光的蝴蝶"
-      : "小九踏过青丘的花海，远处仙鹤飞过群山";
-  const scene = scenery(buddy, art, alt, study);
+  const scene = scenery(buddy, study);
   if (tab === "pet")
     return `<div class="expanse">${scene}<section class="contents">
   <div class="headline"><h2>${buddy.name} <span>${buddy.kind}</span></h2><b>Lv.${p.level} · ${p.mood}</b></div>
@@ -303,7 +282,22 @@ async function home() {
  ${deck(m)}
  <footer>照片和记录仅保存在本机，清除数据后将丢失</footer>
  <div class="dock">${m.menus.map((t) => `<button data-do="tab" data-id="${t.id}" aria-pressed="${tab === t.id}">${icon(t.id)}${t.name}</button>`).join("")}</div></div>`;
-    root.querySelector(".habitat").buddy = m.buddy;
+    const habitat = root.querySelector(".habitat"),
+      canvas = habitat.querySelector(".living");
+    habitat.buddy = m.buddy;
+    canvas.width = 1000;
+    canvas.height = 500;
+    habitat.player = Living.mount(canvas, {
+      gone: () => !canvas.isConnected,
+      hidden: () =>
+        document.hidden ||
+        sheet.open ||
+        canvas.getBoundingClientRect().bottom < 0,
+      reduced: () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+      request: (fn) => requestAnimationFrame(fn),
+      cancel: (n) => cancelAnimationFrame(n),
+    });
+    habitat.player.update(m.buddy);
   } catch (err) {
     console.error(err);
     root.textContent = "无法读取记录，请允许浏览器使用本地存储并刷新。";
@@ -488,11 +482,21 @@ document.addEventListener("click", async (e) => {
       day = Daily.date();
       window.scrollTo(0, 0);
       break;
+    case "replay": {
+      const panel = root.querySelector(".habitat"),
+        target = Number(id);
+      if (target > 1 && panel?.buddy.forms[target - 1]?.unlocked) {
+        sheet.close();
+        panel.scrollIntoView({ block: "nearest" });
+        interact("evolve", false, target);
+      }
+      return;
+    }
     case "forms": {
       const b = root.querySelector(".habitat").buddy;
       popup(
         b.name + "的进化图鉴",
-        `<section class="evo-book">${b.forms.map((f) => `<article class="evo-card ${b.form === f ? "now" : ""}"><img src="art/${f.image}.jpg" alt="${f.name}"><div><b>Lv.${f.level} · ${f.name}</b><small>${b.form === f ? "当前形态" : f.unlocked ? "已解锁" : "未解锁"} · ${f.move}</small></div></article>`).join("")}<p>${b.goal}</p></section>`,
+        `<section class="evo-book">${b.forms.map((f) => `<article class="evo-card ${b.form === f ? "now" : ""}"><img src="art/${f.image}.jpg" alt="${f.name}"><div><b>Lv.${f.level} · ${f.name}</b><small>${b.form === f ? "当前形态" : f.unlocked ? "已解锁" : "未解锁"} · ${f.move}</small>${f.unlocked && f.stage > 1 ? `<button class="replay" data-do="replay" data-id="${f.stage}">▷ 回放进化</button>` : ""}</div></article>`).join("")}<p>${b.goal}</p></section>`,
       );
       sheet.scrollTop = 0;
       return;
