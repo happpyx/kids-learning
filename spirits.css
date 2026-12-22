@@ -201,3 +201,68 @@
   padding: 6px 8px;
   pointer-events: none;
 }
+
+/* 每日历练任务簿 */
+.book-progress,.book-tabs,.part-heading,.square-entry,.study-link,.square-icon,.task-tick{
+ display:flex;align-items:center;
+}
+.book-progress{gap:9px;margin:5px 0 3px}
+.book-track{flex:1;background:#35291615;height:8px;border-radius:8px;overflow:hidden}
+.book-fill{height:100%;background:var(--tone);border-radius:8px}
+.day-earned{font-size:13px;color:var(--tone);font-weight:700}
+.chest{width:23px;height:17px;box-sizing:border-box;position:relative;border-radius:6px 6px 4px 4px;border:2px solid #9f562a;background:linear-gradient(#ffbd47 37%,#9f562a 38%,#9f562a 53%,#dc632a 54%);box-shadow:inset 3px 0 #ffe398,inset -3px 0 #ffbb45}
+.latch{position:absolute;top:4px;left:7px;width:5px;height:6px;background:#ffe67f;border-radius:2px;box-shadow:0 0 0 1px #995130}
+.full .chest{box-shadow:0 0 0 4px #ffe79a,0 0 14px #ffac1d;transform:rotate(-8deg)}
+.world-daily .hint{margin:4px 0 9px;font-size:12px}
+.world .study-link{gap:7px;justify-content:flex-start;padding:8px 12px;font-weight:650;font-size:14px;margin:9px 0;border-radius:14px;min-height:43px;box-sizing:border-box}
+.study-link .study-symbol,.world .study-link .badge{width:24px;height:24px;padding:0;border-radius:0;flex:none}
+.study-go,.study-link span{margin-left:auto;white-space:nowrap}
+.book-tabs{gap:4px;margin:4px 0 7px}
+.book-choice,.book-tabs button{flex:1;padding:0 2px;min-height:38px;line-height:38px;text-align:center;font-size:13px;font-weight:600;color:#66605d;border-radius:12px;white-space:nowrap}
+.book-tabs .selected,.book-tabs button[aria-pressed="true"]{color:white;background:var(--tone);box-shadow:0 3px 7px #44240712}
+.task-volume{border-radius:20px;background:white;box-shadow:0 5px 16px #6434150a;padding:0 14px;overflow:hidden;color:#312e36}
+.volume-part+.volume-part{border-top:1px solid #edece9}
+.part-heading{width:100%;font-weight:700;font-size:15px;min-height:44px;gap:8px;text-align:left;padding:0}
+.part-line{width:4px;height:15px;border-radius:6px;background:#8970cf}
+.part-life .part-line{background:#2ca28b}
+.part-challenge .part-line{background:#f49d3f}
+.part-score{margin-left:auto;font-size:12px;font-weight:600;color:#756e6b}
+.part-arrow{width:7px;height:7px;box-sizing:border-box;transform:rotate(45deg);border-right:2px solid #827b75;border-bottom:2px solid #827b75;margin:-4px 5px 0 3px}
+.part-arrow.shut{transform:rotate(-45deg);margin-top:0}
+.task-squares{display:grid;gap:6px;padding:0 0 12px;grid-template-columns:minmax(0,1fr)}
+.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.square-entry{min-width:0;min-height:44px;gap:6px;justify-content:flex-start;text-align:center;padding:0;flex-direction:column;font-size:14px;font-weight:600;line-height:1.35}
+.square-entry:disabled{opacity:1}
+.square-icon{position:relative;flex:none;justify-content:center;width:44px;height:44px;background:#e5f7f0;border-radius:15px}
+.square-icon .symbol,.world .square-icon .badge{width:30px;height:30px;border-radius:0;padding:0;background:transparent}
+.kind-homework .square-icon{background:#eee9ff}
+.kind-dictation .square-icon,.kind-house .square-icon{background:#fff0db}
+.kind-quote .square-icon,.kind-sport .square-icon{background:#e6f1ff}
+.kind-extra .square-icon{background:#fff3d8}
+.square-copy{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.task-tick{position:absolute;right:-4px;top:-4px;background:#138364;border:2px solid white;border-radius:50%;width:17px;height:17px;color:white;font-size:12px;justify-content:center;box-sizing:content-box}
+.task-desc{display:block;color:#706d68;font-size:12px;font-weight:400;margin-top:2px}
+.task-note{font-size:12px;font-weight:600;white-space:nowrap;color:var(--tone)}
+.is-pending .task-note{color:#935617}
+.is-done .task-note{color:#147658}
+.part-life .square-entry,.cols-1 .square-entry{flex-direction:row;text-align:left;gap:10px;padding:1px 5px}
+.part-life .square-icon,.cols-1 .square-icon{width:39px;height:39px;border-radius:13px}
+.cols-1 .task-note{margin-left:auto;padding:5px 9px;background:var(--mist);border-radius:14px}
+.cols-1 .square-copy{flex:1}
+.task-empty{text-align:center;font-size:14px;color:#706d68;padding:28px 0}
+@media(max-width:380px){
+ .square-entry{font-size:13px}
+ .task-volume{padding:0 10px}
+ .book-tabs button,.book-choice{font-size:12px}
+ .part-life .square-entry{gap:5px;padding:0}
+}
+.book-gain{position:absolute;bottom:0;left:-8px;color:var(--tone);background:#fff4c9;font-size:14px;font-weight:700;border-radius:14px;padding:2px 7px;white-space:nowrap;opacity:0;animation:bookReward 1.1s ease-out}
+@keyframes bookReward{
+  0%{opacity:0;transform:translate(-54px,15px) scale(.75)}
+  25%{opacity:1}
+  75%{opacity:1;transform:translate(0,-22px) scale(1)}
+  100%{opacity:0;transform:translate(0,-32px)}
+}
+@media(prefers-reduced-motion:reduce){.book-gain{animation:none}}
