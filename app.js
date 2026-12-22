@@ -315,7 +315,7 @@ function showBook(m) {
     calendar(quest) +
     `<div class="quest-head"><b>${m.today ? "今日历练" : "当日历练"}<span class="fraction">${m.count} / ${m.total}</span></b><button class="box-tip" data-do="gift">${box.hint} ›</button></div><div class="task-volume">${
       b.entries.length
-        ? `<div class="task-squares size-${b.entries.length + 1}">${b.entries
+        ? `<div class="task-squares">${b.entries
             .map((t) => {
               const revise = t.revise >= 0;
               return `<button class="square-entry is-${t.state} kind-${t.kind} ${revise ? "needs-edit" : ""}" data-do="${revise ? "revise" : t.id === "dictation" ? "dictation" : "new"}" data-id="${escapeHTML(String(revise ? t.revise : t.id))}" aria-label="${escapeHTML(t.name + " " + t.mark + " " + t.detail)}">
