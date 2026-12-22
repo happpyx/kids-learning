@@ -317,6 +317,115 @@ const Daily = (() => {
     return "";
   }
 
+  // Share status, grouping and collapse rules between the web and WeChat clients.
+  function taskBook(m, view = {}, action = "", id = "") {
+    const scope = m.profile + "/" + m.day;
+    const prev = view.scope === scope ? view : {};
+    const filter = action === "filter" ? id : prev.filter || "all";
+    const folds = action === "filter" ? {} : { ...prev.folds };
+    const categories = [
+      ["learn", "学习任务", ["homework", "dictation", "diary", "quote"]],
+      ["life", "生活任务", ["house", "sport"]],
+      ["challenge", "山海挑战", ["system", "extra"]],
+    ];
+    const rows = m.rows.map((t) => {
+      const kind = F.kind(t.id);
+      const icon =
+        { extra: "orb", diary: "leaf", quote: "books" }[kind] || kind;
+      const revise = m.records.findIndex(
+        (r) => r.type === t.id && r.status === "returned",
+      );
+      const state = t.count
+        ? "done"
+        : t.status === "待审核" && revise < 0
+          ? "pending"
+          : "todo";
+      const note = revise >= 0 ? "待修改" : t.status;
+      return {
+        ...t,
+        kind,
+        icon,
+        state,
+        revise,
+        note,
+        title:
+          kind === "dictation"
+            ? m.level === "preschool"
+              ? "英语选图"
+              : "英语听写"
+            : t.name,
+        description:
+          kind === "system"
+            ? t.hint
+            : kind === "homework" && note
+              ? t.detail
+              : "",
+        mark:
+          note || (state === "done" ? "已完成" : m.today ? "去打卡" : "未完成"),
+      };
+    });
+    const tabs = [
+      ["all", "全部"],
+      ["todo", "待完成"],
+      ["pending", "待审核"],
+      ["done", "已完成"],
+    ]
+      .map(([key, name]) => ({
+        key,
+        name,
+        num: rows.filter((t) => key === "all" || key === t.state).length,
+      }))
+      .filter((t) => t.key !== "pending" || t.num || filter === t.key);
+    const groups = [];
+    for (const [key, name, kinds] of categories) {
+      const items = kinds.flatMap((kind) =>
+        rows.filter((t) => t.kind === kind),
+      );
+      const done = items.filter((t) => t.count).length;
+      const visible = items
+        .filter((t) => filter === "all" || filter === t.state)
+        .sort((a, b) => Number(!!a.count) - Number(!!b.count));
+      if (!visible.length) continue;
+      const complete = done === items.length && !items.some((t) => t.note);
+      const slot = key + (complete ? "-done" : "");
+      let closed = folds[slot] ?? (complete && filter === "all" && m.today);
+      if (action === "fold" && id === key) folds[slot] = closed = !closed;
+      groups.push({
+        key,
+        name,
+        done,
+        total: items.length,
+        complete,
+        closed,
+        items: visible,
+        columns: key === "challenge" ? 1 : visible.length,
+      });
+    }
+    const earned = m.pet.ledger.reduce(
+      (sum, r) => (r.day === m.day ? sum + Math.max(0, Number(r.delta)) : sum),
+      0,
+    );
+    const gain =
+      m.today && prev.earned != null ? Math.max(0, earned - prev.earned) : 0;
+    return {
+      scope,
+      filter,
+      folds,
+      tabs,
+      groups,
+      earned,
+      gain,
+      percent: m.total ? Math.round((m.count * 100) / m.total) : 0,
+      finished: m.total > 0 && m.count === m.total,
+      empty: !m.total
+        ? "当天没有安排打卡"
+        : {
+            todo: "没有待完成的任务",
+            pending: "没有待审核的任务",
+            done: "还没有完成的任务",
+          }[filter] || "",
+    };
+  }
   function summary(day, profile, all, tab = "daily") {
     const today = day === date(),
       d = new Date(day + "T12:00:00");
@@ -507,6 +616,7 @@ const Daily = (() => {
     date,
     shift,
     summary,
+    taskBook,
     record,
   };
 })();

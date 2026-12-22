@@ -123,6 +123,7 @@ Page({
         ({ diary: "leaf", quote: "books", extra: "orb" })[F.kind(id)] || id;
       this.setData({
         ...m,
+        book: Daily.taskBook(m, this.data.book),
         school: Companion.academy(m),
         rows: m.rows.map((t) => ({ ...t, icon: icon(t.id) })),
         records: m.records.map((r) => ({
@@ -176,6 +177,16 @@ Page({
       url:
         "/pages/english/english?profile=" + this.data.profile + "&mode=" + mode,
     });
+  },
+  changeBook(e) {
+    const { action, id } = e.currentTarget.dataset;
+    this.setData({
+      book: Daily.taskBook(this.data, this.data.book, action, id),
+    });
+  },
+  bookEntry(e) {
+    if (e.currentTarget.dataset.index >= 0) return this.revise(e);
+    return this.open(e);
   },
   open(e) {
     if (this.data.day !== Daily.date()) return;

@@ -212,6 +212,38 @@ function interact(action, sceneTap = false, target, before) {
   else if (action === "star")
     stage.querySelector(".greet").focus({ preventScroll: true });
 }
+let bookState = {},
+  dayModel;
+function showBook(m, action, id) {
+  const b = (bookState = Daily.taskBook(m, bookState, action, id));
+  return `<div class="book-tabs" aria-label="任务筛选">${b.tabs.map((t) => `<button data-do="filterBook" data-id="${t.key}" aria-pressed="${t.key === b.filter}">${t.name} <span>${t.num}</span></button>`).join("")}</div>
+ <div class="task-volume">${
+   b.groups
+     .map(
+       (g) => `
+ <section class="volume-part part-${g.key}">
+ <button class="part-heading" data-do="foldBook" data-id="${g.key}" aria-expanded="${!g.closed}"><span class="part-line"></span>${g.name}<span class="part-score">${g.complete ? "✓ " : ""}${g.done} / ${g.total}</span><span class="part-arrow ${g.closed ? "shut" : ""}"></span></button>
+ ${
+   g.closed
+     ? ""
+     : `<div class="task-squares cols-${g.columns}">${g.items
+         .map((t) => {
+           const revise = t.revise >= 0;
+           return `<button class="square-entry is-${t.state} kind-${t.kind}" data-do="${revise ? "revise" : t.id === "dictation" ? "dictation" : "new"}" data-id="${escapeHTML(String(revise ? t.revise : t.id))}" ${m.today || revise ? "" : "disabled"} aria-label="${escapeHTML(t.name + " " + t.mark + " " + t.detail)}">
+ <span class="square-icon">${icon(t.id)}${t.count ? '<span class="task-tick">✓</span>' : ""}</span>
+ <span class="square-copy">${escapeHTML(t.title)}${t.description ? `<span class="task-desc">${escapeHTML(t.description)}</span>` : ""}</span>
+ ${t.note || g.key === "challenge" ? `<span class="task-note">${escapeHTML(t.mark)}</span>` : ""}</button>`;
+         })
+         .join("")}</div>`
+ }
+ </section>`,
+     )
+     .join("") || `<div class="task-empty">${b.empty}</div>`
+ }</div>`;
+}
+function bookProgress(b, m) {
+  return `<div class="book-progress ${b.finished ? "full" : ""}"><div class="book-track"><div class="book-fill" style="width:${b.percent}%"></div></div><span class="chest" aria-hidden="true"><span class="latch"></span>${b.gain ? `<span class="book-gain">+${b.gain}</span>` : ""}</span><span class="day-earned">${m.today ? "今日" : "当日"} +${b.earned} 分</span></div>`;
+}
 function deck(m) {
   const p = m.pet,
     buddy = m.buddy;
@@ -219,6 +251,7 @@ function deck(m) {
   const study = tab === "study";
   const school = study && Companion.academy(m);
   const scene = scenery(buddy, study);
+  const book = tab === "daily" ? showBook((dayModel = m)) : "";
   if (tab === "pet")
     return `<div class="expanse">${scene}<section class="contents">
   <div class="headline"><h2>${buddy.name} <span>${buddy.kind}</span></h2><b>Lv.${p.level} · ${p.mood}</b></div>
@@ -241,26 +274,34 @@ function deck(m) {
   return `<div class="expanse">${scene}
     <section class="contents">
     <div class="headline"><h2>${study ? "昆仑书院" : m.today ? buddy.realm + "历练" : "打卡回顾"}</h2>
-      ${!m.today ? '<button data-do="today">回到今天</button>' : study ? `<small>今日学习 ${m.completed} / ${m.goal} 次</small>` : `<div class="meter">${(m.total > 7 ? [] : m.rows).map((_, i) => `<i class="${i < m.count ? "lit" : ""}"></i>`).join("")}<b>${m.count} / ${m.total}</b></div>`}
+      ${!m.today ? '<button data-do="today">回到今天</button>' : study ? `<small>今日学习 ${m.completed} / ${m.goal} 次</small>` : `<div class="meter"><b>${m.count} / ${m.total}</b></div>`}
     </div>
+    ${!study ? bookProgress(bookState, m) : ""}
     <p class="hint">${study ? "同项每天计一次，自主学习需家长审核" : m.total === 0 ? "今天没有安排打卡" : m.count === m.total ? "任务全部完成，" + buddy.name + "为你喝彩！" : m.today ? "每项每天首次完成 +10 分，需审核的通过后发放" : "当天已完成 " + m.count + " / " + m.total + " 项"}</p>
     ${m.today && !study && m.revisit ? `<button class="daily-guide" data-do="revisit" data-id="${m.revisit}">${m.revisit} 有打卡待修改<span>去查看 ›</span></button>` : ""}
     ${m.today && Companion.due(profile, day) ? `<button class="daily-guide" data-do="shelf" data-id="errors">错题回顾 · 今天复习 ${Companion.due(profile, day)} 题<span>去订正 ›</span></button>` : ""}
-    ${!study && m.today ? `<button class="daily-guide" data-do="lesson" data-id="${m.featured.id}">学习 ${m.completed}/${m.goal} · ${m.featured.name}<span>${m.completed >= m.goal ? "已达标" : "去学习"} ›</span></button>` : ""}
+    ${!study && m.today ? `<button class="daily-guide study-link" data-do="lesson" data-id="${m.featured.id}">${icon("books")}每日学习 ${m.completed}/${m.goal} · ${m.featured.name}<span>${m.completed >= m.goal ? "已达标" : "去学习"} ›</span></button>` : ""}
     ${study ? studyTools(m, school) : ""}
-    <div class="journey ${study ? "books" : "trail"}">
-    ${(study ? school.items : m.rows)
+    ${
+      !study
+        ? ""
+        : `<div class="journey books">
+    ${school.items
       .map(
-        (t, i) => `
-      <button class="gate ${t.done || t.count ? "sealed" : ""}" data-do="${study ? "lesson" : t.id === "dictation" ? "dictation" : "new"}" data-id="${t.id}" ${m.today ? "" : "disabled"}>
-      ${icon(study ? ["leaf", "books", "apple", "orb"][i % 4] : t.id)}
-      <div><b>${escapeHTML(t.name)}</b><small>${escapeHTML(study ? t.hint : t.detail)}</small></div>
-      <em class="${t.done || t.count ? "checked" : ""}">${t.status || (t.done ? (m.today ? "再练" : "已记录") : t.count ? (t.id === "dictation" ? "✓ 再练" : "✓ 已打卡") : !m.today ? "未完成" : study ? "↗" : "去打卡")}</em></button>`,
+        (
+          t,
+          i,
+        ) => `<button class="gate ${t.done ? "sealed" : ""}" data-do="lesson" data-id="${t.id}" ${m.today ? "" : "disabled"}>
+    ${icon(["leaf", "books", "apple", "orb"][i % 4])}
+    <div><b>${escapeHTML(t.name)}</b><small>${escapeHTML(t.hint)}</small></div>
+    <em class="${t.done ? "checked" : ""}">${t.done ? (m.today ? "再练" : "已记录") : !m.today ? "未完成" : "↗"}</em></button>`,
       )
-      .join("")}</div>
+      .join("")}</div>`
+    }
     ${study && m.today ? `<div class="study-tools"><button data-do="shelf" data-id="errors">错题本 · ${Companion.entries(profile).filter((t) => !t.mastered).length} 题　›</button>${m.level === "grade5" ? '<button data-do="lesson" data-id="rotate">本周安排　›</button>' : ""}</div>` : ""}
     ${study && m.today ? '<button class="lesson extra" data-do="new" data-id="study">＋ 记录阅读或自主学习</button>' : ""}
     </section>
+    ${!study ? `<div id="task-book">${book}</div>` : ""}
   </div>
   <h2>${study ? "学习" : "打卡"}记录 <small>${records.length} 条</small><button data-do="date">查看历史 ›</button></h2>
   <div class="list">${records.map((r, i) => `<article>${r.photo ? `<button data-do="photo" data-id="${i}"><img class="thumb" alt="查看作业" src="${r.photo}"></button>` : icon(r.type)}<div><b>${escapeHTML(r.title)}${r.minutes ? " · " + r.minutes + " 分钟" : ""}</b><small>${escapeHTML(r.taskName ? "家长任务" : task(r.type).name)} · ${r.time} ${r.score || ""} ${Family.label(r)} ${escapeHTML(r.note || "")}</small>${r.body || r.source ? `<details><summary>展开全文</summary><div class="written">${escapeHTML(r.body)}${r.source ? " — " + escapeHTML(r.source) : ""}</div></details>` : ""}</div>${r.status === "returned" ? `<button data-do="revise" data-id="${i}">修改</button>` : ""}<button data-do="delete" data-id="${i}">${r.status === "pending" ? "撤回" : "删除"}</button></article>`).join("") || "<p>还没有记录</p>"}</div>`;
@@ -492,6 +533,19 @@ document.addEventListener("click", async (e) => {
     return;
   }
   switch (action) {
+    case "filterBook":
+    case "foldBook": {
+      const area = root.querySelector("#task-book");
+      area.innerHTML = showBook(
+        dayModel,
+        action === "filterBook" ? "filter" : "fold",
+        id,
+      );
+      area
+        .querySelector(`[data-do="${action}"][data-id="${id}"]`)
+        ?.focus({ preventScroll: true });
+      return;
+    }
     case "tab":
       notice = "";
       tab = id;

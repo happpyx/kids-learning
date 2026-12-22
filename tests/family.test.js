@@ -114,3 +114,76 @@ test("小程序家长页设置和审核", () => {
   assert.equal(mem.get(key)[0].status, "approved");
   assert.equal(page.data.pending.length, 0);
 });
+
+test("任务簿按档案与日期隔离，分类折叠和筛选不影响计分", () => {
+  const rows = ["house", "sport", "house"].map((type) =>
+    D.record(
+      p,
+      day,
+      type,
+      type === "sport" ? "跑步" : "扫地",
+      type === "sport" ? 10 : 0,
+      "",
+    ),
+  );
+  rows.forEach((r, i) => {
+    if (r.status === "pending") rows[i] = F.decide(r, true, "");
+  });
+  const m = D.summary(day, p, rows);
+  const initial = D.taskBook(m, D.taskBook(D.summary(day, p, [])));
+  assert.deepEqual(
+    initial.groups.map((g) => g.total),
+    [4, 2, 1],
+  );
+  assert.equal(initial.groups[1].closed, true);
+  assert.equal(initial.earned, 20);
+  assert.equal(initial.gain, 20);
+  const open = D.taskBook(m, initial, "fold", "life");
+  assert.equal(open.groups[1].closed, false);
+  assert.equal(open.gain, 0);
+  const done = D.taskBook(m, open, "filter", "done");
+  assert.deepEqual(
+    done.groups.map((g) => g.key),
+    ["life"],
+  );
+  assert.equal(done.groups[0].closed, false);
+  const kid = D.taskBook(D.summary(day, "preschool", rows), done);
+  assert.equal(kid.filter, "all");
+  assert.equal(kid.earned, 0);
+  assert.ok(
+    !kid.groups.flatMap((g) => g.items).some((t) => t.id === "homework"),
+  );
+  assert.equal(
+    D.taskBook(D.summary(D.shift(day, -1), p, rows), done).filter,
+    "all",
+  );
+});
+test("自定义任务、待审核和退回修改各有入口，不计入已完成", () => {
+  F.configure(p, day, {
+    text: "读书\n浇花",
+    goal: 1,
+    schedule: 0,
+    hidden: ["sport"],
+    review: ["extra"],
+    name: "",
+  });
+  const ids = D.choices(p, day)
+    .slice(-2)
+    .map((t) => t.id);
+  const rows = ids.map((id) => D.record(p, day, id, "", 0, ""));
+  rows[1] = F.decide(rows[1], false, "请补充记录");
+  const m = D.summary(day, p, rows);
+  const pending = D.taskBook(m, {}, "filter", "pending");
+  assert.deepEqual(
+    pending.groups[0].items.map((t) => t.id),
+    [ids[0]],
+  );
+  const todo = D.taskBook(m, pending, "filter", "todo");
+  const returned = todo.groups.at(-1).items.find((t) => t.id === ids[1]);
+  assert.equal(returned.revise, 1);
+  assert.equal(todo.earned, 0);
+  assert.equal(
+    todo.tabs.reduce((n, t) => (t.key === "all" ? n : n + t.num), 0),
+    m.total,
+  );
+});
