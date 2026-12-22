@@ -52,7 +52,8 @@ async function storage(op) {
     );
     const store = tx.objectStore("entries");
     const all = [];
-    if (!op || op.care) {
+    let awarded = 0;
+    if (!op || op.care || op.gift) {
       const blocked = new Map();
       for (const status of ["pending", "returned"]) {
         const keys = store.index("status").getAllKeys(status);
@@ -90,7 +91,11 @@ async function storage(op) {
           cursor.continue();
         } else if (op) {
           try {
-            store.add(Daily.spend(all, child, op.care));
+            if (op.gift) {
+              const prizes = Daily.claim(all, child, selected);
+              for (const prize of prizes) store.add(prize);
+              awarded = Daily.reward(prizes);
+            } else store.add(Daily.spend(all, child, op.care));
           } catch (err) {
             reject(err);
             tx.abort();
@@ -197,7 +202,10 @@ async function storage(op) {
         store.put(op.replace);
       };
     } else store.add(op);
-    tx.oncomplete = () => resolve(all.sort((a, b) => a.id.localeCompare(b.id)));
+    tx.oncomplete = () =>
+      resolve(
+        op?.gift ? awarded : all.sort((a, b) => a.id.localeCompare(b.id)),
+      );
     tx.onabort = () => reject(Error("保存失败，请检查本机存储空间"));
   });
 }
@@ -252,22 +260,54 @@ function interact(action, sceneTap = false, target, before) {
   else if (action === "star")
     stage.querySelector(".greet").focus({ preventScroll: true });
 }
+let quest,
+  lastSpeech = "",
+  rewardMessage = "";
+function calendar(q) {
+  return `<div class="seven">${q.days.map((d) => `<button class="weekday ${d.selected ? "picked" : ""} ${d.today ? "nowday" : ""}" data-do="weekday" data-id="${d.day}" ${d.future ? "disabled" : ""} aria-pressed="${d.selected}" aria-label="${d.day} ${d.count}/${d.total}${d.gift ? " 有奖励可领" : ""}"><span>${d.label}</span><span class="date-num">${d.num}</span><span class="seal ${d.mark} ${d.gift ? "spark" : ""}">${d.mark === "flower" ? "✿" : d.mark === "bud" ? "♥" : d.today ? "✦" : "·"}</span></button>`).join("")}</div>`;
+}
+function landscape(q) {
+  return `<section class="atlas"><div class="quest-head"><b>${Daily.week(day).last ? "本周" : "当周"}奇遇</b><span>${q.steps} 步 · ${q.tip}</span></div>
+ <div class="valley"><img class="quest-land" src="art/quest/land.svg" alt=""><div class="trail"><div class="miles" style="width:${q.progress}%"></div></div>
+ ${q.nodes.map((n, i) => `<button data-do="node" data-id="${i}" class="stop ${i === q.index ? "here" : ""} ${n.open ? "lit" : "foggy"}" aria-label="${n.name} ${n.open ? "已点亮" : "未解锁"}"><img class="place" alt="" src="art/quest/${i}.svg"><span>${n.name}</span></button>`).join("")}</div><div class="tale" aria-live="polite"></div></section>`;
+}
+function speak(stage, q) {
+  const message = rewardMessage || q.speech;
+  const key = profile + day + message + q.steps;
+  if (!message || (!rewardMessage && key === lastSpeech)) return;
+  lastSpeech = key;
+  rewardMessage = "";
+  const el = stage.querySelector(".whisper");
+  el.textContent = message;
+  el.classList.add("talking");
+  stage.clear = setTimeout(() => {
+    el.textContent = "摸摸我";
+    el.classList.remove("talking");
+  }, 3600);
+}
 let bookState = {};
 function showBook(m) {
-  const b = (bookState = Daily.taskBook(m, bookState));
-  return `<div class="task-volume">${
-    b.entries.length
-      ? `<div class="task-squares">${b.entries
-          .map((t) => {
-            const revise = t.revise >= 0;
-            return `<button class="square-entry is-${t.state} kind-${t.kind} ${revise ? "needs-edit" : ""}" data-do="${revise ? "revise" : t.id === "dictation" ? "dictation" : "new"}" data-id="${escapeHTML(String(revise ? t.revise : t.id))}" aria-label="${escapeHTML(t.name + " " + t.mark + " " + t.detail)}">
+  const b = (bookState = Daily.taskBook(m, bookState, 7));
+  const box = quest.box;
+  return (
+    calendar(quest) +
+    `<div class="quest-head"><b>${m.today ? "今日历练" : "当日历练"}<span class="fraction">${m.count} / ${m.total}</span></b><button class="box-tip" data-do="gift">${box.hint} ›</button></div><div class="task-volume">${
+      b.entries.length
+        ? `<div class="task-squares size-${b.entries.length + 1}">${b.entries
+            .map((t) => {
+              const revise = t.revise >= 0;
+              return `<button class="square-entry is-${t.state} kind-${t.kind} ${revise ? "needs-edit" : ""}" data-do="${revise ? "revise" : t.id === "dictation" ? "dictation" : "new"}" data-id="${escapeHTML(String(revise ? t.revise : t.id))}" aria-label="${escapeHTML(t.name + " " + t.mark + " " + t.detail)}">
  <span class="square-icon">${icon(t.id)}<span class="status-dot" aria-hidden="true" title="${escapeHTML(t.mark)}"></span></span>
  <span class="square-copy">${escapeHTML(t.title)}</span>
  </button>`;
-          })
-          .join("")}</div>`
-      : `<div class="task-empty">${b.empty}</div>`
-  }${b.pageCount > 1 ? `<div class="book-pager"><button data-do="bookPage" data-id="-1" ${!b.page ? "disabled" : ""}>上一页</button><span>${b.page + 1} / ${b.pageCount}</span><button data-do="bookPage" data-id="1" ${b.page + 1 >= b.pageCount ? "disabled" : ""}>下一页</button></div>` : ""}</div>`;
+            })
+            .join(
+              "",
+            )}<button class="square-entry treasure ${box.state}" data-do="gift" aria-label="每日宝箱 ${box.hint}"><span class="square-icon"><img class="gift-art" src="art/quest/4.svg" alt=""></span><span class="square-copy">每日宝箱</span></button></div>`
+        : `<div class="task-empty">${b.empty}</div>`
+    }${b.pageCount > 1 ? `<div class="book-pager"><button data-do="bookPage" data-id="-1" ${!b.page ? "disabled" : ""}>上一页</button><span>${b.page + 1} / ${b.pageCount}</span><button data-do="bookPage" data-id="1" ${b.page + 1 >= b.pageCount ? "disabled" : ""}>下一页</button></div>` : ""}<div class="gift-detail" role="status"></div></div>` +
+    landscape(quest)
+  );
 }
 function deck(m) {
   const p = m.pet,
@@ -338,6 +378,7 @@ async function home() {
     const data = await storage();
     if (ticket !== reading) return;
     const m = Daily.summary(day, profile, data.reverse(), tab);
+    quest = tab === "daily" ? Daily.quest(m, data) : null;
     const previous = root.querySelector(".habitat");
     m.buddy = Companion.evolve(Companion.look(profile), m.pet);
     records = m.records;
@@ -353,6 +394,8 @@ async function home() {
       canvas = habitat.querySelector(".effects"),
       surface = habitat.querySelector(".model");
     habitat.buddy = m.buddy;
+    if (quest) speak(habitat, quest);
+    else lastSpeech = "";
     // Keep the active painting on screen while a care transaction commits.
     if (previous?.buddy?.id === m.buddy.id && previous.player) {
       clearTimeout(previous.clear);
@@ -639,6 +682,55 @@ document.addEventListener("click", async (e) => {
     return;
   }
   switch (action) {
+    case "weekday":
+      if (id <= Daily.date()) day = id;
+      break;
+    case "node": {
+      const n = quest.nodes[Number(id)],
+        t = root.querySelector(".tale");
+      t.textContent = t.dataset.active === id ? "" : n.name + " · " + n.story;
+      t.dataset.active = t.textContent ? id : "";
+      if (t.textContent)
+        root.querySelector(".atlas").scrollIntoView({ block: "nearest" });
+      return;
+    }
+    case "gift": {
+      const detail = root.querySelector(".gift-detail");
+      if (!quest.box.prize) {
+        detail.textContent = detail.textContent
+          ? ""
+          : quest.box.tiers
+              .map(
+                (t) =>
+                  t.need +
+                  " 项 " +
+                  (t.claimed ? "已领" : "+" + t.value + " 分"),
+              )
+              .join("　");
+        if (detail.textContent) detail.scrollIntoView({ block: "nearest" });
+        return;
+      }
+      busy = true;
+      try {
+        const before = await storage({ gift: true });
+        if (!before) {
+          await home();
+          return;
+        }
+        rewardMessage = "宝箱打开啦！积分 +" + before;
+        await home();
+        root.querySelector(".treasure")?.classList.add("opening");
+        const tip = root.querySelector(".gift-detail");
+        tip.textContent = "✦ 已领取 " + before + " 积分，去给灵宠换颗灵果吧！";
+        tip.scrollIntoView({ block: "nearest" });
+        setTimeout(() => (tip.textContent = ""), 3600);
+      } catch {
+        detail.textContent = "领取失败，请刷新后重试";
+      } finally {
+        busy = false;
+      }
+      return;
+    }
     case "bookPage":
       bookState.page = Math.max(
         0,
