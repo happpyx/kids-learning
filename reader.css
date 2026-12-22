@@ -1,0 +1,297 @@
+.reader {
+  color: #322d38;
+  line-height: 1.55;
+  font-size: 16px;
+  padding-bottom: 50px;
+  max-width: 620px;
+  margin: auto;
+}
+.reader-head,
+.r-line,
+.reader .entry-card,
+.today-review,
+.reader .bookopt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.reader-head {
+  margin-bottom: 18px;
+  font-weight: 700;
+  min-height: 42px;
+}
+.reader-head button,
+.r-link,
+.r-label,
+.reader .on,
+.today-review span {
+  color: var(--tone);
+  font-weight: 600;
+}
+.r-link {
+  font-size: 14px;
+  line-height: 40px;
+}
+.r-line {
+  margin: 6px 0;
+  flex-wrap: wrap;
+}
+.r-meta {
+  font-size: 13px;
+  color: #706774;
+  display: block;
+  font-weight: 400;
+}
+.reader .r-line.r-meta {
+  display: flex;
+  margin: 14px 2px 8px;
+}
+.r-title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 6px 0 12px;
+}
+.r-filter {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.reader .chip {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 38px;
+  white-space: nowrap;
+  border-radius: 14px;
+  background: #ffffffab;
+  color: #534951;
+  padding: 0 13px;
+  margin: 0;
+  flex: none;
+}
+.reader .chip.on {
+  color: var(--tone);
+  background: var(--mist);
+  font-weight: 700;
+}
+.reader .subject,
+.reader .status {
+  margin-bottom: 18px;
+  background: #fff;
+  padding: 4px;
+  border-radius: 18px;
+}
+.reader .subject .chip,
+.reader .status .chip,
+.reader .cue .chip {
+  flex: 1;
+  padding: 0;
+  text-align: center;
+  font-size: 16px;
+}
+.reader .subject .on,
+.reader .status .on,
+.reader .r-main {
+  background: var(--tone);
+  color: white;
+}
+.reader .findlesson {
+  border: none;
+  background: white;
+  height: 46px;
+  border-radius: 15px;
+  padding: 0 14px;
+  font-size: 15px;
+  margin: 14px 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.reader .theme {
+  margin: 0 -1px;
+}
+.reader .theme .chip {
+  font-size: 13px;
+  line-height: 34px;
+}
+.r-list,
+.challenge,
+.today-review {
+  border-radius: 21px;
+  background: #fff;
+  padding: 2px 16px;
+  box-shadow: 0 6px 24px #40261506;
+}
+.reader .entry-card {
+  width: 100%;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 14px 0;
+  margin: 0;
+  text-align: left;
+  background: none;
+  line-height: 1.5;
+}
+.reader .entry-card + .entry-card {
+  border-top: 1px solid #f4eeeb;
+}
+.r-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.r-number,
+.r-letter {
+  border-radius: 13px;
+  width: 39px;
+  line-height: 39px;
+  background: #f7f5f4;
+  text-align: center;
+  color: #71697a;
+  font-weight: 600;
+  flex-shrink: 0;
+  font-size: 14px;
+}
+.r-number.on,
+.today-review {
+  background: var(--mist);
+}
+.r-label {
+  font-size: 13px;
+}
+.r-empty {
+  font-size: 15px;
+  padding: 32px 0;
+  text-align: center;
+}
+.today-review {
+  width: 100%;
+  padding: 15px;
+  margin: 12px 0;
+  font-weight: 600;
+}
+.reader .micro {
+  display: block;
+  width: 100%;
+  border-radius: 18px;
+  background: #221e26;
+  margin: 0;
+}
+.reader .cue .chip {
+  font-size: 14px;
+}
+.reader .cue span {
+  font-size: 12px;
+  font-weight: 400;
+}
+.r-note {
+  margin: 10px 0 18px;
+  line-height: 1.75;
+  font-size: 15px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #ffffffa8;
+}
+.challenge {
+  padding: 14px 16px 18px;
+  margin-top: 12px;
+}
+.reader .worked {
+  font-size: 17px;
+  text-align: left;
+  font-weight: 600;
+  box-shadow: none;
+  margin: 14px 0;
+  padding: 0;
+  line-height: 1.6;
+}
+.reader .bookopt {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  line-height: 1.55;
+  justify-content: flex-start;
+  background: #f7f6f5;
+  color: #352f36;
+  font-size: 16px;
+  border-radius: 15px;
+  text-align: left;
+  width: 100%;
+  box-sizing: border-box;
+  opacity: 1;
+}
+.r-letter {
+  background: #fff;
+  width: 31px;
+  line-height: 31px;
+  border-radius: 10px;
+  color: inherit;
+}
+.reader .bookopt.right,
+.reader .good {
+  background: #e0f6eb;
+  color: #116449;
+}
+.reader .bookopt.wrong {
+  background: #ffebdf;
+  color: #a63920;
+}
+.reader .explain {
+  padding: 14px;
+  margin-top: 16px;
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 1.7;
+  background: #fff5e1;
+  color: #664421;
+}
+.reader .explain.good {
+  background: #effaf5;
+  color: #205947;
+}
+.explain b,
+.r-bold {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.reader .r-main {
+  display: block;
+  box-sizing: border-box;
+  text-align: center;
+  margin: 16px 0 0;
+  padding: 13px 4px;
+  width: 100%;
+  font-weight: 700;
+  border-radius: 16px;
+  line-height: 1.5;
+}
+.r-pic {
+  text-align: center;
+  font-size: 42px;
+  padding: 18px 0;
+  background: var(--mist);
+  border-radius: 16px;
+  margin: 15px 0;
+}
+.reader .entry-card:active,
+.reader .chip:active,
+.reader .r-main:active {
+  opacity: 0.72;
+}
+.reader .buds .bookopt {
+  min-height: 62px;
+  font-size: 26px;
+}
+.buds .r-link {
+  display: block;
+  background: var(--mist);
+  border-radius: 14px;
+  font-size: 16px;
+  text-align: center;
+  line-height: 46px;
+  width: 100%;
+}

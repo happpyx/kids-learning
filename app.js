@@ -368,6 +368,10 @@ function deck(m) {
     <div id="task-book" class="book-paper">${book}</div></div>`;
 }
 async function home() {
+  if (shelf.blob) {
+    URL.revokeObjectURL(shelf.blob);
+    shelf.blob = null;
+  }
   practice = false;
   const ticket = ++reading;
   try {
@@ -647,6 +651,12 @@ document.addEventListener("click", async (e) => {
       return home();
     Companion.capture(profile, S, act, v, Daily.date());
     handle(act, v);
+    if (act === "switch-sub") {
+      Companion.selectField(profile, Companion.field(v));
+      Companion.resumeRound(profile, S);
+    }
+    if (act === "answer" || (act === "next-q" && !S.taskFinished))
+      Companion.saveRound(profile, S);
     const done = Daily.completion(profile, S, act);
     if (done) {
       day = Daily.date();
@@ -662,6 +672,7 @@ document.addEventListener("click", async (e) => {
             act === "next-q" ? S.correctCount + "/" + S.questions.length : "",
           ),
         );
+        if (act === "next-q") Companion.saveRound(profile, S);
         await home();
         window.scrollTo(0, 0);
       } catch (err) {
@@ -809,6 +820,14 @@ document.addEventListener("click", async (e) => {
     case "status":
     case "chapter":
     case "attempt":
+    case "due":
+    case "advance":
+    case "source-clip":
+    case "back-video":
+    case "seek":
+    case "speed":
+    case "reload-film":
+    case "replay-film":
     case "save-book":
       return shelfAction(action, id);
     case "care":
@@ -908,6 +927,7 @@ document.addEventListener("click", async (e) => {
       subjectLesson = Daily.isSubject(profile, id);
       tab = "study";
       Daily.start(profile, id, S, handle);
+      if (subjectLesson) Companion.resumeRound(profile, S);
       window.scrollTo(0, 0);
       return lesson();
     case "game-done":
