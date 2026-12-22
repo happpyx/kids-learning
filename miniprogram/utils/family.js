@@ -51,6 +51,15 @@ const Family = (() => {
     const current = plan(p, day);
     return current.level || p;
   }
+  function initBooks(hasHistory) {
+    const data = read();
+    if (data.defaultBooks != null) return;
+    data.defaultBooks =
+      hasHistory || data.pin || Object.keys(data.plans).length
+        ? "legacy"
+        : "2026";
+    write(data);
+  }
   function plan(p, day) {
     const data = read();
     const saved = (data.plans[p] || []).filter((a) => a.start <= day).pop();
@@ -61,6 +70,7 @@ const Family = (() => {
           extra: saved.schedule === 3 ? [] : saved.extra,
         }
       : saved || {
+          defaultBooks: data.defaultBooks,
           name: "",
           hidden: p === "preschool" ? ["diary", "quote"] : [],
           review: data.pin ? ["homework", "house", "extra"] : [],
@@ -141,6 +151,14 @@ const Family = (() => {
         const pace = Number(item?.pace || 0);
         return {
           subject,
+          edition:
+            course === "preschool"
+              ? "legacy"
+              : (item?.edition ??
+                    old.syllabus?.[i]?.edition ??
+                    data.defaultBooks) === "2026"
+                ? "2026"
+                : "legacy",
           pace: [1, 2, 3].includes(pace) ? pace : 0,
           clip:
             course !== "preschool" && /^[a-z0-9]{1,15}$/.test(item?.clip || "")
@@ -279,6 +297,7 @@ const Family = (() => {
     };
   }
   return {
+    initBooks,
     grades,
     grade,
     level,

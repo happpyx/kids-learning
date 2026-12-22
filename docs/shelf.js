@@ -47,7 +47,12 @@ function showShelf() {
   const body = root.querySelector(".reader-body");
   window.scrollTo(0, 0);
   if (s.run) {
-    if (!kids && !errors) film(body, s.base);
+    if (!kids && !errors) {
+      const q = s.base;
+      if (q.reading)
+        body.innerHTML = `<div class="r-meta">${safe(q.edition)} · ${q.section} · 导读练习</div><h2 class="r-title">${safe(q.topic)}</h2><div class="r-note" style="white-space:pre-line">${safe(s.run.state().q.guide)}</div>${q.unit != null ? `<button class="r-link" data-do="follow" data-id="${q.unit}">单词跟读 ›</button>` : ""}`;
+      else film(body, q);
+    }
     body.insertAdjacentHTML("beforeend", '<div class="challenge"></div>');
     renderAnswer();
     if (s.watch?.watched)
@@ -72,10 +77,11 @@ function showShelf() {
   body.innerHTML =
     filter("subject", Companion.subjects, s.subject) +
     `<div class="r-line">${filter("term", ["上册", "下册"], s.term)}<span class="r-meta">${safe(items[0].edition)}</span></div>
+ <p class="r-meta">${items[0].revised ? "2026 在用参考目录 · 以学校课本为准" : "原有课程 · 家长中心可切换 2026 目录"}</p>
  <input class="findlesson" type="search" placeholder="搜索课名或知识点" aria-label="搜索课名或知识点" value="${safe(s.search)}">
  ${topics.length ? filter("theme", ["全部", ...topics], s.theme) : ""}
  <div class="r-line r-meta"><span>共 <b class="hits"></b> 讲</span><span>本册已学 ${items.filter((r) => r.status === "已学完").length} / ${items.length}</span></div>
- <div class="r-list">${items.map((r, i) => `<button class="entry-card" data-do="chapter" data-id="${i}"><span class="r-number ${r.status ? "on" : ""}">${r.status === "已学完" ? "✓" : String(i + 1).padStart(2, "0")}</span><span class="r-copy"><b>${safe(r.topic)}</b><span class="r-meta">${r.theme ? safe(r.theme) + " · " : ""}▶ ${r.duration}</span></span><span class="r-label">${r.status || "›"}</span></button>`).join("")}</div>
+ <div class="r-list">${items.map((r, i) => `<button class="entry-card" data-do="chapter" data-id="${i}"><span class="r-number ${r.status ? "on" : ""}">${r.status === "已学完" ? "✓" : String(i + 1).padStart(2, "0")}</span><span class="r-copy"><b>${safe(r.topic)}</b><span class="r-meta">${r.theme ? safe(r.theme) + " · " : ""}${r.reading ? "" : "▶ "}${r.duration}</span></span><span class="r-label">${r.status || "›"}</span></button>`).join("")}</div>
  <p class="nomatch r-empty" hidden>换个关键词，或选择其他主题试试。</p>${s.subject === "英语" ? "" : `<a class="source" target="_blank" rel="noopener noreferrer" href="${Companion.platform}">国家中小学智慧教育平台 · 同步课堂 ↗</a>`}`;
   const input = body.querySelector("input");
   input.oninput = () => {
@@ -105,7 +111,7 @@ function film(body, q) {
     steps = Workshop.sections(q),
     player = English.related(q);
   body.innerHTML = `<div class="r-meta">${q.edition} · ${q.subject}${q.term}</div><h2 class="r-title">${safe(q.topic)}</h2>
- <video class="micro" controls playsinline preload="metadata" aria-label="${safe(q.topic)}讲解" src="clips/${q.clip}.mp4"></video>
+ <video class="micro" controls playsinline preload="metadata" aria-label="${safe(q.topic)}讲解" src="clips/${q.media || q.clip}.mp4"></video>
  <div class="r-line"><span class="r-meta" id="seen"></span><button class="r-link" data-do="replay-film">从头看</button><button class="r-link" data-do="speed">1× 倍速</button></div>
  <div class="r-filter cue">${steps.map((x, i) => `<button class="chip" data-do="seek" data-id="${i}">${x.name} <span>${x.stamp}</span></button>`).join("")}</div>
  <div class="r-note" id="narration"></div>
@@ -114,7 +120,7 @@ function film(body, q) {
   const video = body.querySelector("video"),
     buttons = body.querySelectorAll(".cue .chip");
   function update(t) {
-    const i = Workshop.segment(q.clip, t);
+    const i = Workshop.segment(q.media || q.clip, t);
     buttons.forEach((b, k) => b.classList.toggle("on", i === k));
     body.querySelector("#narration").textContent = steps[i].body;
     body.querySelector("#seen").textContent = w.watched

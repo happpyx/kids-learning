@@ -1266,3 +1266,14 @@ body[style]:has(.g3-page){background:linear-gradient(var(--mist),var(--sky) 440p
 #sheet .family .syllabus label{white-space:nowrap;display:flex;gap:14px;align-items:center;margin:0}
 #sheet .family .syllabus select{margin:0;box-sizing:border-box;padding:0 10px;min-width:0;height:44px;line-height:normal}
 #sheet .family .syllabus label select{width:72%;flex:none}
+
+.family .syllabus .book-head{display:flex;align-items:center;gap:8px;margin:22px 0 8px}
+.book-head img{width:26px;height:26px}
+#sheet .family .syllabus .book-setting label select{width:54%;color:var(--tone);font-weight:600}
+.family .syllabus .book-setting{padding:16px 0;gap:10px;min-width:0}
+.volumes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#sheet .family .volumes button{display:block;color:#443837;padding:12px;text-align:left;border-radius:15px;background:white;font-size:14px;min-width:0;line-height:1.5;margin:0}
+#sheet .family .volumes [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--tone);color:var(--tone);background:var(--mist)}
+.volumes span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#675d63;font-size:12px;margin-top:4px}
+#sheet .family .all-books{width:100%;min-height:44px;border-radius:14px;margin:10px 0 0;color:var(--tone);font-weight:600;background:white}
+#sheet .family .all-books[hidden]{display:none}

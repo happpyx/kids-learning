@@ -40,6 +40,7 @@ function parentPanel(child, rows) {
   openPage(
     "家长中心",
     `<section class="family">
+ ${Daily.level(child) !== "preschool" ? `<button type="button" class="daily-guide goto-books"><b>教材管理 · ${esc(Daily.label(child))}</b><span>选版与进度 ›</span></button>` : ""}
  <button type="button" class="daily-guide backup">家庭备份与换机<span>加密文件 ›</span></button>
  <small>本机家庭概览 · 选择孩子管理灵宠和任务</small>
  ${reports.map((r) => `<button class="report" data-profile="${r.id}" aria-pressed="${child === r.id}"><b>${esc(r.name)} · ${r.grade}</b><strong>${r.today}</strong><small>${r.week}</small><small>${esc(r.studied)}</small><small>${esc(r.weak)}</small><small>${esc(r.accuracy)}</small></button>`).join("")}
@@ -74,6 +75,11 @@ function parentPanel(child, rows) {
  <button class="primary">保存计划</button></form></section>`,
   );
   sheet.scrollTop = 0;
+  sheet
+    .querySelector(".goto-books")
+    ?.addEventListener("click", () =>
+      sheet.querySelector(".book-head")?.scrollIntoView(),
+    );
   sheet.querySelector(".backup").onclick = backupPage;
   sheet.querySelectorAll(".report").forEach(
     (b) =>
@@ -141,6 +147,7 @@ function parentPanel(child, rows) {
     syllabus = Companion.planEditor(
       level,
       plan.level === level ? plan.syllabus : [],
+      plan.defaultBooks ?? Family.read().defaultBooks,
     );
     const choices = (list, index) =>
       list
@@ -149,18 +156,66 @@ function parentPanel(child, rows) {
             `<option value="${i}" ${i === index ? "selected" : ""}>${esc(x)}</option>`,
         )
         .join("");
-    sheet.querySelector(".syllabus").innerHTML = `<h3>分科学习计划</h3>
-      <small>设为必学的科目每天各完成一项。当天目标至少为必学科目数，其余次数可自由安排。</small>
-      ${syllabus
-        .map(
-          (
-            x,
+    const box = sheet.querySelector(".syllabus"),
+      school = level !== "preschool";
+    const panel = (
+      x,
+      i,
+    ) => `<label><b>${x.subject} · ${["统编人教", "人教版", "湘少版"][i]}</b><select data-ver="${i}" aria-label="${x.subject}教材版本">${choices(Companion.versions, x.version)}</select></label>
+    <section class="volumes">${x.volumes.map((v) => `<button type="button" data-jump="${v.index}" aria-pressed="${x.index > 0 && x.names[x.index].startsWith(v.term)}"><strong>${v.term} · ${v.count} 项</strong><span>${esc(v.first)}</span></button>`).join("")}</section>
+    <select name="start${i}" aria-label="${x.subject}教材起点">${choices(x.names, x.index)}</select>`;
+    box.innerHTML = `<h3>分科学习计划</h3><small>每门必学科目完成一项，其余次数自由安排。</small>
+    ${syllabus.map((x, i) => `<div><label>${x.subject}<select name="pace${i}">${choices(Companion.paces, x.pace)}</select></label></div>`).join("")}
+    ${
+      school
+        ? `<h3 class="book-head"><img src="art/books.svg" alt="">教材管理 · ${level === "grade3" ? "三年级" : "五年级"}</h3><small>2026 年春季下册、秋季上册。五下沿用原版。参考公开目录，以学校课本为准。</small>
+    <button type="button" class="all-books" ${syllabus.every((x) => x.version) ? "hidden" : ""}>三科都用 2026 目录</button>
+    ${syllabus.map((x, i) => `<div class="book-setting" data-sub="${i}">${panel(x, i)}</div>`).join("")}
+    <small>点册次从首课开始，或选具体课目。切换后无对应课目时自动接续。保存计划后生效，原记录保留。</small><button type="submit" class="primary">保存教材与计划</button>`
+        : ""
+    }`;
+    const all = box.querySelector(".all-books");
+    if (all)
+      all.onclick = () => {
+        box.querySelectorAll("[data-ver]").forEach((s) => {
+          if (s.value === "0") {
+            s.value = "1";
+            s.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        });
+      };
+    box.querySelectorAll(".book-setting").forEach((row, i) => {
+      row.onchange = (e) => {
+        if (e.target.hasAttribute("data-ver")) {
+          syllabus[i] = Companion.switchBook(
+            level,
+            syllabus,
             i,
-          ) => `<div><label>${x.subject}<select name="pace${i}">${choices(Companion.paces, x.pace)}</select></label>
-      ${x.clips.length > 1 ? `<select name="start${i}" aria-label="${x.subject}教材起点">${choices(x.names, x.index)}</select>` : ""}</div>`,
-        )
-        .join("")}
-      ${level === "preschool" ? "" : "<small>教材起点按册、课设置，推荐从这里往后学，保留原进度。</small>"}`;
+            Number(e.target.value),
+          );
+          row.innerHTML = panel(syllabus[i], i);
+          all.hidden = syllabus.every((x) => x.version);
+        } else {
+          const x = syllabus[i];
+          x.index = Number(e.target.value);
+          row
+            .querySelectorAll("button")
+            .forEach((b, k) =>
+              b.setAttribute(
+                "aria-pressed",
+                String(x.names[x.index].startsWith(x.volumes[k].term)),
+              ),
+            );
+        }
+      };
+      row.onclick = (e) => {
+        const b = e.target.closest("button[data-jump]");
+        if (!b) return;
+        const selected = row.querySelector("[name=start" + i + "]");
+        selected.value = b.dataset.jump;
+        selected.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+    });
   }
   levelSelect.onchange = loadSyllabus;
   grades.onchange = () => {
@@ -184,6 +239,7 @@ function parentPanel(child, rows) {
         level: data.get("level"),
         goal: data.get("goal"),
         syllabus: syllabus.map((x, i) => ({
+          edition: x.edition,
           pace: Number(data.get("pace" + i)),
           clip: x.clips[Number(data.get("start" + i))],
         })),

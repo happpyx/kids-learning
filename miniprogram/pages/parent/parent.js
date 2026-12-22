@@ -33,7 +33,13 @@ Page({
     this.setData({
       ...data,
       paces: C.paces,
-      syllabus: C.planEditor(D.level(p), data.plan.syllabus),
+      versions: C.versions,
+      bookLevel: D.level(p),
+      syllabus: C.planEditor(
+        D.level(p),
+        data.plan.syllabus,
+        F.read().defaultBooks,
+      ),
       ...this.petInfo(p),
       locked: false,
       profile: p,
@@ -131,7 +137,7 @@ Page({
   async transfer(e) {
     if (this.data.working) return;
     const { pass, repeat } = e.detail.value;
-    const T = require("../../utils/transfer");
+    const T = require("./transfer");
     this.setData({ working: true, backupMsg: "正在本机处理…", saved: false });
     try {
       this.clearFile();
@@ -163,17 +169,45 @@ Page({
     this.refresh(e.currentTarget.dataset.id);
     wx.pageScrollTo({ selector: ".pet-manager" });
   },
+  gotoBooks() {
+    wx.pageScrollTo({ selector: ".book-head" });
+  },
   setGrade(e) {
     this.setData({ [e.currentTarget.dataset.field]: Number(e.detail.value) });
     const level =
       { 0: "preschool", 3: "grade3", 5: "grade5" }[this.data.gradeIndex] ||
       (this.data.levelIndex ? "grade5" : "grade3");
     this.setData({
+      bookLevel: level,
       syllabus: C.planEditor(
         level,
         this.data.plan.level === level ? this.data.plan.syllabus : [],
+        F.read().defaultBooks,
       ),
     });
+  },
+  upgradeBooks() {
+    const { bookLevel, syllabus } = this.data;
+    this.setData({
+      syllabus: syllabus.map((x, i) =>
+        x.version ? x : C.switchBook(bookLevel, syllabus, i, 1),
+      ),
+    });
+  },
+  setEdition(e) {
+    const i = Number(e.currentTarget.dataset.i),
+      items = this.data.syllabus.slice();
+    items[i] = C.switchBook(
+      this.data.bookLevel,
+      items,
+      i,
+      Number(e.detail.value),
+    );
+    this.setData({ syllabus: items });
+  },
+  jumpVolume(e) {
+    const { i, jump } = e.currentTarget.dataset;
+    this.setData({ ["syllabus[" + i + "].index"]: Number(jump) });
   },
   setStudy(e) {
     const { i, field } = e.currentTarget.dataset;
@@ -190,6 +224,7 @@ Page({
         grade: this.data.gradeIndex,
         syllabus: this.data.syllabus.map((x) => ({
           pace: x.pace,
+          edition: x.edition,
           clip: x.clips[x.index],
         })),
         level: this.data.levelIndex ? "grade5" : "grade3",

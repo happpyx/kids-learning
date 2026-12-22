@@ -10,7 +10,7 @@ global.wx = {
       randomValues: crypto.getRandomValues(new Uint8Array(length)).buffer,
     }),
 };
-const M = require("../miniprogram/utils/archive");
+const M = require("../miniprogram/pages/parent/archive");
 const D = require("../miniprogram/utils/daily"),
   F = require("../miniprogram/utils/family"),
   C = require("../miniprogram/utils/companion"),
@@ -85,7 +85,7 @@ test("微信端文件转移模拟，打卡照片随备份恢复且不替换本�
   });
   wx.navigateTo = (opts) => opts.events.answer({ confirm: true });
   wx.removeStorageSync = (k) => store.delete(k);
-  const T = require("../miniprogram/utils/transfer");
+  const T = require("../miniprogram/pages/parent/transfer");
   const key = "daily-records-v1";
   store.set(key, [D.record("grade5", day, "homework", "语文", 0, "image.jpg")]);
   const file = await T.exportFile(password, password);

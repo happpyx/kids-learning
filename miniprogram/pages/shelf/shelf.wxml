@@ -8,6 +8,7 @@
  <block wx:else>
   <view class="r-filter subject"><view wx:for="{{subjects}}" wx:key="*this" class="chip {{subject===item?'on':''}}" bindtap="filter" data-field="subject" data-id="{{item}}">{{item}}</view></view>
   <view class="r-line"><view class="r-filter term"><view wx:for="{{terms}}" wx:key="*this" class="chip {{term===item?'on':''}}" bindtap="filter" data-field="term" data-id="{{item}}">{{item}}</view></view><text class="r-meta">{{edition}}</text></view>
+  <view class="r-meta">{{revised?'2026 在用参考目录 · 以学校课本为准':'原有课程 · 家长中心可切换 2026 目录'}}</view>
   <input class="findlesson" placeholder="搜索课名或知识点" value="{{search}}" bindinput="find"/>
   <scroll-view scroll-x enhanced show-scrollbar="{{false}}" wx:if="{{themes.length>1}}"><view class="r-filter theme" style="overflow:visible"><view wx:for="{{themes}}" wx:key="*this" class="chip {{theme===item?'on':''}}" bindtap="filter" data-field="theme" data-id="{{item}}">{{item}}</view></view></scroll-view>
   <view class="r-line r-meta"><text>共 {{rows.length}} 讲</text><text>本册已学 {{finished}} / {{count}}</text></view>
@@ -15,7 +16,7 @@
  <view class="r-list">
  <view wx:for="{{rows}}" wx:key="stem" data-id="{{index}}" bindtap="open" class="entry-card">
   <text wx:if="{{!errors}}" class="r-number {{item.status?'on':''}}">{{item.status==='已学完'?'✓':item.number}}</text>
-  <view class="r-copy"><text wx:if="{{errors}}" class="r-meta">{{item.subject}} · 错 {{item.times}} 次 · {{item.progress}}</text><text class="r-bold">{{errors?item.stem:item.topic}}</text><text wx:if="{{!errors}}" class="r-meta">{{item.theme}} ▶ {{item.duration}}</text></view>
+  <view class="r-copy"><text wx:if="{{errors}}" class="r-meta">{{item.subject}} · 错 {{item.times}} 次 · {{item.progress}}</text><text class="r-bold">{{errors?item.stem:item.topic}}</text><text wx:if="{{!errors}}" class="r-meta">{{item.theme}} {{item.reading?'·':'▶'}} {{item.duration}}</text></view>
   <text class="r-label">{{item.status||'›'}}</text>
  </view>
  <view wx:if="{{!rows.length}}" class="r-empty">{{errors?'暂时没有这类错题':'换个关键词或主题试试'}}</view></view>
@@ -25,12 +26,14 @@
  <view wx:if="{{!kids}}" class="r-link" bindtap="list">‹ 返回{{errors?'错题本':'目录'}}</view>
  <block wx:if="{{!errors && !kids}}">
  <view class="r-meta">{{base.edition}} · {{subject}}{{term}}</view><view class="r-title">{{base.topic}}</view>
- <video wx:if="{{showFilm}}" initial-time="{{position}}" class="micro" style="height:385rpx" id="micro" controls src="https://happpyx.github.io/kids-learning/clips/{{base.clip}}.mp4" bindtimeupdate="time" bindplay="onHide" binderror="videoError"/>
+ <block wx:if="{{base.reading}}"><view class="r-note">{{q.guide}}</view><view wx:if="{{related}}" class="r-link" bindtap="follow">单词跟读 ›</view></block>
+ <block wx:else>
+ <video wx:if="{{showFilm}}" initial-time="{{position}}" class="micro" style="height:385rpx" id="micro" controls src="https://happpyx.github.io/kids-learning/clips/{{base.media||base.clip}}.mp4" bindtimeupdate="time" bindplay="onHide" binderror="videoError"/>
  <view class="r-line"><text class="r-meta">{{seen}}</text><text class="r-link" bindtap="seek">从头看</text><text class="r-link" bindtap="speed">{{rate}}× 倍速</text></view>
  <view class="r-filter cue"><view wx:for="{{steps}}" wx:key="name" class="chip {{seg===index?'on':''}}" data-id="{{index}}" bindtap="seek">{{item.name}} {{item.stamp}}</view></view>
  <view class="r-note">{{steps[seg].body}}</view>
  <view wx:if="{{subject==='英语'}}" class="r-line"><text class="r-link" data-rate="1" bindtap="wordReplay">▶ 例句跟读</text><text class="r-link" data-rate="0.75" bindtap="wordReplay">慢速 0.75×</text><text class="r-link" wx:if="{{related}}" bindtap="follow">单词跟读 ›</text></view>
- <view wx:if="{{failed}}" class="r-link" bindtap="reload">加载失败，点此重试</view>
+ <view wx:if="{{failed}}" class="r-link" bindtap="reload">加载失败，点此重试</view></block>
  </block>
  <view class="challenge {{q.pic?'buds':''}}">
  <view class="r-line"><text class="r-bold">{{errors?'再试一次':kids?q.topic:'随堂练习'}}</text><text class="r-meta">{{errors?progress:(pos+1)+' / '+total}}</text></view>

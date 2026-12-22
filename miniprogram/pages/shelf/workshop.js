@@ -557,14 +557,14 @@ My birthday is ___ March.|in|on|只有月份时用 in。
   function sections(q) {
     return ["重点", "例子", "动手练"].map((name, i) => ({
       name,
-      at: times[q.clip][i],
-      stamp: clock(times[q.clip][i]),
+      at: times[q.media || q.clip][i],
+      stamp: clock(times[q.media || q.clip][i]),
       body: [q.guide, q.example, q.task][i],
     }));
   }
   function exercises(q) {
     const { clip, subject, topic, term, profile } = q;
-    const more = bank[clip];
+    const more = bank[q.media || clip];
     return [
       q,
       {
@@ -586,7 +586,7 @@ My birthday is ___ March.|in|on|只有月份时用 in。
         ...r,
         number: i + 1,
         theme: C.theme(r) || (r.extra ? "拓展练习" : ""),
-        duration: clock(times[r.clip][3]),
+        duration: r.reading ? "导读练习" : clock(times[r.media || r.clip][3]),
         status,
       };
     });
@@ -629,16 +629,63 @@ My birthday is ___ March.|in|on|只有月份时用 in。
     const turn =
       prior?.turn ?? C.read("round-" + p + "-" + level + "-" + id, 0);
     let rows;
-    if (lab) {
+    if (lab || (!errors && base?.reading && subject === "英语")) {
       const paths =
         typeof module === "undefined" ? Pathways : require("./pathways");
-      const eng =
-        typeof module === "undefined"
-          ? English
-          : require("../../utils/english");
-      rows = paths
-        .build(level, id.slice(4), seed, turn, eng, unit)
-        .map((q) => ({ ...q, subject, profile: level }));
+      const eng = { library: C.vocab(p, D.date()) };
+      if (lab)
+        rows = paths
+          .build(
+            level,
+            id.slice(4),
+            seed,
+            turn,
+            eng,
+            unit,
+            C.usesEdition(p, "数学"),
+          )
+          .map((q) => ({ ...q, subject, profile: level }));
+      else {
+        const start = base.term === "下册" ? 24 : 14;
+        const ranges = {
+          "Assessment I": [0, 1, 2],
+          "Assessment II": [3, 4, 5],
+          "Assessment III": [6, 7, 8, 9],
+          "Assessment IV": [9, 10, 11],
+        };
+        const units =
+          base.unit != null
+            ? [base.unit]
+            : ranges[base.topic]
+                .filter(
+                  (n) =>
+                    n < 9 ||
+                    level !== "grade5" ||
+                    base.term !== "下册" ||
+                    base.topic === "Assessment IV",
+                )
+                .map((n) => start + n);
+        rows = units.flatMap((index) => {
+          const topic = eng.library[level][index],
+            questions = paths.bank(level, "unit", eng, index);
+          return (
+            base.unit != null ? [questions[1], questions[2]] : [questions[0]]
+          ).map((r) => ({
+            ...base,
+            ...r,
+            topic: base.topic,
+            stem: base.topic + " · " + r.stem,
+            guide:
+              base.unit != null
+                ? topic.lines.map((l) => l.en + " " + l.zh).join("\n")
+                : "复习前面几个单元。听单词，选出正确拼写。",
+          }));
+        });
+      }
+    } else if (!errors && base?.reading) {
+      rows = (typeof module === "undefined" ? Guides : require("./guides")).get(
+        base,
+      );
     } else rows = errors ? [base] : kids ? children(subject) : exercises(base);
     const reviewKey = "review-draft-" + p + "-" + base?.subject;
     const saved = kids
@@ -725,7 +772,8 @@ My birthday is ___ March.|in|on|只有月份时用 in。
                     ? "完成练习"
                     : "完成本课"
                   : "下一题",
-        ready: correct && last && !errors && (kids || watch.watched),
+        ready:
+          correct && last && !errors && (kids || base.reading || watch.watched),
       };
     }
     function answerAt(index) {

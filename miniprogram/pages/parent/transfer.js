@@ -2,7 +2,7 @@ const A = require("./archive");
 const key = "daily-records-v1";
 const get = (k) => wx.getStorageSync(k);
 const put = (k, v) => wx.setStorageSync(k, v);
-const confirmPage = require("./confirm-page");
+const confirmPage = require("../../utils/confirm-page");
 async function exportFile(pass, repeat) {
   if (!pass || pass !== repeat) throw Error("两次备份密码需相同");
   const fs = wx.getFileSystemManager();

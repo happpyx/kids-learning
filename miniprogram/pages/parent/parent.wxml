@@ -24,6 +24,7 @@
  </form>
 </block>
 <block wx:else>
+ <button wx:if="{{bookLevel!=='preschool'}}" bindtap="gotoBooks">教材管理 · {{grade}} ›</button>
  <button bindtap="openBackup">家庭备份与换机</button>
  <view>本机家庭概览 · 选择孩子管理灵宠和任务</view>
  <view wx:for="{{reports}}" wx:key="id" class="box {{item.id===profile?'chosen':''}}" bindtap="select" data-id="{{item.id}}">
@@ -61,8 +62,18 @@
  <view class="hint">每天每门必学科目完成一项，其余次数自由安排。可选择教材起点，原进度保留。</view>
  <view wx:for="{{syllabus}}" wx:key="subject">
  <picker range="{{paces}}" value="{{item.pace}}" data-i="{{index}}" data-field="pace" bindchange="setStudy">{{item.subject}} · {{paces[item.pace]}} ▾</picker>
- <picker wx:if="{{item.clips.length>1}}" range="{{item.names}}" value="{{item.index}}" data-i="{{index}}" data-field="index" bindchange="setStudy">教材 · {{item.names[item.index]}} ▾</picker>
- </view></view>
+ </view>
+ <block wx:if="{{bookLevel!=='preschool'}}">
+ <view class="book-head"><image src="/art/books.png"/>教材管理</view>
+ <view class="hint">2026 年春季下册、秋季上册。五下沿用原版。参考公开目录，以学校课本为准。</view>
+ <button class="all-books" wx:if="{{!syllabus[0].version || !syllabus[1].version || !syllabus[2].version}}" bindtap="upgradeBooks">三科都用 2026 目录</button>
+ <view class="book-setting" wx:for="{{syllabus}}" wx:key="subject">
+ <picker range="{{versions}}" value="{{item.version}}" data-i="{{index}}" bindchange="setEdition">{{item.subject}} · {{index===0?'统编人教':index===1?'人教版':'湘少版'}}　{{versions[item.version]}} ▾</picker>
+ <view class="volumes"><view wx:for="{{item.volumes}}" wx:for-item="vol" wx:for-index="v" wx:key="term" class="{{item.index>=vol.index && (v===1||item.index<item.volumes[1].index)?'selected':''}}" data-i="{{index}}" data-jump="{{vol.index}}" bindtap="jumpVolume">{{vol.term}} · {{vol.count}} 项<text>{{vol.first}}</text></view></view>
+ <picker range="{{item.names}}" value="{{item.index}}" data-i="{{index}}" data-field="index" bindchange="setStudy">起点 · {{item.names[item.index]}} ▾</picker>
+ </view><view class="hint">选择册次或具体课目，保存后生效。没有对应课目时自动接续，原记录保留。</view>
+ <button form-type="submit">保存教材与计划</button>
+ </block></view>
  每日学习目标（次）<input type="number" name="goal" value="{{plan.goal}}"/>
  每日打卡项目
  <checkbox-group name="visible"><label wx:for="{{tasks}}" wx:key="id"><checkbox value="{{item.id}}" checked="{{item.on}}"/>{{item.name}}</label></checkbox-group>

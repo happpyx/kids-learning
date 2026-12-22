@@ -1,7 +1,7 @@
 import subprocess,concurrent.futures,json
 from pathlib import Path
 from urllib.parse import urlencode
-data=json.loads(subprocess.check_output(['node','-p',"JSON.stringify(require('./docs/english').library)"]))
+data=json.loads(subprocess.check_output(['node','-p',"JSON.stringify({...require('./docs/english').library,practice:require('./docs/english').practice})"]))
 files={}
 for course in data.values():
  for topic in course:

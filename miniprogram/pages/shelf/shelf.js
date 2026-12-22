@@ -82,6 +82,7 @@ Page({
       finished: books.filter((x) => x.status === "已学完").length,
       count: books.length,
       edition: books[0]?.edition || "",
+      revised: !!books[0]?.revised,
       themes: this.data.errors
         ? []
         : ["全部", ...new Set(books.map((x) => x.theme).filter(Boolean))],
@@ -113,7 +114,9 @@ Page({
   },
   wordReplay(e) {
     const rate = e.currentTarget.dataset.rate;
-    const sound = rate ? "lesson-" + this.data.q.clip : this.data.q.sound;
+    const sound = rate
+      ? "lesson-" + (this.data.q.media || this.data.q.clip)
+      : this.data.q.sound;
     const local = !rate && Number.isInteger(this.data.q.audio);
     if (!local && !/^(w-[a-zA-Z]+|kid-[a-z0-9]+|lesson-[a-z0-9]+)$/.test(sound))
       return;
@@ -169,7 +172,7 @@ Page({
     const { currentTime, duration } = e.detail;
     C.tickClip(profile, Daily.level(profile), base, w, currentTime, duration);
     this.setData({
-      seg: W.segment(base.clip, currentTime),
+      seg: W.segment(base.media || base.clip, currentTime),
       seen: w.watched
         ? "已看完 ✓"
         : "已看 " + Math.floor((w.seen.size * 25) / (w.duration || 1)) + "%",
@@ -223,17 +226,21 @@ Page({
     this.setData({
       ...this.run.state(),
       base,
-      showFilm: !!w,
+      showFilm: !!w && !base?.reading,
       rate: 1,
       failed: false,
       canReturn: !!(
         errors &&
         base.clip &&
-        base.profile === Daily.level(profile)
+        base.profile === Daily.level(profile) &&
+        C.list(profile, "books", base.term, base.subject, false).some(
+          (x) => x.clip === base.clip,
+        )
       ),
       progress: errors ? C.progress(base, Daily.date()) : "",
-      steps: w ? W.sections(base) : [],
-      seg: w ? W.segment(base.clip, w.position) : 0,
+      steps: w && !base.reading ? W.sections(base) : [],
+      seg:
+        w && !base.reading ? W.segment(base.media || base.clip, w.position) : 0,
       related: w ? require("../../utils/english").related(base) || null : null,
       position: w?.position || 0,
       seen: w?.watched
@@ -245,7 +252,7 @@ Page({
     wx.pageScrollTo({ scrollTop: w?.watched ? 9999 : 0, duration: 0 });
   },
   follow() {
-    wx.createVideoContext("micro", this).pause();
+    if (!this.data.base?.reading) wx.createVideoContext("micro", this).pause();
     wx.navigateTo({
       url:
         "/pages/english/english?mode=read&profile=" +
@@ -264,7 +271,7 @@ Page({
   },
   attempt(e) {
     this.onHide();
-    if (this.run.watch) this.video().pause();
+    if (this.run.watch && !this.data.base?.reading) this.video().pause();
     this.setData(this.run.answerAt(Number(e.currentTarget.dataset.id)), () =>
       wx.pageScrollTo({ scrollTop: 9999, duration: 150 }),
     );

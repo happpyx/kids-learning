@@ -21,11 +21,20 @@ save("daily", read("daily"));
 save("portrait", read("portrait"));
 save("living", read("living"));
 save("family", read("family"));
-save("archive", read("archive"));
+writeFileSync(
+  new URL("../miniprogram/pages/parent/archive.js", import.meta.url),
+  read("archive"),
+);
 save("english", read("english"));
 save(
   "companion",
-  read("chapters") + "\n" + read("catalog") + "\n" + read("companion"),
+  read("chapters") +
+    "\n" +
+    read("catalog") +
+    "\n" +
+    read("editions") +
+    "\n" +
+    read("companion"),
 );
 
 // The animated avatar uses the same keyframes in both clients.
@@ -37,7 +46,7 @@ save("arithmetic", read("arithmetic"));
 save("print-model", read("print-model"));
 save("trail", read("trail"));
 
-for (const name of ["times", "workshop", "pathways"])
+for (const name of ["times", "workshop", "pathways", "guides"])
   writeFileSync(
     new URL("../miniprogram/pages/shelf/" + name + ".js", import.meta.url),
     read(name),

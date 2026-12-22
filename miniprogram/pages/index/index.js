@@ -14,6 +14,7 @@ Page({
   },
   onLoad() {
     const child = wx.getStorageSync("daily-child");
+    F.initBooks(!!child || !!wx.getStorageSync(key)?.length);
     if (Object.keys(Daily.profiles).includes(child))
       this.setData({ profile: child });
     this.last = Daily.date();

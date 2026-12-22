@@ -147,6 +147,50 @@ const English = (() => {
 下册 U12 · 旅行|went/去了 saw/看见 visited/参观了 museum/博物馆 took/拍了 photos/照片|We went to a museum./我们去了一家博物馆。|We visited the old town and saw a bridge./我们参观了古镇，看见一座桥。|We took many photos./我们拍了许多照片。
 `,
   );
+  // Original theme practice, separate from the publisher's word list.
+  bank(
+    "practice",
+    `
+物品归属|pen/钢笔 pencil/铅笔 your/你的 mine/我的 yes/是的|Is this your pen?/这是你的钢笔吗？|Yes, it is mine./是的，这是我的。|Here is a pencil./这里有一支铅笔。
+水果喜好|apples/苹果 oranges/橙子 like/喜欢 fruit/水果 sweet/甜的|I like apples./我喜欢苹果。|These oranges are sweet./这些橙子很甜。|What fruit do you like?/你喜欢什么水果？
+数风筝|many/许多 kites/风筝 three/三 five/五 sky/天空|How many kites are there?/有多少只风筝？|I see three in the sky./我看见天上有三只。|Now there are five./现在有五只了。
+发现食物|egg/鸡蛋 here/这里 there/那里 tomato/西红柿 basket/篮子|There is an egg here./这里有一个鸡蛋。|A tomato is in the basket./篮子里有一个西红柿。|Look over there./看那边。
+洗手习惯|wash/清洗 hands/双手 water/水 clean/干净的 soap/肥皂|Wash your hands./洗洗你的手。|Use soap and water./用肥皂和水。|My hands are clean./我的手洗干净了。
+儿童节|children/孩子们 day/日子 sing/唱歌 dance/跳舞 happy/高兴的|The children are happy./孩子们很高兴。|We sing and dance./我们唱歌跳舞。|What a lovely day!/多美好的一天！
+电脑通信|computer/电脑 email/发送邮件 friends/朋友 buy/买 write/写 send/发送|I can email my friends with the computer./我会用电脑给朋友发邮件。|I write a message and send it./我写好一条消息并发送。|We can buy books online./我们可以在网上买书。
+餐厅点餐|sandwich/三明治 beef/牛肉 juice/果汁 milk/牛奶 please/请 hungry/饥饿的|I am hungry./我饿了。|I'd like a beef sandwich, please./请给我一个牛肉三明治。|Would you like milk or juice?/你想喝牛奶还是果汁？
+家务分工|chores/家务 home/家 sweep/扫 floor/地板 wash/洗 clothes/衣服|What chores do you do at home?/你在家做什么家务？|I sweep the floor./我扫地。|I wash my clothes./我洗衣服。
+`,
+  );
+  const practice = library.practice;
+  delete library.practice;
+  const revised = {};
+  for (const level of ["grade3", "grade5"]) {
+    const old = library[level],
+      seq =
+        level === "grade3"
+          ? [
+              1, 2, 3, 5, -1, 10, 15, 8, -2, 12, 13, 19, 21, 4, -3, -4, -5, -6,
+              24, 23,
+            ]
+          : [
+              1, -8, -7, 4, 5, 6, -9, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+              21, 22, 23, 24,
+            ];
+    revised[level] = old.slice(0, 14).concat(
+      seq.map((n, i) => {
+        const t = n < 0 ? practice[-n - 1] : old[13 + n];
+        return {
+          ...t,
+          title:
+            (i < 10 ? "上册 U" : "下册 U") +
+            (i < 10 ? i + 1 : i - 9) +
+            " · " +
+            t.title.split(" · ").pop(),
+        };
+      }),
+    );
+  }
   function today(profile, day) {
     const days = Math.floor(Date.parse(day + "T00:00:00Z") / 86400000);
     // Fourteen free topics remain available alongside the school units.
@@ -164,7 +208,8 @@ const English = (() => {
     const stage = (
       typeof module === "undefined" ? Daily : require("./daily")
     ).level(profile, day);
-    const topics = library[stage];
+    const current = journal?.usesEdition?.(profile, "英语", day);
+    const topics = current ? revised[stage] : library[stage];
     if (stage !== "preschool" && journal && initial == null)
       initial = journal.unitIndex(profile, stage, day);
     const s = {
@@ -207,7 +252,15 @@ const English = (() => {
       order = s.topic.words.slice();
     }
     setTopic(s.index);
-    const prefix = "speech-draft-" + profile + "-" + stage + "-" + mode + "-";
+    const prefix =
+      "speech-draft-" +
+      profile +
+      "-" +
+      stage +
+      "-" +
+      mode +
+      "-" +
+      (current ? "26-" : "");
     const draftKey = () => prefix + (stage === "preschool" ? "daily" : s.index);
 
     const fields = [
@@ -559,6 +612,10 @@ const English = (() => {
   }
   function related(q) {
     if (q.subject !== "英语" || !q.clip) return null;
+    if (q.revised)
+      return q.unit == null
+        ? null
+        : { index: q.unit, title: revised[q.profile][q.unit].title };
     const id = /^[35]([ab])e(\d+)$/.exec(q.clip);
     const i = id
       ? 14 + (id[1] === "b" ? 12 : 0) + Number(id[2]) - 1
@@ -575,6 +632,6 @@ const English = (() => {
     const t = library[q.profile]?.[i];
     return t ? { index: i, title: t.title } : null;
   }
-  return { library, today, lesson, related };
+  return { library, revised, practice, today, lesson, related };
 })();
 if (typeof module !== "undefined") module.exports = English;
