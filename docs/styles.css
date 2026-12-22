@@ -570,25 +570,10 @@ button {
 #screen .option-btn {
   padding: 0;
 }
-#sheet {
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  width: min(94vw, 424px);
-  max-height: 92vh;
-  max-height: 92dvh;
-  padding: 22px 22px 24px;
-  color: #18383d;
-  background: #fff;
-  border-radius: 28px;
-  border: 0;
-  box-shadow: 0 20px 70px #123e3b29;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-#sheet::backdrop {
-  background: #0c393757;
-  backdrop-filter: blur(7px);
+#sheet,#decision {
+  width:100%;max-width:620px;min-height:100vh;margin:auto;
+  padding:16px 18px calc(36px + env(safe-area-inset-bottom));
+  background:white;color:#203937;
 }
 #sheet .dialog-title {
   margin-bottom: 18px;

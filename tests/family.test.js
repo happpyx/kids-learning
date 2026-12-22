@@ -132,11 +132,11 @@ test("任务簿按档案与日期隔离，任务位置固定且刷新不影响�
   const m = D.summary(day, p, rows);
   const initial = D.taskBook(m, D.taskBook(D.summary(day, p, [])));
   assert.deepEqual(
-    initial.groups.map((g) => g.total),
-    [4, 2, 1],
+    initial.entries.map((t) => t.id),
+    ["homework", "dictation", "diary", "quote", "house", "sport", "system"],
   );
   assert.deepEqual(
-    initial.groups[1].items.map((t) => t.id),
+    initial.entries.slice(4, 6).map((t) => t.id),
     ["house", "sport"],
   );
   assert.equal(initial.earned, 20);
@@ -144,19 +144,17 @@ test("任务簿按档案与日期隔离，任务位置固定且刷新不影响�
   const open = D.taskBook(m, initial);
   assert.equal(open.gain, 0);
   assert.deepEqual(
-    open.groups[1].items.map((t) => t.mark),
+    open.entries.slice(4, 6).map((t) => t.mark),
     ["已完成", "已完成"],
   );
   const kid = D.taskBook(D.summary(day, "preschool", rows), open);
   assert.equal(kid.earned, 0);
-  assert.ok(
-    !kid.groups.flatMap((g) => g.items).some((t) => t.id === "homework"),
-  );
+  assert.ok(!kid.entries.some((t) => t.id === "homework"));
   const past = D.taskBook(D.summary(D.shift(day, -1), p, rows), open);
-  assert.ok(past.groups[1].items.every((t) => t.mark === "未完成"));
+  assert.ok(past.entries.slice(4, 6).every((t) => t.mark === "未完成"));
   const partial = D.taskBook(D.summary(day, p, rows.slice(0, 1)));
   assert.deepEqual(
-    partial.groups[1].items.map((t) => [t.id, t.mark]),
+    partial.entries.slice(4, 6).map((t) => [t.id, t.mark]),
     [
       ["house", "已完成"],
       ["sport", "未完成"],
@@ -179,17 +177,17 @@ test("自定义任务、待审核和退回修改各有入口，不计入已完�
   rows[1] = F.decide(rows[1], false, "请补充记录");
   const m = D.summary(day, p, rows);
   const book = D.taskBook(m);
-  const extras = book.groups.at(-1).items.filter((t) => ids.includes(t.id));
+  const extras = book.entries.filter((t) => ids.includes(t.id));
   assert.deepEqual(
     extras.map((t) => t.mark),
     ["待审核", "待修改"],
   );
   assert.equal(extras[1].revise, 1);
   assert.equal(book.earned, 0);
-  assert.equal(book.groups.flatMap((g) => g.items).length, m.total);
+  assert.equal(book.entries.length, m.total);
 });
 
-test("学校作业的必交科目在整行提示中展示", () => {
+test("学校作业保留必交科目详情和待提交状态", () => {
   F.configure(p, day, {
     text: "",
     goal: 1,
@@ -201,7 +199,32 @@ test("学校作业的必交科目在整行提示中展示", () => {
   });
   const m = D.summary(day, p, []);
   const b = D.taskBook(m);
-  const learn = b.groups[0];
-  assert.equal(learn.homeworkNote, "待完成 语文、数学、英语、其他作业");
-  assert.equal(learn.items.find((t) => t.id === "homework").mark, "待提交");
+  const learn = b.entries.find((t) => t.id === "homework");
+  assert.equal(learn.detail, "待完成 语文、数学、英语、其他作业");
+  assert.equal(learn.mark, "待提交");
+});
+
+test("两行入口逐页显示，作业优先选择尚未提交的必交科目", () => {
+  F.configure(p, day, {
+    text: "阅读\n浇花\n跳绳",
+    goal: 1,
+    schedule: 0,
+    hidden: [],
+    review: ["homework"],
+    homework: ["数学", "英语"],
+    name: "",
+  });
+  const rows = [D.record(p, day, "homework", "数学 练习册", 0, "math.jpg")];
+  const m = D.summary(day, p, rows);
+  const a = D.taskBook(m),
+    b = D.taskBook(m, { ...a, page: 1 });
+  assert.equal(a.entries.length, 8);
+  assert.equal(
+    new Set([...a.entries, ...b.entries].map((t) => t.id)).size,
+    m.total,
+  );
+  const hw = D.schoolwork(p, day, rows);
+  assert.equal(hw.subject, "英语");
+  assert.equal(hw.subjects[1].status, "待审核");
+  assert.equal(D.schoolwork(p, day, rows, rows[0]).suffix, "练习册");
 });

@@ -167,6 +167,45 @@ const Daily = (() => {
       detail: parts.join(" · "),
     };
   }
+  function schoolwork(profile, day, records, previous) {
+    const required = F.plan(profile, day).homework || [];
+    const pages = records.filter(
+      (r) => r.profile === profile && r.day === day && r.type === "homework",
+    );
+    const subjects = tasks
+      .find((t) => t.id === "homework")
+      .options.map((name) => {
+        const matching = pages.filter((r) => r.title.startsWith(name));
+        const needed = required.includes(name);
+        const status = matching.some((r) => r.status === "returned")
+          ? "待修改"
+          : matching.some((r) => r.status === "pending")
+            ? "待审核"
+            : matching.length
+              ? matching.length + " 页"
+              : needed
+                ? "待提交"
+                : "选填";
+        return { name, status, needed };
+      });
+    const first =
+      subjects.find((s) => s.status === "待提交") ||
+      subjects.find((s) => !pages.some((r) => r.title.startsWith(s.name))) ||
+      subjects[0];
+    const subject =
+      subjects.find((s) => previous?.title.startsWith(s.name))?.name ||
+      (previous ? "其他作业" : first.name);
+    const suffix = previous?.title?.startsWith(subject)
+      ? previous.title.slice(subject.length).trim()
+      : previous?.title || "";
+    return {
+      subjects,
+      subject,
+      suffix,
+      count: pages.length,
+      required: required.join("、"),
+    };
+  }
   function studyCount(rows) {
     return new Set(
       rows
@@ -317,14 +356,19 @@ const Daily = (() => {
     return "";
   }
 
-  // Share status, grouping and progress rules between the web and WeChat clients.
+  // Share status, ordering and progress rules between the web and WeChat clients.
   function taskBook(m, view = {}) {
     const scope = m.profile + "/" + m.day;
     const prev = view.scope === scope ? view : {};
-    const categories = [
-      ["learn", "学习任务", ["homework", "dictation", "diary", "quote"]],
-      ["life", "生活任务", ["house", "sport"]],
-      ["challenge", "山海挑战", ["system", "extra"]],
+    const order = [
+      "homework",
+      "dictation",
+      "diary",
+      "quote",
+      "house",
+      "sport",
+      "system",
+      "extra",
     ];
     const rows = m.rows.map((t) => {
       const kind = F.kind(t.id);
@@ -352,28 +396,16 @@ const Daily = (() => {
               ? "英语选图"
               : "英语听写"
             : kind === "system"
-              ? t.hint
+              ? "今日挑战"
               : t.name,
         mark: note || (state === "done" ? "已完成" : "未完成"),
       };
     });
-    const groups = [];
-    for (const [key, name, kinds] of categories) {
-      const items = kinds.flatMap((kind) =>
-        rows.filter((t) => t.kind === kind),
-      );
-      const done = items.filter((t) => t.count).length;
-      if (!items.length) continue;
-      groups.push({
-        key,
-        name,
-        done,
-        total: items.length,
-        items,
-        homeworkNote:
-          items.find((t) => t.kind === "homework" && t.note)?.detail || "",
-      });
-    }
+    const entries = order.flatMap((kind) =>
+      rows.filter((t) => t.kind === kind),
+    );
+    const pageCount = Math.max(1, Math.ceil(entries.length / 8));
+    const page = Math.min(prev.page || 0, pageCount - 1);
     const earned = m.pet.ledger.reduce(
       (sum, r) => (r.day === m.day ? sum + Math.max(0, Number(r.delta)) : sum),
       0,
@@ -382,7 +414,9 @@ const Daily = (() => {
       m.today && prev.earned != null ? Math.max(0, earned - prev.earned) : 0;
     return {
       scope,
-      groups,
+      page,
+      pageCount,
+      entries: entries.slice(page * 8, page * 8 + 8),
       earned,
       gain,
       percent: m.total ? Math.round((m.count * 100) / m.total) : 0,
@@ -564,6 +598,7 @@ const Daily = (() => {
     label,
     choices,
     homework,
+    schoolwork,
     manual,
     courseRecord,
     studyCount,

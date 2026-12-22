@@ -44,12 +44,29 @@ test("微信端模拟保存、切换档案、同类多条、预览和删除照�
     getStorageSync: (key) => local[key],
     setStorageSync: (key, data) => (local[key] = data),
     setStorage: ({ key, data }) => (local[key] = data),
-    showModal: (opts) => opts.success({ confirm: true }),
+    navigateTo(opts) {
+      if (opts.url.includes("decision"))
+        return opts.events.answer({ confirm: true });
+      const handlers = {};
+      const channel = {
+        on: (k, f) => (handlers[k] = f),
+        emit: (k, data) => handlers[k](data),
+      };
+      entry.getOpenerEventChannel = () => channel;
+      entry.onLoad();
+      opts.success({ eventChannel: channel });
+    },
+    setNavigationBarTitle() {},
+    navigateBack() {
+      page.refresh();
+    },
     showToast() {},
     previewImage: (opts) => (preview = opts.urls[0]),
     chooseMedia: (opts) =>
       opts.success({ tempFiles: [{ tempFilePath: "test.jpg" }] }),
   };
+  require("../miniprogram/pages/entry/entry");
+  const entry = page;
   require("../miniprogram/pages/index/index");
   page.onLoad();
   page.onShow();
@@ -58,9 +75,9 @@ test("微信端模拟保存、切换档案、同类多条、预览和删除照�
   page.child(event({ id: "grade3" }));
   for (const type of ["house", "house", "study", "sport", "homework"]) {
     page.edit(type);
-    if (type === "sport") page.setData({ minutes: 25 });
-    if (type === "homework") page.pick();
-    page.save();
+    if (type === "sport") entry.setData({ minutes: 25 });
+    if (type === "homework") entry.pick();
+    entry.save();
   }
   assert.equal(page.data.count, 3);
   assert.equal(page.data.records.length, 4);

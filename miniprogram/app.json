@@ -1,6 +1,8 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/entry/entry",
+    "pages/decision/decision",
     "pages/parent/parent",
     "pages/english/english",
     "pages/shelf/shelf",

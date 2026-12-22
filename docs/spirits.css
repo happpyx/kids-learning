@@ -203,7 +203,7 @@
 }
 
 /* 每日历练任务簿 */
-.book-progress,.part-heading,.square-entry,.study-link,.square-icon{
+.book-progress,.square-entry,.study-link,.square-icon{
  display:flex;align-items:center;
 }
 .book-track{flex:1;background:#422b181a;height:8px;border-radius:8px;overflow:hidden}
@@ -215,8 +215,6 @@
 .world .study-link{gap:7px;justify-content:flex-start;padding:8px 12px;font-weight:650;font-size:14px;margin:9px 0;border-radius:14px;min-height:48px;box-sizing:border-box}
 .study-link .study-symbol,.world .study-link .badge{width:24px;height:24px;padding:0;border-radius:0;flex:none}
 .study-go,.study-link span{margin-left:auto;white-space:nowrap}
-.part-heading{margin:0 0 16px;padding:0;font-weight:700;font-size:16px;line-height:24px}
-.volume-part + .volume-part{margin-top:32px}
 .task-squares{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 8px}
 .square-entry{min-width:0;min-height:44px;gap:8px;justify-content:flex-start;text-align:center;padding:0;flex-direction:column;font-size:14px;font-weight:600;line-height:20px}
 .square-entry:disabled{opacity:1}
@@ -283,7 +281,6 @@
  .world-daily .study-link{gap:5px;font-size:13px;padding:8px}
  .world-daily .study-brief{font-size:12px}
 }
-.homework-note{margin-top:12px;padding:8px 12px;border-radius:10px;background:#f7f6fb;font-size:13px;color:#584e71;line-height:20px;margin-bottom:12px;overflow-wrap:anywhere}
 .task-volume .needs-edit .task-note{background:#ffebe6;color:#982e1b}
 
 @media(max-width:480px){
@@ -297,3 +294,23 @@
  .world-daily .parent-entry,.world-daily .skyline .coin{font-size:12px}
  .world-daily .skyline .balance-chip{padding:0 6px}
 }
+
+.book-pager,.work-heading,.work-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.book-pager{margin-top:16px;color:var(--tone);font-size:13px}
+.book-pager button{min-height:44px;padding:0 10px;color:inherit;background:transparent;font-size:14px;margin:0}
+.book-pager button:disabled,.book-pager button[disabled]{opacity:.4}
+.work-block{padding:18px 16px;background:white;border-radius:20px;margin:0 0 16px}
+.work-heading{font-size:17px;font-weight:700}
+.work-heading span,.work-count,.work-hint{font-size:13px;font-weight:400;color:#66626a}
+.work-hint{margin:6px 0 16px;line-height:20px}
+.work-subjects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.work-subjects button,.work-choice{display:flex;align-items:center;flex-direction:column;justify-content:center;gap:4px;padding:12px 0;line-height:20px;border-radius:14px;background:#f6f6f8;font-weight:600;font-size:14px;color:#34313a}
+.work-choice text,.work-subjects span{font-size:12px;font-weight:400}
+.work-subjects button[aria-pressed=true],.work-subjects .chosen{color:var(--tone);background:var(--mist);box-shadow:inset 0 0 0 1.5px var(--tone)}
+.work-actions{margin-top:12px}
+.work-actions .snap,.work-actions .album{display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;gap:6px;flex:1;min-height:56px;border-radius:14px;background:var(--mist);font-size:15px;color:var(--tone);font-weight:600}
+.work-actions .snap{background:#f2efff;color:#56409b}
+.work-actions .snap img,.work-actions .snap image{width:26px;height:26px}
+.work-title{display:block;font-size:14px;margin-top:18px}
+.clear-photo{display:block;margin:8px auto 0;color:#9c392a;font-size:14px;padding:8px;text-align:center}
+@media(max-width:350px){.work-subjects button,.work-choice{font-size:12px}.work-block{padding:16px 12px}}

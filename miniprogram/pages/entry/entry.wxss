@@ -1,0 +1,6 @@
+@import "../index/index.wxss";
+.entry-form{margin:0;padding:18px 16px;min-height:100vh;background:white}
+.school-page{background:linear-gradient(var(--mist),var(--sky) 330px)}
+.entry-form input{width:100%;padding:10px 12px;border-radius:12px;background:#f7f7f8;margin:10px 0;box-sizing:border-box}
+.entry-form .photo{width:100%;height:38vh;background:#f7f7f8;border-radius:14px}
+.entry-form button[type=primary]{width:100%;background:var(--tone);border-radius:14px}

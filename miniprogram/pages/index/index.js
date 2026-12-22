@@ -1,3 +1,4 @@
+const confirmPage = require("../../utils/confirm-page");
 const Living = require("../../utils/living");
 const F = require("../../utils/family");
 const Companion = require("../../utils/companion");
@@ -9,11 +10,6 @@ Page({
   data: {
     ...Daily.summary(Daily.date(), "preschool", []),
     pets: Companion.pets,
-    task: null,
-    photo: "",
-    title: "",
-    minutes: "",
-    busy: false,
   },
   onLoad() {
     const child = wx.getStorageSync("daily-child");
@@ -64,7 +60,7 @@ Page({
   },
   mountScene() {
     this.stopScene();
-    if (this.data.task || !wx.createSelectorQuery) return;
+    if (!wx.createSelectorQuery) return;
     const ticket = this.renderTicket;
     wx.nextTick(() =>
       wx
@@ -111,9 +107,9 @@ Page({
     }
   },
   refresh() {
-    const { profile, day, task } = this.data;
+    const { profile, day } = this.data;
     const today = Daily.date();
-    const selected = !task && day === this.last ? today : day;
+    const selected = day === this.last ? today : day;
     this.last = today;
     try {
       const records = wx.getStorageSync(key) || [];
@@ -188,47 +184,18 @@ Page({
     this.edit(e.currentTarget.dataset.id);
   },
   edit(id, preset, previous = null) {
-    const task = Daily.tasks.find((t) => t.id === id) ||
-      this.data.rows.find((t) => t.id === id) || {
-        id,
-        name: "家长任务",
-        options: [],
-      };
-    const extra = F.kind(id) === "extra";
-    this.previous = previous;
-    this.stopScene();
-    this.setData({
-      task: { ...task, extra },
-      body: previous?.body || "",
-      source: previous?.source || "",
-      note: previous?.note || "",
-      review:
-        id === "study" ||
-        !!previous ||
-        F.plan(this.data.profile, Daily.date()).review.includes(F.kind(id)),
-      title:
-        previous?.title ||
-        (extra
-          ? task.name
-          : id === "system"
-            ? Daily.mission(this.data.day)
-            : preset || task.options[0] || ""),
-      photo: previous?.photo || "",
-      minutes: previous?.minutes || "",
-      finished: !!preset,
+    const { profile, day } = this.data;
+    wx.navigateTo({
+      url: "/pages/entry/entry",
+      success: ({ eventChannel }) =>
+        eventChannel.emit("start", { profile, day, id, preset, previous }),
     });
   },
-  close() {
-    if (!this.data.busy) {
-      this.setData({ task: null, photo: "" });
-      this.today();
-    }
-  },
-  type(e) {
-    this.setData({ [e.currentTarget.dataset.field]: e.detail.value });
-  },
-  choose(e) {
-    this.setData({ title: e.currentTarget.dataset.value });
+  bookPage(e) {
+    const { book } = this.data;
+    const page = book.page + Number(e.currentTarget.dataset.step);
+    if (page < 0 || page >= book.pageCount) return;
+    this.setData({ book: Daily.taskBook(this.data, { ...book, page }) });
   },
   menu(e) {
     this.setData({ tab: e.currentTarget.dataset.id, notice: "" });
@@ -272,7 +239,7 @@ Page({
     const profile = this.data.profile,
       id = e.currentTarget.dataset.id;
     if (Companion.bound(profile)) return;
-    wx.showModal({
+    confirmPage({
       title: "确认认领" + Companion.pets.find((t) => t.id === id).name + "？",
       content:
         Daily.label(profile) +
@@ -334,76 +301,12 @@ Page({
         "/pages/" + id + "/" + id + "?profile=" + profile + "&course=" + course,
     });
   },
-  pick() {
-    wx.chooseMedia({
-      count: 1,
-      mediaType: ["image"],
-      sourceType: ["camera", "album"],
-      sizeType: ["compressed"],
-      success: (res) => this.setData({ photo: res.tempFiles[0].tempFilePath }),
-      fail: (err) => {
-        if (!err.errMsg.includes("cancel"))
-          warn("无法选择照片，请检查相机和相册权限");
-      },
-    });
-  },
-  save() {
-    const { profile, day, task, title, minutes, photo, busy } = this.data;
-    if (busy) return;
-    let entry;
-    try {
-      entry = Daily.record(
-        profile,
-        this.previous?.day || day,
-        task.id,
-        title,
-        minutes,
-        photo,
-        this.data.body,
-        this.data.source,
-        this.previous,
-      );
-      if (task.id === "study") entry = Daily.manual(entry);
-    } catch (e) {
-      return warn(e.message);
-    }
-    this.setData({ busy: true });
-    const commit = (path) => {
-      try {
-        const records = wx.getStorageSync(key) || [];
-        wx.setStorageSync(key, [
-          { ...entry, photo: path },
-          ...records.filter((r) => r.id !== entry.id),
-        ]);
-      } catch {
-        if (path && path !== this.previous?.photo)
-          fs.unlink({ filePath: path });
-        this.setData({ busy: false });
-        warn("保存失败，请检查本机空间");
-        return;
-      }
-      this.setData({ busy: false });
-      if (this.previous?.photo && path !== this.previous.photo)
-        fs.unlink({ filePath: this.previous.photo });
-      this.close();
-      wx.showToast({ title: entry.status ? "等待家长审核" : "打卡成功" });
-    };
-    if (!photo || photo === this.previous?.photo) return commit(photo);
-    fs.saveFile({
-      tempFilePath: photo,
-      success: (res) => commit(res.savedFilePath),
-      fail: () => {
-        this.setData({ busy: false });
-        warn("照片保存失败，请检查本机空间");
-      },
-    });
-  },
   preview(e) {
     wx.previewImage({ urls: [e.currentTarget.dataset.path] });
   },
   remove(e) {
     const item = this.data.records[e.currentTarget.dataset.index];
-    wx.showModal({
+    confirmPage({
       title:
         item.status === "approved"
           ? "输入家长码确认删除"

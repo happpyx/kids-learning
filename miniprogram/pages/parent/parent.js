@@ -1,3 +1,4 @@
+const confirmPage = require("../../utils/confirm-page");
 const F = require("../../utils/family");
 const D = require("../../utils/daily");
 const C = require("../../utils/companion");
@@ -62,7 +63,7 @@ Page({
     if (locked || !current || !showPets) return;
     const next = alternatives.find((b) => b.id === e.currentTarget.dataset.id);
     if (!next) return;
-    wx.showModal({
+    confirmPage({
       title: "确认更换灵宠",
       content: `把${childLabel}的灵宠从${current.name}换成${next.name}（${next.kind}）？只保留新伙伴，等级、成长值和积分不变。`,
       confirmText: "确认更换",

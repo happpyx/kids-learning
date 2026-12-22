@@ -1,0 +1,5 @@
+<view class="question">{{title}}</view>
+<view class="detail">{{content}}</view>
+<input wx:if="{{editable}}" type="number" password maxlength="6" placeholder="请输入家长码" bindinput="input"/>
+<button type="primary" bindtap="confirm">{{confirmText||'确认'}}</button>
+<button bindtap="cancel">取消</button>

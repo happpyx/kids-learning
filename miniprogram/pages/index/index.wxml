@@ -1,4 +1,4 @@
-<view wx:if="{{!task}}" class="world world-{{tab}}" style="{{buddy.style}}">
+<view class="world world-{{tab}}" style="{{buddy.style}}">
   <view class="line skyline">
     <view class="brand"><image src="/art/logo.png"/>山海成长记</view>
     <text class="parent-entry" aria-role="button" bindtap="parent">家长中心</text><text class="coin" data-id="pet" bindtap="menu"><text class="balance-chip">✦ {{pet.balance>0?pet.balance:0}} 积分</text></text>
@@ -67,18 +67,19 @@
     <view class="daily-guide study-link" wx:if="{{tab==='daily' && today}}" bindtap="practice" data-id="{{featured.id}}"><image class="study-symbol" src="/art/books.png"/><text>每日学习</text><text class="study-brief">{{featured.name}} · {{completed}}/{{goal}}</text><text class="study-go">{{completed>=goal?'已达标':'去学习'}} ›</text></view>
     <view class="book-paper" wx:if="{{tab==='daily'}}">
       <view class="task-volume">
-        <view class="volume-part part-{{group.key}}" wx:for="{{book.groups}}" wx:for-item="group" wx:key="key">
-          <view class="part-heading" aria-role="heading">{{group.name}}</view>
-          <view class="task-squares">
-            <view wx:for="{{group.items}}" wx:key="id" class="square-entry is-{{item.state}} kind-{{item.kind}} {{item.revise>=0?'needs-edit':''}}" data-id="{{item.id}}" data-index="{{item.revise}}" aria-role="button" bindtap="bookEntry" aria-label="{{item.name}} {{item.mark}} {{item.detail}}">
+        <view class="task-squares">
+            <view wx:for="{{book.entries}}" wx:key="id" class="square-entry is-{{item.state}} kind-{{item.kind}} {{item.revise>=0?'needs-edit':''}}" data-id="{{item.id}}" data-index="{{item.revise}}" aria-role="button" bindtap="bookEntry" aria-label="{{item.name}} {{item.mark}} {{item.detail}}">
               <view class="square-icon"><image class="symbol" src="/art/{{item.icon}}.png"/></view>
               <view class="square-copy">{{item.title}}</view>
               <text class="task-note">{{item.mark}}</text>
             </view>
           </view>
-          <view class="homework-note" wx:if="{{group.homeworkNote}}">学校作业 · {{group.homeworkNote}}</view>
+        <view class="book-pager" wx:if="{{book.pageCount>1}}">
+          <button disabled="{{!book.page}}" bindtap="bookPage" data-step="-1">上一页</button>
+          <text>{{book.page+1}} / {{book.pageCount}}</text>
+          <button disabled="{{book.page+1>=book.pageCount}}" bindtap="bookPage" data-step="1">下一页</button>
         </view>
-        <view wx:if="{{!book.groups.length}}" class="task-empty">{{book.empty}}</view>
+        <view wx:if="{{!book.entries.length}}" class="task-empty">{{book.empty}}</view>
       </view>
     </view>
     <block wx:else>
@@ -119,29 +120,4 @@
     <view wx:for="{{menus}}" wx:key="id" class="{{item.id===tab?'chosen':''}}" bindtap="menu" data-id="{{item.id}}"><image src="/art/{{item.id}}.png" mode="aspectFit"/>{{item.name}}</view>
   </view>
   <view class="center muted">照片和记录仅保存在本机，清除数据后将丢失</view>
-</view>
-<view wx:else class="panel entry-form" style="{{buddy.style}}">
-  <view class="line top"><text class="heading">{{task.name}}</text><text bindtap="close">取消</text></view>
-
-  <view wx:if="{{note}}">修改建议 · {{note}}</view>
-  <view>{{task.writing?'标题（选填）':task.id==='system'?buddy.name+'布置的今日任务':'记录内容'}}</view>
-  <input disabled="{{task.extra||task.id==='system'}}" maxlength="60" value="{{title}}" data-field="title" bindinput="type" placeholder="填写打卡内容"/>
-  <view class="choices">
-    <text wx:for="{{task.options}}" wx:key="*this" class="{{title===item?'picked':''}}" data-value="{{item}}" bindtap="choose">{{item}}</text>
-  </view>
-  <block wx:if="{{task.id==='sport'}}">
-    <view>运动时长（分钟）</view>
-    <input type="number" value="{{minutes}}" data-field="minutes" bindinput="type" placeholder="实际运动了几分钟？"/>
-  </block>
-  <block wx:if="{{task.writing}}">
-    <textarea value="{{body}}" maxlength="3000" data-field="body" bindinput="type" placeholder="{{task.id==='diary'?'写下今天最难忘的一件事，也可拍照':'写下打动你的句子，也可拍照'}}"/>
-    <input wx:if="{{task.id==='quote'}}" value="{{source}}" maxlength="100" data-field="source" bindinput="type" placeholder="出处 · 书名或作者（选填）"/>
-    <view class="muted">同一设备上的使用者可查看。</view>
-  </block>
-  <block wx:if="{{task.id==='homework'||task.writing||task.extra}}">
-    <button bindtap="pick">{{photo?'重新选择':'拍照或从相册选择'}}</button>
-    <image class="photo" wx:if="{{photo}}" src="{{photo}}" mode="aspectFit" data-path="{{photo}}" bindtap="preview"/>
-    <view class="muted">每条一张照片，请避开姓名和人脸。</view>
-  </block>
-  <button type="primary" bindtap="save" disabled="{{busy}}">{{review?'提交家长审核':'确认打卡'}}</button>
 </view>

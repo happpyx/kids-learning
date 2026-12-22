@@ -2,11 +2,7 @@ const A = require("./archive");
 const key = "daily-records-v1";
 const get = (k) => wx.getStorageSync(k);
 const put = (k, v) => wx.setStorageSync(k, v);
-function call(name, options) {
-  return new Promise((resolve, reject) =>
-    wx[name]({ ...options, success: resolve, fail: reject }),
-  );
-}
+const confirmPage = require("./confirm-page");
 async function exportFile(pass, repeat) {
   if (!pass || pass !== repeat) throw Error("两次备份密码需相同");
   const fs = wx.getFileSystemManager();
@@ -34,7 +30,7 @@ async function importFile(pass, selected) {
   if (!selected || selected.size > A.limit)
     throw Error("请选择 100 MB 以内的备份文件");
   const a = await A.open(fs.readFileSync(selected.path), pass);
-  const answer = await call("showModal", {
+  const answer = await confirmPage({
     title: "确认恢复家庭档案？",
     content: "备份包含 " + a.rows.length + " 条记录，将保留本机家长码。",
   });

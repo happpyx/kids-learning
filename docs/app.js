@@ -216,26 +216,18 @@ let bookState = {};
 function showBook(m) {
   const b = (bookState = Daily.taskBook(m, bookState));
   return `<div class="task-volume">${
-    b.groups
-      .map(
-        (g) => `
- <section class="volume-part part-${g.key}">
- <h3 class="part-heading">${g.name}</h3>
- <div class="task-squares">${g.items
-   .map((t) => {
-     const revise = t.revise >= 0;
-     return `<button class="square-entry is-${t.state} kind-${t.kind} ${revise ? "needs-edit" : ""}" data-do="${revise ? "revise" : t.id === "dictation" ? "dictation" : "new"}" data-id="${escapeHTML(String(revise ? t.revise : t.id))}" ${m.today || revise ? "" : "disabled"} aria-label="${escapeHTML(t.name + " " + t.mark + " " + t.detail)}">
+    b.entries.length
+      ? `<div class="task-squares">${b.entries
+          .map((t) => {
+            const revise = t.revise >= 0;
+            return `<button class="square-entry is-${t.state} kind-${t.kind} ${revise ? "needs-edit" : ""}" data-do="${revise ? "revise" : t.id === "dictation" ? "dictation" : "new"}" data-id="${escapeHTML(String(revise ? t.revise : t.id))}" ${m.today || revise ? "" : "disabled"} aria-label="${escapeHTML(t.name + " " + t.mark + " " + t.detail)}">
  <span class="square-icon">${icon(t.id)}</span>
  <span class="square-copy">${escapeHTML(t.title)}</span>
  <span class="task-note">${escapeHTML(t.mark)}</span></button>`;
-   })
-   .join(
-     "",
-   )}</div>${g.homeworkNote ? `<div class="homework-note">学校作业 · ${escapeHTML(g.homeworkNote)}</div>` : ""}
- </section>`,
-      )
-      .join("") || `<div class="task-empty">${b.empty}</div>`
-  }</div>`;
+          })
+          .join("")}</div>`
+      : `<div class="task-empty">${b.empty}</div>`
+  }${b.pageCount > 1 ? `<div class="book-pager"><button data-do="bookPage" data-id="-1" ${!b.page ? "disabled" : ""}>上一页</button><span>${b.page + 1} / ${b.pageCount}</span><button data-do="bookPage" data-id="1" ${b.page + 1 >= b.pageCount ? "disabled" : ""}>下一页</button></div>` : ""}</div>`;
 }
 function bookProgress(b, m) {
   return `<div class="book-progress ${b.finished ? "full" : ""}"><div class="book-track" role="progressbar" aria-label="打卡进度" aria-valuenow="${b.percent}"><div class="book-fill" style="width:${b.percent}%"></div></div><span class="chest" aria-hidden="true"><span class="latch"></span>${b.gain ? `<span class="book-gain">+${b.gain}</span>` : ""}</span><span class="day-earned" aria-live="polite">${m.today ? "今日" : "当日"} +${b.earned} 分</span></div>`;
@@ -371,13 +363,88 @@ function lesson() {
         ? renderGrade3()
         : renderGrade5());
 }
-function popup(title, body) {
+const decision = document.querySelector("#decision");
+let returnY = 0,
+  resolveDecision;
+history.scrollRestoration = "manual";
+if (history.state?.detail)
+  history.replaceState(null, "", location.pathname + location.search);
+function openPage(title, body) {
+  if (!sheet.open) {
+    returnY = scrollY;
+    history.pushState({ detail: true }, "", "#detail");
+  }
+  sheet.open = true;
+  root.hidden = true;
+  sheet.hidden = false;
   sheet.innerHTML =
-    '<header class="dialog-title"><b>' +
+    '<header class="dialog-title"><button aria-label="返回" data-do="close">‹</button><b>' +
     title +
-    '</b><button aria-label="关闭" data-do="close">✕</button></header>' +
+    "</b></header>" +
     body;
-  sheet.showModal();
+  window.scrollTo(0, 0);
+  sheet.querySelector("button").focus({ preventScroll: true });
+}
+function leavePage() {
+  sheet.open = false;
+  sheet.hidden = true;
+  sheet.replaceChildren();
+  root.hidden = false;
+  window.scrollTo(0, returnY);
+}
+sheet.close = () => {
+  if (!sheet.open) return;
+  leavePage();
+  if (history.state?.detail) history.back();
+};
+function confirmPage(message) {
+  if (resolveDecision) return Promise.resolve(false);
+  const parent = sheet.open ? sheet : root,
+    y = scrollY;
+  parent.hidden = true;
+  decision.hidden = false;
+  decision.innerHTML =
+    '<h2>请确认</h2><p></p><button class="primary">确认</button><button class="cancel">取消</button>';
+  decision.querySelector("p").textContent = message;
+  history.pushState({ detail: true, decision: true }, "", "#confirm");
+  window.scrollTo(0, 0);
+  return new Promise((resolve) => {
+    resolveDecision = (ok) => {
+      resolveDecision = null;
+      decision.hidden = true;
+      parent.hidden = false;
+      window.scrollTo(0, y);
+      resolve(ok);
+    };
+    decision.onclick = (e) => {
+      if (!e.target.closest("button")) return;
+      decision.accepted = e.target.matches(".primary");
+      history.back();
+    };
+  });
+}
+addEventListener("popstate", () => {
+  if (resolveDecision) {
+    resolveDecision(!!decision.accepted);
+    decision.accepted = false;
+    return;
+  }
+  if (englishRoom && !history.state?.english) return closeEnglish();
+  if (sheet.open) leavePage();
+  else if (history.state?.detail)
+    history.replaceState(null, "", location.pathname + location.search);
+});
+function pageError(message) {
+  const host = sheet.open ? sheet : root;
+  let line = host.querySelector(".page-error");
+  if (!line) {
+    line = document.createElement("p");
+    line.className = "page-error";
+    line.setAttribute("role", "alert");
+    host.prepend(line);
+  }
+  line.textContent = message;
+  line.scrollIntoView({ block: "nearest" });
 }
 async function compress(file) {
   const bitmap = await createImageBitmap(file);
@@ -391,6 +458,10 @@ async function compress(file) {
 }
 function editor(type, finished, previous = null) {
   const t = task(type);
+  const hw =
+    type === "homework"
+      ? Daily.schoolwork(profile, previous?.day || day, records, previous)
+      : null;
   const fixed = type === "system" || Family.kind(type) === "extra";
   const preset =
     previous?.title ||
@@ -403,15 +474,36 @@ function editor(type, finished, previous = null) {
     type === "study" ||
     previous ||
     Family.plan(profile, day).review.includes(Family.kind(type));
-  popup(
+  openPage(
     escapeHTML(t.name),
     `
- <form class="check-form">${previous ? "<p>修改建议 · " + escapeHTML(previous.note) + "</p>" : ""}<label>${t.writing ? "标题（选填）" : fixed ? "今日任务" : "记录内容"}<input name="title" maxlength="60" ${fixed ? "readonly" : ""} value="${escapeHTML(preset)}" ${t.writing ? "" : "required"}></label>
+ <form class="check-form ${hw ? "assignment" : ""}">${previous ? "<p>修改建议 · " + escapeHTML(previous.note) + "</p>" : ""}${
+   hw
+     ? `
+ <section class="work-block">
+ <div class="work-heading"><b>选择科目</b><span>已提交 ${hw.count} 页</span></div>
+ <div class="work-hint">${hw.required ? "必交科目 · " + escapeHTML(hw.required) : "按科目拍照，每次提交一页"}</div>
+ <div class="work-subjects">${hw.subjects.map((x) => `<button type="button" data-subject="${x.name}" aria-pressed="${hw.subject === x.name}">${x.name}<span>${x.status}</span></button>`).join("")}</div>
+ <label class="work-title">作业名称（选填）<input name="title" maxlength="54" value="${escapeHTML(hw.suffix)}" placeholder="例如：练习册第 12 页"></label>
+ </section>
+ <section class="work-block">
+ <div class="work-heading"><b>作业照片</b><span class="photo-state">${previous?.photo ? "已添加" : "待添加"}</span></div>
+ <div class="work-hint">拍全纸张四角，避开姓名和人脸</div>
+ <img class="preview" ${previous?.photo ? `src="${escapeHTML(previous.photo)}"` : "hidden"} alt="本页作业照片">
+ <div class="work-actions">
+ <label class="snap"><img src="art/homework.svg" alt="">拍照<input class="photo-input" aria-label="拍照" type="file" accept="image/*" capture="environment"></label>
+ <label class="album">从相册选择<input class="photo-input" aria-label="从相册选择" type="file" accept="image/*"></label>
+ </div>
+ <button type="button" class="clear-photo" ${previous?.photo ? "" : "hidden"}>移除照片</button>
+ </section>`
+     : `<label>${t.writing ? "标题（选填）" : fixed ? "今日任务" : "记录内容"}<input name="title" maxlength="60" ${fixed ? "readonly" : ""} value="${escapeHTML(preset)}" ${t.writing ? "" : "required"}></label>
  ${t.writing ? `<label>${type === "quote" ? "摘抄原文" : "日记正文"}<textarea name="body" maxlength="3000" placeholder="${type === "quote" ? "哪一句话打动了你？" : "今天发生了什么？当时你有什么感受？"}">${escapeHTML(previous?.body || "")}</textarea></label>${type === "quote" ? `<label>出处（选填）<input name="source" maxlength="100" placeholder="书名、作者或页码" value="${escapeHTML(previous?.source || "")}"></label>` : ""}<small>可输入文字或上传手写照片，同一设备上的使用者可查看。</small>` : ""}
  <div class="options">${t.options.map((s) => `<button type="button" data-do="option" aria-pressed="${preset === s}">${escapeHTML(s)}</button>`).join("")}</div>
  ${type === "sport" ? '<label>运动时长（分钟）<input type="number" name="minutes" min="1" max="1440" value="${previous?.minutes||""}" required placeholder="实际运动了几分钟？"></label>' : ""}
- ${type === "homework" || t.writing || Family.kind(type) === "extra" ? `<div class="options pick-photo"><label>拍照<input class="photo-input" type="file" accept="image/*" capture="environment"></label><label>从相册选择<input class="photo-input" type="file" accept="image/*"></label></div><img ${previous?.photo ? `src="${previous.photo}"` : "hidden"} class="preview" alt="作业预览"><small>每条记录一张照片，请避开姓名和人脸。</small>` : ""}
- <p role="alert"></p><button class="primary">${review ? "提交家长审核" : "确认打卡"}</button></form>`,
+ ${t.writing || Family.kind(type) === "extra" ? `<div class="options pick-photo"><label>拍照<input class="photo-input" type="file" accept="image/*" capture="environment"></label><label>从相册选择<input class="photo-input" type="file" accept="image/*"></label></div><img ${previous?.photo ? `src="${previous.photo}"` : "hidden"} class="preview" alt="作业预览"><small>每条记录一张照片，请避开姓名和人脸。</small>` : ""}
+`
+ }
+ <p role="alert"></p><button class="primary">${review ? "提交家长审核" : hw ? "提交本页作业" : "确认打卡"}</button></form>`,
   );
   const form = sheet.querySelector("form"),
     error = form.querySelector('[role="alert"]'),
@@ -425,20 +517,42 @@ function editor(type, finished, previous = null) {
   });
   let photo = previous?.photo || "",
     version = 0;
+
+  if (hw) {
+    const subjects = form.querySelectorAll("[data-subject]");
+    for (const b of subjects)
+      b.onclick = () => {
+        hw.subject = b.dataset.subject;
+        subjects.forEach((x) => x.setAttribute("aria-pressed", x === b));
+      };
+    form.querySelector(".clear-photo").onclick = () => {
+      ++version;
+      photo = "";
+      form.querySelector(".preview").hidden = true;
+      form.querySelector(".clear-photo").hidden = true;
+      form.querySelector(".photo-state").textContent = "待添加";
+      error.textContent = "";
+      submit.disabled = false;
+    };
+  }
   form.onchange = async (e) => {
     if (!e.target.files?.length) return;
     const v = ++version;
-    const preview = form.querySelector("img");
+    const preview = form.querySelector(".preview");
     submit.disabled = true;
-    preview.hidden = true;
-    photo = "";
+    const file = e.target.files[0];
+    e.target.value = "";
     error.textContent = "正在处理照片…";
     try {
-      const url = await compress(e.target.files[0]);
+      const url = await compress(file);
       if (v !== version) return;
       photo = url;
       preview.src = url;
       preview.hidden = false;
+      if (hw) {
+        form.querySelector(".clear-photo").hidden = false;
+        form.querySelector(".photo-state").textContent = "已添加";
+      }
       error.textContent = "";
     } catch {
       if (v === version)
@@ -456,7 +570,11 @@ function editor(type, finished, previous = null) {
         profile,
         previous?.day || day,
         type,
-        form.elements.title.value,
+        hw
+          ? [hw.subject, form.elements.title.value.trim()]
+              .filter(Boolean)
+              .join(" ")
+          : form.elements.title.value,
         form.elements.minutes?.value,
         photo,
         form.elements.body?.value,
@@ -477,12 +595,6 @@ function editor(type, finished, previous = null) {
     }
   };
 }
-sheet.onclose = () => {
-  if (!sheet.open) sheet.replaceChildren();
-};
-sheet.oncancel = (e) => {
-  if (busy) e.preventDefault();
-};
 document.addEventListener("click", async (e) => {
   if (busy) return;
   const el = e.target.closest("[data-do],[data-act]");
@@ -520,7 +632,7 @@ document.addEventListener("click", async (e) => {
         window.scrollTo(0, 0);
       } catch (err) {
         lesson();
-        alert(err.message);
+        pageError(err.message);
       } finally {
         busy = false;
       }
@@ -536,6 +648,12 @@ document.addEventListener("click", async (e) => {
     return;
   }
   switch (action) {
+    case "bookPage":
+      bookState.page = Math.max(
+        0,
+        Math.min(bookState.pageCount - 1, bookState.page + Number(id)),
+      );
+      return home();
     case "tab":
       notice = "";
       tab = id;
@@ -554,7 +672,7 @@ document.addEventListener("click", async (e) => {
     }
     case "forms": {
       const b = root.querySelector(".habitat").buddy;
-      popup(
+      openPage(
         b.name + "的进化图鉴",
         `<section class="evo-book">${b.forms.map((f) => `<article class="evo-card ${b.form === f ? "now" : ""}"><img src="art/${f.image}.jpg" alt="${f.name}"><div><b>Lv.${f.level} · ${f.name}</b><small>${b.form === f ? "当前形态" : f.unlocked ? "已解锁" : "未解锁"} · ${f.move}</small>${f.unlocked && f.stage > 1 ? `<button class="replay" data-do="replay" data-id="${f.stage}">▷ 回放进化</button>` : ""}</div></article>`).join("")}<p>${b.goal}</p></section>`,
       );
@@ -576,12 +694,12 @@ document.addEventListener("click", async (e) => {
     case "adopt":
       if (Companion.bound(profile)) break;
       if (
-        !confirm(
-          escapeHTML(Daily.label(profile)) +
+        !(await confirmPage(
+          Daily.label(profile) +
             " · 确认认领" +
             Companion.pets.find((t) => t.id === id).name +
             "？每个孩子只能选一只，认领后仅家长可更换。",
-        )
+        ))
       )
         return;
       Companion.choose(profile, id);
@@ -633,7 +751,7 @@ document.addEventListener("click", async (e) => {
       day = Daily.date();
       break;
     case "date":
-      popup(
+      openPage(
         "按日期查看",
         '<input aria-label="日期" type="date" value="' +
           day +
@@ -710,7 +828,7 @@ document.addEventListener("click", async (e) => {
       day = Daily.date();
       break;
     case "photo":
-      return popup(
+      return openPage(
         "作业照片",
         '<img class="full" alt="作业照片" src="' + records[id].photo + '">',
       );
@@ -718,7 +836,7 @@ document.addEventListener("click", async (e) => {
       const item = records[id];
       if (!item) return;
       if (item.status === "approved") {
-        popup(
+        openPage(
           "删除已审核记录",
           '<form><label>需要家长确认，积分会重新计算<input name="pin" type="password" maxlength="6" inputmode="numeric" required></label><p role="alert"></p><button class="primary">确认删除</button></form>',
         );
@@ -741,18 +859,18 @@ document.addEventListener("click", async (e) => {
         return;
       }
       if (
-        !confirm(
+        !(await confirmPage(
           item.status === "pending"
             ? "撤回本次提交和所附照片？"
             : "删除这条记录及所附照片？",
-        )
+        ))
       )
         return;
       busy = true;
       try {
         await storage({ remove: item });
       } catch (err) {
-        alert(err.message);
+        pageError(err.message);
       } finally {
         busy = false;
       }
@@ -770,7 +888,7 @@ async function saveCourse(id, title) {
     await home();
     window.scrollTo(0, 0);
   } catch (err) {
-    alert(err.message);
+    pageError(err.message);
   } finally {
     busy = false;
   }

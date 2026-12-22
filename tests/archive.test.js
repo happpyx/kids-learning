@@ -83,7 +83,7 @@ test("微信端文件转移模拟，打卡照片随备份恢复且不替换本�
     writeFileSync: (k, v) => files.set(k, v),
     unlink: ({ filePath }) => files.delete(filePath),
   });
-  wx.showModal = (opts) => opts.success({ confirm: true });
+  wx.navigateTo = (opts) => opts.events.answer({ confirm: true });
   wx.removeStorageSync = (k) => store.delete(k);
   const T = require("../miniprogram/utils/transfer");
   const key = "daily-records-v1";

@@ -1,0 +1,46 @@
+<view wx:if="{{task}}" class="entry-form {{work?'school-page':''}}" style="{{buddy.style}}">
+  <view wx:if="{{note}}">修改建议 · {{note}}</view>
+  <block wx:if="{{work}}">
+    <view class="work-block">
+      <view class="work-heading">选择科目<text class="work-count">已提交 {{work.count}} 页</text></view>
+      <view class="work-hint">{{work.required?'必交科目 · '+work.required:'按科目拍照，每次提交一页'}}</view>
+      <view class="work-subjects">
+        <view wx:for="{{work.subjects}}" wx:key="name" class="work-choice {{subject===item.name?'chosen':''}}" data-value="{{item.name}}" bindtap="choose" aria-role="button" aria-pressed="{{subject===item.name}}">{{item.name}}<text>{{item.status}}</text></view>
+      </view>
+      <view class="work-title">作业名称（选填）</view>
+      <input value="{{suffix}}" data-field="suffix" bindinput="type" maxlength="54" placeholder="例如：练习册第 12 页"/>
+    </view>
+    <view class="work-block">
+      <view class="work-heading">作业照片<text class="work-count">{{photo?'已添加':'待添加'}}</text></view>
+      <view class="work-hint">拍全纸张四角，避开姓名和人脸</view>
+      <image class="photo" wx:if="{{photo}}" src="{{photo}}" mode="aspectFit" data-path="{{photo}}" bindtap="preview"/>
+      <view class="work-actions">
+        <view class="snap" data-source="camera" bindtap="pick" aria-role="button"><image src="/art/homework.png"/>拍照</view>
+        <view class="album" data-source="album" bindtap="pick" aria-role="button">从相册选择</view>
+      </view>
+      <view wx:if="{{photo}}" class="clear-photo" bindtap="clearPhoto">移除照片</view>
+    </view>
+  </block>
+  <block wx:else>
+  <view>{{task.writing?'标题（选填）':task.id==='system'?buddy.name+'布置的今日任务':'记录内容'}}</view>
+  <input disabled="{{task.extra||task.id==='system'}}" maxlength="60" value="{{title}}" data-field="title" bindinput="type" placeholder="填写打卡内容"/>
+  <view class="choices">
+    <text wx:for="{{task.options}}" wx:key="*this" class="{{title===item?'picked':''}}" data-value="{{item}}" bindtap="choose">{{item}}</text>
+  </view>
+  <block wx:if="{{task.id==='sport'}}">
+    <view>运动时长（分钟）</view>
+    <input type="number" value="{{minutes}}" data-field="minutes" bindinput="type" placeholder="实际运动了几分钟？"/>
+  </block>
+  <block wx:if="{{task.writing}}">
+    <textarea value="{{body}}" maxlength="3000" data-field="body" bindinput="type" placeholder="{{task.id==='diary'?'写下今天最难忘的一件事，也可拍照':'写下打动你的句子，也可拍照'}}"/>
+    <input wx:if="{{task.id==='quote'}}" value="{{source}}" maxlength="100" data-field="source" bindinput="type" placeholder="出处 · 书名或作者（选填）"/>
+    <view class="muted">同一设备上的使用者可查看。</view>
+  </block>
+  <block wx:if="{{task.writing||task.extra}}">
+    <button bindtap="pick">{{photo?'重新选择':'拍照或从相册选择'}}</button>
+    <image class="photo" wx:if="{{photo}}" src="{{photo}}" mode="aspectFit" data-path="{{photo}}" bindtap="preview"/>
+    <view class="muted">每条一张照片，请避开姓名和人脸。</view>
+  </block>
+  </block>
+  <button type="primary" bindtap="save" disabled="{{busy}}">{{review?'提交家长审核':work?'提交本页作业':'确认打卡'}}</button>
+</view>
