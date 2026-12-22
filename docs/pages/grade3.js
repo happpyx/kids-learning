@@ -13,16 +13,16 @@ function renderGrade3() {
         if (S.answered && i === q.answer) cls += " answer-opt--right";
         if (S.answered && S.selected === i && i !== q.answer)
           cls += " answer-opt--wrong";
-        return `<div class="${cls}" data-act="answer" data-v="${i}"><span class="opt-label">${LETTERS[i]}</span><span class="opt-text">${o}</span></div>`;
+        return `<button type="button" ${S.answered?"disabled":""} class="${cls}" data-act="answer" data-v="${i}"><span class="opt-label">${LETTERS[i]}</span><span class="opt-text">${o}</span></button>`;
       })
       .join("");
     taskHtml = `
       <div class="subject-tabs">${subjects.map((s) => `<div class="subject-tab ${S.activeSubject === s.key ? "subject-tab--active" : ""}" data-act="switch-sub" data-v="${s.key}">${s.name}</div>`).join("")}</div>
       <div class="progress-bar"><div class="progress-fill" style="width:${S.progressPercent}%"></div></div>
       <span class="progress-text">第 ${S.currentIndex + 1} / ${S.questions.length} 题</span>
-      <div class="guide"><strong>跟小九学 · ${q.topic}</strong>${q.guide}</div><div class="question-box"><span class="question-text">${q.stem}</span><div class="answer-options">${opts}</div></div>
-      ${S.answered ? `<div class="feedback-line"><span class="${S.isCorrect ? "fb-right" : "fb-wrong"}">${S.feedbackText}</span></div><div class="explain" role="status"><strong>解析 · ${q.options[q.answer]}</strong>${q.why}</div>` : ""}
-      ${S.answered ? `<div class="action-row"><span class="action-btn action-btn--primary" data-act="next-q">${S.currentIndex < S.questions.length - 1 ? "下一题" : "完成"}</span></div>` : ""}`;
+      <div class="guide"><strong>跟${Companion.look(profile).name}学 · ${q.topic}</strong>${q.guide}</div><div class="question-box"><span class="question-text">${q.stem}</span><div class="answer-options">${opts}</div></div>
+      ${S.answered ? `<div class="feedback-line"><span class="${S.isCorrect ? "fb-right" : "fb-wrong"}">${S.isCorrect?"答对了 · +10 练习分":"再看一遍解析，去错题本订正"}</span></div><div class="explain" role="status"><strong>解析 · ${q.options[q.answer]}</strong>${q.why}</div>` : ""}
+      ${S.answered ? `<div class="action-row"><button class="action-btn action-btn--primary" data-act="next-q">${S.currentIndex < S.questions.length - 1 ? "下一题" : "完成"}</button></div>` : ""}`;
   } else {
     taskHtml = `
       <div class="finish-card">

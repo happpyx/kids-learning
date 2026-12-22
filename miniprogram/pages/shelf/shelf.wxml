@@ -1,40 +1,50 @@
 <view class="skin" style="{{skin}}">
-<view class="shelf">
+<view class="reader">
 <block wx:if="{{!q}}">
- <view wx:if="{{errors}}" class="filters"><view wx:for="{{statuses}}" wx:key="*this" class="pill-filter {{status===item?'selected':''}}" bindtap="filter" data-field="status" data-id="{{item}}">{{item}}</view></view>
- <block wx:else>
- <view class="filters"><view wx:for="{{terms}}" wx:key="*this" class="pill-filter {{term===item?'selected':''}}" bindtap="filter" data-field="term" data-id="{{item}}">{{item}}</view></view>
- <view class="filters"><view wx:for="{{subjects}}" wx:key="*this" class="pill-filter {{subject===item?'selected':''}}" bindtap="filter" data-field="subject" data-id="{{item}}">{{item}}</view></view>
- <view class="filters theme" wx:if="{{themes.length>1}}"><view wx:for="{{themes}}" wx:key="*this" class="pill-filter {{theme===item?'selected':''}}" bindtap="filter" data-field="theme" data-id="{{item}}">{{item}}</view></view>
- <view class="booknote">{{edition}} · 共 {{rows.length}} 讲 · 配音微课</view><input class="findlesson" placeholder="搜索当前范围内的课名或知识点" value="{{search}}" bindinput="find"/>
+ <block wx:if="{{errors}}">
+  <view class="r-filter status"><view wx:for="{{statuses}}" wx:key="*this" class="chip {{status===item?'on':''}}" bindtap="filter" data-field="status" data-id="{{item}}">{{item}}</view></view>
+  <view class="today-review" wx:if="{{due && status==='待复习'}}" bindtap="due">今天复习 {{due}} 题 <text>开始订正 ›</text></view>
  </block>
+ <block wx:else>
+  <view class="r-filter subject"><view wx:for="{{subjects}}" wx:key="*this" class="chip {{subject===item?'on':''}}" bindtap="filter" data-field="subject" data-id="{{item}}">{{item}}</view></view>
+  <view class="r-line"><view class="r-filter term"><view wx:for="{{terms}}" wx:key="*this" class="chip {{term===item?'on':''}}" bindtap="filter" data-field="term" data-id="{{item}}">{{item}}</view></view><text class="r-meta">{{edition}}</text></view>
+  <input class="findlesson" placeholder="搜索课名或知识点" value="{{search}}" bindinput="find"/>
+  <scroll-view scroll-x enhanced show-scrollbar="{{false}}" wx:if="{{themes.length>1}}"><view class="r-filter theme" style="overflow:visible"><view wx:for="{{themes}}" wx:key="*this" class="chip {{theme===item?'on':''}}" bindtap="filter" data-field="theme" data-id="{{item}}">{{item}}</view></view></scroll-view>
+  <view class="r-line r-meta"><text>共 {{rows.length}} 讲</text><text>本册已学 {{finished}} / {{count}}</text></view>
+ </block>
+ <view class="r-list">
  <view wx:for="{{rows}}" wx:key="stem" data-id="{{index}}" bindtap="open" class="entry-card">
- <text class="booknote">{{errors?item.subject+' · '+item.day+' · 错 '+item.times+' 次 · '+item.progress:item.extra?'拓展练习':item.variant?'其他版次选文':'第 '+item.number+' 讲'+(item.theme?' · '+item.theme:'')}}</text>
- <view class="guide-title">{{errors?item.stem:item.topic}}　›</view></view>
- <view class="guide" wx:if="{{!rows.length}}">{{!errors?'没有找到，试试更短的关键词。':status==='已掌握'?'订正后再完成 5 次间隔复习，就能掌握这道题。':'暂无待复习的错题，去书院练一练吧。'}}</view>
- <view class="source" bindtap="copy" wx:if="{{!errors && subject!=='英语'}}">复制国家中小学智慧教育平台同步课堂链接</view>
+  <text wx:if="{{!errors}}" class="r-number {{item.status?'on':''}}">{{item.status==='已学完'?'✓':item.number}}</text>
+  <view class="r-copy"><text wx:if="{{errors}}" class="r-meta">{{item.subject}} · 错 {{item.times}} 次 · {{item.progress}}</text><text class="r-bold">{{errors?item.stem:item.topic}}</text><text wx:if="{{!errors}}" class="r-meta">{{item.theme}} ▶ {{item.duration}}</text></view>
+  <text class="r-label">{{item.status||'›'}}</text>
+ </view>
+ <view wx:if="{{!rows.length}}" class="r-empty">{{errors?'暂时没有这类错题':'换个关键词或主题试试'}}</view></view>
+ <view wx:if="{{!errors && subject!=='英语'}}" class="r-link" bindtap="copy">复制国家中小学智慧教育平台网址</view>
 </block>
 <block wx:else>
- <view class="source" bindtap="list">‹ 返回目录</view>
- <block wx:if="{{!errors}}">
- <view class="booknote">{{q.edition}} · {{q.subject}}{{q.term}}</view>
- <view class="guide-title">{{q.topic}}</view>
- <video initial-time="{{position}}" class="micro" id="micro" controls src="https://happpyx.github.io/kids-learning/clips/{{q.clip}}.mp4" bindtimeupdate="time" bindplay="onHide" binderror="videoError"/>
- <view class="booknote">原创配音微课 · 配合手边课本阅读</view>
- <view class="source" bindtap="copyClip" wx:if="{{failed}}">播放失败，复制视频链接到浏览器打开</view>
- <view class="guide"><view class="guide-title">抓住重点</view>{{q.guide}}</view>
- <view class="worked"><view class="guide-title">一起读例子</view>{{q.example}}<view class="soundbar" wx:if="{{q.subject==='英语'}}"><view class="keybtn sound-main" data-rate="1" bindtap="wordReplay">▶ 例句跟读</view><view class="keybtn" data-rate="0.75" bindtap="wordReplay">慢速 0.75×</view></view></view><view class="guide"><view class="guide-title">动手练一练</view>{{q.task}}</view>
+ <view wx:if="{{!kids}}" class="r-link" bindtap="list">‹ 返回{{errors?'错题本':'目录'}}</view>
+ <block wx:if="{{!errors && !kids}}">
+ <view class="r-meta">{{base.edition}} · {{subject}}{{term}}</view><view class="r-title">{{base.topic}}</view>
+ <video wx:if="{{showFilm}}" initial-time="{{position}}" class="micro" style="height:385rpx" id="micro" controls src="https://happpyx.github.io/kids-learning/clips/{{base.clip}}.mp4" bindtimeupdate="time" bindplay="onHide" binderror="videoError"/>
+ <view class="r-line"><text class="r-meta">{{seen}}</text><text class="r-link" bindtap="seek">从头看</text><text class="r-link" bindtap="speed">{{rate}}× 倍速</text></view>
+ <view class="r-filter cue"><view wx:for="{{steps}}" wx:key="name" class="chip {{seg===index?'on':''}}" data-id="{{index}}" bindtap="seek">{{item.name}} {{item.stamp}}</view></view>
+ <view class="r-note">{{steps[seg].body}}</view>
+ <view wx:if="{{subject==='英语'}}" class="r-line"><text class="r-link" data-rate="1" bindtap="wordReplay">▶ 例句跟读</text><text class="r-link" data-rate="0.75" bindtap="wordReplay">慢速 0.75×</text><text class="r-link" wx:if="{{related}}" bindtap="follow">单词跟读 ›</text></view>
+ <view wx:if="{{failed}}" class="r-link" bindtap="reload">加载失败，点此重试</view>
  </block>
- <view class="bookopt right" wx:if="{{related && !errors}}" bindtap="follow">相关跟读 · {{related.title}} ›</view>
- <view class="worked"><view class="guide-title">{{errors?'再试一次':'随堂练习'}}</view>{{q.stem}}<view class="listen" wx:if="{{q.sound}}" bindtap="wordReplay">▶ 再听单词</view>
- <view wx:for="{{q.options}}" wx:key="*this" data-id="{{index}}" bindtap="attempt" class="bookopt {{pick===-1?'':index===q.answer?'right':index===pick?'wrong':''}}">{{item}}</view>
+ <view class="challenge {{q.pic?'buds':''}}">
+ <view class="r-line"><text class="r-bold">{{errors?'再试一次':kids?q.topic:'随堂练习'}}</text><text class="r-meta">{{errors?progress:(pos+1)+' / '+total}}</text></view>
+ <block wx:if="{{kids||q.pic}}"><view class="r-pic">{{q.pic}}</view><view class="r-note">{{q.guide}}</view></block>
+ <view class="worked">{{q.stem}}</view>
+ <view wx:if="{{q.sound||q.audio>=0}}" class="r-link" bindtap="wordReplay">▶ 听一听</view>
+ <view wx:for="{{q.options}}" wx:key="*this" data-id="{{index}}" class="bookopt {{pick===-1?'':index===q.answer?'right':index===pick?'wrong':''}}" bindtap="attempt"><text class="r-letter">{{pick>=0&&index===q.answer?'✓':index===pick?'×':index+1}}</text>{{item}}</view>
+ <block wx:if="{{pick>=0}}">
+  <view class="explain {{correct?'good':''}}"><text class="r-bold">{{note}} · {{q.options[q.answer]}}</text>{{q.why}}</view>
+  <view wx:if="{{ready}}" class="r-main" bindtap="save">{{label}}</view>
+  <view wx:elif="{{last&&correct&&!errors}}" class="r-main" bindtap="resume">继续看微课 · 看满 90% 即可记录</view>
+  <view wx:else class="r-main" bindtap="advance">{{label}}</view>
+ </block>
+ <view wx:if="{{canReturn}}" class="r-link" bindtap="source">回看这节微课 ›</view>
  </view>
- <block wx:if="{{pick!==-1}}">
- <view class="explain"><view class="guide-title">{{pick===q.answer?errors?feedback:'答对了':'已收进错题本'}} · {{q.options[q.answer]}}</view>{{errors?'上次选了 '+q.choice+'。':''}}{{q.why}}</view>
- <view wx:if="{{errors}}" class="bookopt right" bindtap="list">返回错题本</view>
- <view wx:else class="bookopt right" bindtap="save">{{watched?'记录本次学习':'请先看完微课（至少 90%）'}}</view>
- </block>
 </block>
-</view>
-
-</view>
+</view></view>

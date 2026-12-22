@@ -1017,7 +1017,13 @@ const Companion = (() => {
         : v;
     } else return;
     const picked = String(choice ?? q.options[Number(v)]);
-    if (picked !== q.options[q.answer]) miss(p, q, picked, day);
+    if (picked !== String(q.options[q.answer])) miss(p, q, picked, day);
+    else if (
+      entries(p).some(
+        (x) => !x.mastered && x.subject === q.subject && x.stem === q.stem,
+      )
+    )
+      retry(p, q, q.answer, day);
   }
   function list(profile, mode, term, subject, mastered) {
     const stage = (
@@ -1085,11 +1091,24 @@ const Companion = (() => {
       "空间与图形 因数与倍数 空间与图形 分数运算 空间与图形 分数运算 统计图 推理 综合复习",
   };
   function theme(q) {
-    if (q.subject === "英语" || !q.clip) return "";
+    if (!q.clip) return "";
     if (q.extra) return "拓展练习";
     if (q.variant) return "其他版次";
     const prefix = q.clip.slice(0, 3),
       n = Number(q.clip.slice(3));
+    if (q.subject === "英语") {
+      const topics = {
+        "3ae":
+          "见面问候 见面问候 见面问候 身边事物 家人朋友 家人朋友 身边事物 身边事物 身边事物 日常交流 日常交流 日常交流",
+        "3be":
+          "认识朋友 认识朋友 描述物品 描述物品 描述物品 描述物品 时间天气 时间天气 时间天气 职业出行 职业出行 职业出行",
+        "5ae":
+          "人物生活 用餐对话 用餐对话 礼貌请求 礼貌请求 礼貌请求 人物生活 人物生活 人物生活 社交文化 社交文化 社交文化",
+        "5be":
+          "项目计划 项目计划 项目计划 公共场所 日期节日 日期节日 公共场所 公共场所 人物故事 人物故事 人物故事 人物故事",
+      };
+      return topics[prefix]?.split(" ")[n - 1] || "";
+    }
     if (mathThemes[prefix]) return mathThemes[prefix].split(" ")[n - 1];
     const groups = readingThemes[prefix] || [];
     return groups.filter(([start]) => start <= n).pop()?.[1] || "";
@@ -1142,10 +1161,26 @@ const Companion = (() => {
     const b = read(bookmarkKey(profile, level, subject), null);
     return b && typeof b.clip === "string" && Array.isArray(b.seen) ? b : null;
   }
+  function clipLog(p, level, q) {
+    const recent = bookmark(p, level, q.subject);
+    return recent?.clip === q.clip
+      ? recent
+      : read(bookmarkKey(p, level, q.subject) + "-" + q.clip, null);
+  }
   function openClip(profile, level, q) {
-    const b = bookmark(profile, level, q.subject);
+    const previous = bookmark(profile, level, q.subject);
+    const key = bookmarkKey(profile, level, q.subject);
+    if (
+      previous &&
+      previous.clip !== q.clip &&
+      !read(key + "-" + previous.clip, null)
+    )
+      save(key + "-" + previous.clip, previous);
+    const b = clipLog(profile, level, q);
     const prev = b?.clip === q.clip && !b.done ? b : null;
     const state = {
+      complete: !!(b?.done || b?.complete),
+      step: prev?.step || 0,
       seen: new Set(prev?.seen || []),
       last: prev?.position || 0,
       position: prev?.position || 0,
@@ -1156,7 +1191,9 @@ const Companion = (() => {
     return state;
   }
   function markClip(profile, level, q, state, done = false) {
-    save(bookmarkKey(profile, level, q.subject), {
+    const value = {
+      complete: done || !!state.complete,
+      step: state.step || 0,
       term: q.term,
       clip: q.clip,
       done,
@@ -1164,7 +1201,10 @@ const Companion = (() => {
       position: state.position || 0,
       duration: state.duration || 0,
       watched: !!state.watched,
-    });
+    };
+    const key = bookmarkKey(profile, level, q.subject);
+    save(key, value);
+    save(key + "-" + q.clip, value);
   }
   function tickClip(profile, level, q, state, time, duration) {
     if (!(duration > 0 && Number.isFinite(duration) && Number.isFinite(time)))
@@ -1179,6 +1219,53 @@ const Companion = (() => {
       state.savedWatch = state.watched;
     }
     return state.watched;
+  }
+  const roundKey = (p, id) => "quiz-v1-" + p + "-" + id;
+  function saveRound(p, s) {
+    const key = roundKey(p, s.activeSubject);
+    return save(
+      key,
+      s.taskFinished
+        ? null
+        : {
+            index: s.currentIndex,
+            stem: s.currentQuestion.stem,
+            total: s.questions.length,
+            choice: s.answered ? s.currentQuestion.options[s.selected] : null,
+            correct: s.correctCount,
+          },
+    );
+  }
+  function resumeRound(p, s) {
+    const v = read(roundKey(p, s.activeSubject), null);
+    if (
+      !v ||
+      !Number.isInteger(v.index) ||
+      v.index < 0 ||
+      v.total !== s.questions.length ||
+      !Number.isInteger(v.correct) ||
+      v.correct < 0 ||
+      v.correct > v.index + Number(v.choice !== null)
+    )
+      return;
+    const q = s.questions[v.index];
+    if (!q || q.stem !== v.stem) return;
+    const selected = q.options.indexOf(v.choice);
+    if (v.choice !== null && selected < 0) return;
+    const doneCount = v.index + Number(selected >= 0),
+      isCorrect = selected === q.answer;
+    Object.assign(s, {
+      currentIndex: v.index,
+      currentQuestion: q,
+      selected,
+      answered: selected >= 0,
+      isCorrect,
+      correctCount: v.correct,
+      earned: v.correct * 10,
+      doneCount,
+      taskFinished: false,
+      progressPercent: Math.round((doneCount * 100) / v.total),
+    });
   }
   function desk(m) {
     const a = academy(m),
@@ -1231,11 +1318,20 @@ const Companion = (() => {
         done: item.done,
       });
     }
+    if (young)
+      links.push({
+        id: "buds",
+        action: "shelf",
+        name: { 语文: "听音认字", 数学: "趣味思维", 英语: "听词找图" }[subject],
+        icon: { 语文: "orb", 数学: "books", 英语: "leaf" }[subject],
+        kind: "quote",
+        done: m.records.some((r) => r.courseId === "buds-" + subject),
+      });
     const pending = due(profile, day);
     let next;
     if (young) {
       const pool = links.filter(
-        (l) => l.action === "lesson" || l.action === "ear",
+        (l) => l.action === "lesson" || l.action === "ear" || l.id === "buds",
       );
       const item = pool.find((l) => !l.done) || pool[0];
       next = {
@@ -1284,6 +1380,19 @@ const Companion = (() => {
         );
       }
     }
+    if (!young) {
+      const item = a.items.find((t) => /^(math|english|chinese)5?$/.test(t.id));
+      const round = item && read(roundKey(profile, item.id), null);
+      if (round && round.index >= 0 && round.index < round.total)
+        next = {
+          action: "lesson",
+          id: item.id,
+          title: item.name,
+          meta: "第 " + (round.index + 1) + " / " + round.total + " 题",
+          percent: (100 * round.index) / round.total,
+          cta: "继续练习",
+        };
+    }
     return {
       ...a,
       links,
@@ -1291,13 +1400,15 @@ const Companion = (() => {
       pending,
       speech: !m.today
         ? ""
-        : next?.cta === "继续学习"
-          ? "上次的微课，接着看吧！"
-          : pending
-            ? "今天有 " + pending + " 道错题，一起复习吧！"
-            : m.completed >= m.goal
-              ? "今天的学习目标完成啦！"
-              : "一起学" + subject + "吧！",
+        : next?.cta === "继续练习"
+          ? "上次的练习，接着做吧！"
+          : next?.cta === "继续学习"
+            ? "上次的微课，接着看吧！"
+            : pending
+              ? "今天有 " + pending + " 道错题，一起复习吧！"
+              : m.completed >= m.goal
+                ? "今天的学习目标完成啦！"
+                : "一起学" + subject + "吧！",
     };
   }
   function selectField(profile, subject) {
@@ -1325,6 +1436,9 @@ const Companion = (() => {
     field,
     academy,
     desk,
+    saveRound,
+    resumeRound,
+    clipLog,
     openClip,
     tickClip,
     markClip,

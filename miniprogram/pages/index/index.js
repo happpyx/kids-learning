@@ -35,6 +35,11 @@ Page({
           title.score,
         );
         wx.setStorageSync(key, [r, ...(wx.getStorageSync(key) || [])]);
+        if (title.round)
+          Companion.saveRound(this.data.profile, {
+            activeSubject: title.id,
+            taskFinished: true,
+          });
         if (title.clip)
           Companion.markClip(
             this.data.profile,

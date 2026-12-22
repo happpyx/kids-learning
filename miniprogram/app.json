@@ -2,15 +2,47 @@
   "pages": [
     "pages/index/index",
     "pages/entry/entry",
-    "pages/decision/decision",
-    "pages/parent/parent",
-    "pages/english/english",
-    "pages/shelf/shelf",
-    "pages/preschool/preschool",
-    "pages/grade3/grade3",
-    "pages/grade5/grade5"
+    "pages/decision/decision"
   ],
   "window": {
     "navigationBarTitleText": "山海成长记"
-  }
+  },
+  "subpackages": [
+    {
+      "root": "pages/shelf",
+      "pages": [
+        "shelf"
+      ]
+    },
+    {
+      "root": "pages/grade3",
+      "pages": [
+        "grade3"
+      ]
+    },
+    {
+      "root": "pages/grade5",
+      "pages": [
+        "grade5"
+      ]
+    },
+    {
+      "root": "pages/preschool",
+      "pages": [
+        "preschool"
+      ]
+    },
+    {
+      "root": "pages/parent",
+      "pages": [
+        "parent"
+      ]
+    },
+    {
+      "root": "pages/english",
+      "pages": [
+        "english"
+      ]
+    }
+  ]
 }

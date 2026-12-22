@@ -1,3 +1,4 @@
+const W = require("./workshop");
 const C = require("../../utils/companion");
 const Daily = require("../../utils/daily");
 Page({
@@ -15,7 +16,7 @@ Page({
     search: "",
   },
   onLoad({ profile, mode, clip }) {
-    const spirit = require("../../utils/companion").look(profile);
+    const spirit = C.look(profile);
     this.setData({ skin: spirit.style });
     wx.setNavigationBarColor?.({
       frontColor: "#ffffff",
@@ -28,13 +29,19 @@ Page({
       mode: mode === "tutorial" ? "books" : mode,
       subject: mode === "tutorial" ? "英语" : C.activeField(profile),
       errors: mode === "errors",
+      kids: mode === "buds",
     });
     wx.setNavigationBarTitle({
       title:
         Daily.label(profile) +
         " · " +
-        (mode === "errors" ? "错题本" : "课本讲解"),
+        (mode === "errors"
+          ? "错题本"
+          : this.data.kids
+            ? W.kidsName(this.data.subject)
+            : "课本讲解"),
     });
+    if (this.data.kids) return this.start(null);
     const last = C.bookmark(profile, Daily.level(profile), this.data.subject);
     if (last?.term === "下册") this.setData({ term: last.term });
     this.list();
@@ -50,18 +57,24 @@ Page({
   list(scroll = true) {
     this.onHide();
     const { profile, mode, term, subject, status } = this.data;
-    const books = C.list(profile, mode, term, subject, status === "已掌握");
+    this.run = null;
+    const raw = C.list(profile, mode, term, subject, status === "已掌握");
+    const books = this.data.errors
+      ? raw
+      : W.catalog(C, profile, Daily.level(profile), raw);
     this.setData({
+      due: C.due(profile, Daily.date()),
+      finished: books.filter((x) => x.status === "已学完").length,
+      count: books.length,
       edition: books[0]?.edition || "",
-      themes:
-        mode === "errors"
-          ? []
-          : ["全部", ...new Set(books.map(C.theme).filter(Boolean))],
+      themes: this.data.errors
+        ? []
+        : ["全部", ...new Set(books.map((x) => x.theme).filter(Boolean))],
       rows: books
         .map((r, i) => ({
           ...r,
           number: i + 1,
-          theme: mode === "errors" ? "" : C.theme(r),
+          theme: mode === "errors" ? "" : r.theme,
           progress: mode === "errors" ? C.progress(r, Daily.date()) : "",
         }))
         .filter(
@@ -86,7 +99,8 @@ Page({
   wordReplay(e) {
     const rate = e.currentTarget.dataset.rate;
     const sound = rate ? "lesson-" + this.data.q.clip : this.data.q.sound;
-    if (!/^(w-[a-zA-Z]+|lesson-[a-z0-9]+)$/.test(sound)) return;
+    const local = !rate && Number.isInteger(this.data.q.audio);
+    if (!local && !/^(w-[a-zA-Z]+|lesson-[a-z0-9]+)$/.test(sound)) return;
     if (rate) wx.createVideoContext("micro", this).pause();
     this.onHide();
     this.voice = wx.createInnerAudioContext();
@@ -94,8 +108,9 @@ Page({
       wx.showToast({ title: "请检查网络后重试", icon: "none" }),
     );
     this.voice.playbackRate = Number(rate || 1);
-    this.voice.src =
-      "https://happpyx.github.io/kids-learning/speech/" + sound + ".mp3";
+    this.voice.src = local
+      ? "/audio/" + this.data.q.audio + ".mp3"
+      : "https://happpyx.github.io/kids-learning/speech/" + sound + ".mp3";
     this.voice.play();
   },
   onHide() {
@@ -108,48 +123,95 @@ Page({
   videoError() {
     this.setData({ failed: true });
   },
-  copyClip() {
-    wx.setClipboardData({
-      data:
-        "https://happpyx.github.io/kids-learning/clips/" +
-        this.data.q.clip +
-        ".mp4",
-    });
+  video() {
+    return wx.createVideoContext("micro", this);
+  },
+  reload() {
+    this.setData({ failed: false, showFilm: false }, () =>
+      this.setData({ showFilm: true }),
+    );
+  },
+  seek(e) {
+    const video = this.video();
+    video.seek(this.data.steps[e.currentTarget.dataset.id || 0].at);
+    video.play();
+  },
+  speed() {
+    const n = this.data.rate;
+    const rate = n === 1 ? 1.25 : n === 1.25 ? 1.5 : n === 1.5 ? 0.75 : 1;
+    this.video().playbackRate(rate);
+    this.setData({ rate });
+  },
+  resume() {
+    wx.pageScrollTo({ scrollTop: 0 });
+    this.video().play();
   },
   time(e) {
-    const { profile, q, errors } = this.data;
-    if (!q || errors || !this.watch) return;
-    if (
-      C.tickClip(
-        profile,
-        Daily.level(profile),
-        q,
-        this.watch,
-        e.detail.currentTime,
-        e.detail.duration,
-      ) &&
-      !this.data.watched
-    )
-      this.setData({ watched: true });
+    const { profile, base } = this.data,
+      w = this.run?.watch;
+    if (!w || !base) return;
+    const { currentTime, duration } = e.detail;
+    C.tickClip(profile, Daily.level(profile), base, w, currentTime, duration);
+    this.setData({
+      seg: W.segment(base.clip, currentTime),
+      seen: w.watched
+        ? "已看完 ✓"
+        : "已看 " + Math.floor((w.seen.size * 25) / (w.duration || 1)) + "%",
+      ready: this.run.state().ready,
+    });
   },
   open(e) {
-    const { profile, errors, rows } = this.data;
-    this.watch = errors
-      ? {}
-      : C.openClip(
-          profile,
-          Daily.level(profile),
-          rows[e.currentTarget.dataset.id],
-        );
+    this.start(this.data.rows[e.currentTarget.dataset.id]);
+  },
+  due() {
+    const q = W.dueList(C, this.data.profile, Daily.date())[0];
+    if (q) this.start(q);
+    else this.list();
+  },
+  source() {
+    const { q, profile } = this.data;
+    const base = C.list(profile, "books", q.term, q.subject, false).find(
+      (x) => x.clip === q.clip,
+    );
+    if (!base) return;
+    C.selectField(profile, q.subject);
     this.setData({
+      errors: false,
+      mode: "books",
+      subject: q.subject,
+      term: q.term,
+      search: "",
+      theme: "全部",
+    });
+    wx.setNavigationBarTitle({ title: Daily.label(profile) + " · 课本讲解" });
+    this.start(base);
+  },
+  start(base) {
+    this.onHide();
+    const { mode, subject, profile, errors } = this.data;
+    this.run = W.session(C, Daily, profile, mode, subject, base);
+    const w = this.run.watch;
+    this.setData({
+      ...this.run.state(),
+      base,
+      showFilm: !!w,
+      rate: 1,
       failed: false,
-      related: require("../../utils/english").related(
-        this.data.rows[e.currentTarget.dataset.id],
+      canReturn: !!(
+        errors &&
+        base.clip &&
+        base.profile === Daily.level(profile)
       ),
-      watched: !!this.watch.watched,
-      position: this.watch.position || 0,
-      q: C.shuffle(this.data.rows[e.currentTarget.dataset.id]),
-      pick: -1,
+      progress: errors ? C.progress(base, Daily.date()) : "",
+      steps: w ? W.sections(base) : [],
+      seg: w ? W.segment(base.clip, w.position) : 0,
+      related: w ? require("../../utils/english").related(base) || null : null,
+      position: w?.position || 0,
+      seen: w?.watched
+        ? "已看完 ✓"
+        : "已看 " +
+          Math.floor(((w?.seen.size || 0) * 25) / (w?.duration || 1)) +
+          "%",
     });
     wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
@@ -165,26 +227,23 @@ Page({
   },
   attempt(e) {
     this.onHide();
-    const { q, pick, profile, errors } = this.data;
-    if (pick !== -1) return;
-    const i = Number(e.currentTarget.dataset.id);
-    if (!errors) wx.createVideoContext("micro", this).pause();
-    if (errors)
-      this.setData({ feedback: C.retry(profile, q, i, Daily.date()) || "" });
-    else if (i !== q.answer) C.miss(profile, q, q.options[i], Daily.date());
-    this.setData({ pick: i }, () =>
+    if (this.run.watch) this.video().pause();
+    this.setData(this.run.answerAt(Number(e.currentTarget.dataset.id)), () =>
       wx.pageScrollTo({ scrollTop: 9999, duration: 150 }),
     );
   },
+  advance() {
+    this.onHide();
+    if (this.data.errors && this.data.correct)
+      return this.data.remaining ? this.due() : this.list();
+    this.setData(this.run.advance(), () =>
+      wx.pageScrollTo({ scrollTop: this.run.watch ? 9999 : 0, duration: 100 }),
+    );
+  },
   save() {
-    const q = this.data.q;
-    if (!this.data.watched || this.data.pick < 0) return;
-    getApp().finishStudy = {
-      id: "clip-" + q.clip,
-      clip: q,
-      watch: this.watch,
-      course: q.subject + " · " + q.topic,
-    };
+    const record = this.run.record();
+    if (!record) return;
+    getApp().finishStudy = record;
     wx.navigateBack();
   },
   copy() {

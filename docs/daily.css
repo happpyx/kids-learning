@@ -1232,3 +1232,27 @@ body:has(.assignment),#sheet:has(.assignment){background:linear-gradient(var(--m
 .week-log .feedback-form input{font-size:16px}
 #sheet .math-check textarea{min-height:108px}
 .assignment:has(+ .week-log) .primary{position:static}
+
+.g3-page .hall .hall-paint{height:105px;object-fit:cover}
+.g3-page .hall-caption{padding:10px 15px}
+.g3-page .hall-title{font-size:17px}
+.g3-page .hall-sub,.g3-page .progress-text{color:var(--tone)}
+.g3-page .task-card,.g3-page .subject-tabs{background:#fff;border-radius:20px}
+.g3-page .task-card{padding:14px}
+.g3-page .subject-tabs{padding:0}
+.g3-page .subject-tab--active,.g3-page .progress-fill,.g3-page .action-btn--primary{background:var(--tone);color:white}
+.g3-page .guide{background:var(--mist);color:#40363a}
+.g3-page .answer-opt{width:100%;text-align:left;min-height:49px;font-size:16px;opacity:1}
+.g3-page .action-btn{width:100%;border-radius:15px}
+#screen .g3-page .hall-paint{height:105px}
+body[style]:has(.reader){background:linear-gradient(var(--mist),var(--sky) 440px)}
+.reader .chip{border:none}
+#screen:has(.g3-page){background:transparent}
+body[style]:has(.g3-page){background:linear-gradient(var(--mist),var(--sky) 440px)}
+#screen:has(.g3-page) .practice-top button{color:var(--tone)}
+#screen:has(.g3-page) .practice-top{color:#322d38}
+#screen:has(.reader){padding-top:14px}
+.reader .reader-head button{min-height:44px;min-width:55px;text-align:left}
+.reader .reader-head b{font-size:18px}
+.reader .r-link{min-height:42px}
+.reader .theme .chip{line-height:39px}

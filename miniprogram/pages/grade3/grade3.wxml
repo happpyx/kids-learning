@@ -21,7 +21,7 @@
         </view>
       </view>
       <text class="progress-text">第 {{S.currentIndex + 1}} / {{S.questions.length}} 题</text>
-      <view class="guide"><text class="guide-title">跟小九学 · {{S.currentQuestion.topic}}</text>{{S.currentQuestion.guide}}</view><view class="question-box">
+      <view class="guide"><text class="guide-title">跟{{buddyName}}学 · {{S.currentQuestion.topic}}</text>{{S.currentQuestion.guide}}</view><view class="question-box">
         <text class="question-text">{{S.currentQuestion.stem}}</text>
         <view class="answer-options">
           <view wx:for="{{S.currentQuestion.options}}" wx:for-item="o" wx:for-index="i" wx:key="*this" class="answer-opt {{S.selected == i ? 'answer-opt--selected' : ''}} {{S.answered && i == S.currentQuestion.answer ? 'answer-opt--right' : ''}} {{S.answered && S.selected == i && i != S.currentQuestion.answer ? 'answer-opt--wrong' : ''}}" bindtap="onAction" data-act="answer" data-v="{{i}}">
@@ -32,7 +32,7 @@
       </view>
       <block wx:if="{{S.answered}}">
         <view class="feedback-line">
-          <text class="{{S.isCorrect ? 'fb-right' : 'fb-wrong'}}">{{S.feedbackText}}</text>
+          <text class="{{S.isCorrect ? 'fb-right' : 'fb-wrong'}}">{{S.isCorrect?'答对了 · +10 练习分':'再看一遍解析，去错题本订正'}}</text>
         </view><view class="explain"><text class="guide-title">解析 · {{S.currentQuestion.options[S.currentQuestion.answer]}}</text>{{S.currentQuestion.why}}</view>
       </block>
       <block wx:if="{{S.answered}}">

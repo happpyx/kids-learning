@@ -19,150 +19,240 @@ function studyTools(m, school) {
  <div class="desk-row"><b>学习足迹</b><button data-do="studyLog">学习记录　›</button></div>
  <div class="desk-links">${m.today ? `<button data-do="shelf" data-id="errors">错题本${pending ? ` <strong>复习 ${pending} 题</strong>` : ""}</button>${m.level === "grade5" ? '<button data-do="lesson" data-id="rotate">本周安排</button>' : ""}<button data-do="new" data-id="study">自主学习</button>` : '<button data-do="today">回到今天 ›</button>'}</div></section>`;
 }
+const safe = (v) => escapeHTML(v);
+function shelfRows() {
+  const s = shelf;
+  return Companion.list(profile, s.mode, s.term, s.subject, s.mastered);
+}
 function showShelf() {
+  if (shelf.blob) {
+    URL.revokeObjectURL(shelf.blob);
+    shelf.blob = null;
+  }
   practice = true;
   reading++;
-  const { mode, term, subject, mastered, q, pick } = shelf;
-  const errors = mode === "errors";
-  const rows = Companion.list(profile, mode, term, subject, mastered);
-  const themes = errors
-    ? []
-    : [...new Set(rows.map(Companion.theme).filter(Boolean))];
-  const filters = (name, values, active) =>
-    `<div class="filters ${name}">${values.map((v) => `<button data-do="${name}" data-id="${v}" aria-pressed="${active === v}">${v}</button>`).join("")}</div>`;
-  const text = escapeHTML;
-  let html = `<header><button data-do="shelf-back">‹ ${q ? "目录" : "书院"}</button><b>${text(Daily.label(profile))} · ${errors ? "错题本" : "课本讲解"}</b></header>`;
-  if (!q) {
-    html += errors
-      ? filters("status", ["待复习", "已掌握"], mastered ? "已掌握" : "待复习")
-      : filters("term", ["上册", "下册"], term) +
-        filters("subject", Companion.subjects, subject) +
-        (themes.length
-          ? filters("theme", ["全部", ...themes], shelf.theme)
-          : "") +
-        `<p class="booknote">${rows[0].edition} · 共 <span class="hits">${rows.length}</span> 讲 · 配音微课</p><input type="search" class="findlesson" placeholder="搜索当前范围内的课名或知识点" aria-label="搜索本册课名或知识点" value="${text(shelf.search)}"><p hidden class="nomatch">没有找到，试试更短的关键词。</p>`;
-    html +=
-      rows
-        .map(
-          (r, i) =>
-            `<button class="entry-card" data-do="chapter" data-id="${i}"><small>${errors ? text(r.subject) + " · " + text(r.day) + " · 错 " + r.times + " 次 · " + Companion.progress(r, Daily.date()) : r.extra ? "拓展练习" : r.variant ? "其他版次选文" : "第 " + (i + 1) + " 讲" + (Companion.theme(r) ? " · " + Companion.theme(r) : "")}</small><strong>${text(errors ? r.stem : r.topic)}　›</strong></button>`,
-        )
-        .join("") ||
-      `<p class="guide">${mastered ? "订正后再完成 5 次间隔复习，就能掌握这道题。" : "暂无待复习的错题，去书院练一练吧。"}</p>`;
-    if (!errors && subject !== "英语")
-      html += `<a class="source" href="${Companion.platform}" target="_blank" rel="noopener noreferrer">国家中小学智慧教育平台 · 同步课堂 ↗</a>`;
-  } else {
-    if (!errors)
-      html += `<small>${q.edition} · ${q.subject}${q.term}</small><h2>${q.topic}</h2><video class="micro" aria-label="${q.topic}讲解" controls playsinline preload="metadata" src="clips/${q.clip}.mp4"></video><small>原创配音微课 · 配合手边课本阅读</small><div class="guide"><strong>抓住重点</strong>${q.guide}</div><div class="worked"><strong>一起读例子</strong>${q.example}${q.subject === "英语" ? `<div class="soundbar"><button class="sound-main" data-do="model" data-id="1">▶ 例句跟读</button><button data-do="model" data-id="0.75">慢速 0.75×</button></div>` : ""}</div><div class="guide"><strong>动手练一练</strong>${q.task}</div>`;
-    const link = English.related(q);
-    if (!errors && link)
-      html += `<button class="daily-guide" data-do="follow" data-id="${link.index}">相关跟读 · ${link.title}<span>去练习 ›</span></button>`;
-    html += `<div class="worked"><strong>${errors ? "再试一次" : "随堂练习"}</strong>${text(q.stem)}${q.sound ? `<button class="listen" data-do="wordReplay" data-id="${text(q.sound)}">▶ 再听单词</button>` : ""}
-  ${q.options.map((o, i) => `<button class="bookopt ${pick < 0 ? "" : i === q.answer ? "right" : i === pick ? "wrong" : ""}" data-do="attempt" data-id="${i}" ${pick < 0 ? "" : "disabled"}>${text(String(o))}</button>`).join("")}</div>`;
-    if (pick >= 0)
-      html += `<div class="explain" role="status"><strong>${pick === q.answer ? (errors ? shelf.feedback : "答对了") : "已收进错题本"} · ${text(String(q.options[q.answer]))}</strong>${errors ? "上次选了 " + text(q.choice) + "。" : ""}${text(q.why)}</div><button class="bookopt right" data-do="${errors ? "shelf-back" : "save-book"}" ${!errors && !shelf.watched ? "disabled" : ""}>${errors ? "返回错题本" : shelf.watched ? "记录本次学习" : "请先看完微课（至少 90%）"}</button>`;
+  const s = shelf,
+    errors = s.mode === "errors",
+    kids = s.mode === "buds",
+    day = Daily.date(),
+    p = profile;
+  const title = errors
+    ? "错题本"
+    : kids
+      ? Workshop.kidsName(s.subject)
+      : "课本讲解";
+  const header = `<header class="reader-head"><button data-do="shelf-back">‹ ${s.run && !kids ? "目录" : "书院"}</button><b>${safe(Daily.label(p))} · ${title}</b></header>`;
+  root.innerHTML = `<section class="shelf reader">${header}<div class="reader-body"></div></section>`;
+  const body = root.querySelector(".reader-body");
+  window.scrollTo(0, 0);
+  if (s.run) {
+    if (!kids && !errors) film(body, s.base);
+    body.insertAdjacentHTML("beforeend", '<div class="challenge"></div>');
+    renderAnswer();
+    return;
   }
-  const playing = pick >= 0 && root.querySelector("video.micro");
-  if (playing) playing.pause();
-  root.innerHTML = '<section class="shelf">' + html + "</section>";
-  const input = root.querySelector(".findlesson");
-  if (input) {
-    input.oninput = () => {
-      shelf.search = input.value;
-      const key = input.value.trim().toLowerCase();
-      let hits = 0;
-      root.querySelectorAll(".entry-card").forEach((el, i) => {
-        const r = rows[i];
-        el.hidden =
-          (shelf.theme !== "全部" && Companion.theme(r) !== shelf.theme) ||
-          !(Companion.theme(r) + r.topic + r.guide + r.example)
-            .toLowerCase()
-            .includes(key);
-        if (!el.hidden) hits++;
-      });
-      root.querySelector(".hits").textContent = String(hits);
-      root.querySelector(".nomatch").hidden = hits > 0;
-    };
-    input.oninput();
+  const rows = shelfRows(),
+    due = Companion.due(p, day);
+  const filter = (key, values, current) =>
+    `<div class="r-filter ${key}">${values.map((v) => `<button data-do="${key}" data-id="${safe(v)}" class="chip ${v === current ? "on" : ""}" aria-pressed="${v === current}">${safe(v)}</button>`).join("")}</div>`;
+  if (errors) {
+    body.innerHTML =
+      filter("status", ["待复习", "已掌握"], s.mastered ? "已掌握" : "待复习") +
+      (due && !s.mastered
+        ? `<button class="today-review" data-do="due">今天复习 ${due} 题 <span>开始订正 ›</span></button>`
+        : "") +
+      `<div class="r-list">${rows.map((q, i) => `<button class="entry-card" data-do="chapter" data-id="${i}"><span class="r-copy"><span class="r-meta">${safe(q.subject)} · 错 ${q.times} 次 · ${safe(Companion.progress(q, day))}</span><b>${safe(q.stem)}</b></span><span>›</span></button>`).join("") || '<p class="r-empty">' + (s.mastered ? "订正后，再完成 5 次间隔复习。" : "暂时没有错题，去书院学新知识吧！") + "</p>"}</div>`;
+    return;
   }
-  if (playing && root.querySelector("video.micro"))
-    root.querySelector("video.micro").replaceWith(playing);
-  const movie = root.querySelector("video.micro");
-  if (movie && !playing && shelf.watch.position > 0) {
-    const at = shelf.watch.position;
-    movie.onloadedmetadata = () => {
-      if (at < movie.duration - 0.4) movie.currentTime = at;
-    };
+  const items = Workshop.catalog(Companion, p, Daily.level(p), rows);
+  const topics = [...new Set(items.map((x) => x.theme).filter(Boolean))];
+  body.innerHTML =
+    filter("subject", Companion.subjects, s.subject) +
+    `<div class="r-line">${filter("term", ["上册", "下册"], s.term)}<span class="r-meta">${safe(items[0].edition)}</span></div>
+ <input class="findlesson" type="search" placeholder="搜索课名或知识点" aria-label="搜索课名或知识点" value="${safe(s.search)}">
+ ${topics.length ? filter("theme", ["全部", ...topics], s.theme) : ""}
+ <div class="r-line r-meta"><span>共 <b class="hits"></b> 讲</span><span>本册已学 ${items.filter((r) => r.status === "已学完").length} / ${items.length}</span></div>
+ <div class="r-list">${items.map((r, i) => `<button class="entry-card" data-do="chapter" data-id="${i}"><span class="r-number ${r.status ? "on" : ""}">${r.status === "已学完" ? "✓" : String(i + 1).padStart(2, "0")}</span><span class="r-copy"><b>${safe(r.topic)}</b><span class="r-meta">${r.theme ? safe(r.theme) + " · " : ""}▶ ${r.duration}</span></span><span class="r-label">${r.status || "›"}</span></button>`).join("")}</div>
+ <p class="nomatch r-empty" hidden>换个关键词，或选择其他主题试试。</p>${s.subject === "英语" ? "" : `<a class="source" target="_blank" rel="noopener noreferrer" href="${Companion.platform}">国家中小学智慧教育平台 · 同步课堂 ↗</a>`}`;
+  const input = body.querySelector("input");
+  input.oninput = () => {
+    s.search = input.value;
+    let count = 0;
+    body.querySelectorAll(".entry-card").forEach((el, i) => {
+      const r = items[i];
+      el.hidden =
+        (s.theme !== "全部" && s.theme !== r.theme) ||
+        !(r.theme + r.topic + r.guide + r.example)
+          .toLowerCase()
+          .includes(s.search.trim().toLowerCase());
+      if (!el.hidden) count++;
+    });
+    body.querySelector(".hits").textContent = count;
+    body.querySelector(".nomatch").hidden = !!count;
+  };
+  input.oninput();
+  body
+    .querySelector(".theme .on")
+    ?.scrollIntoView({ inline: "nearest", block: "nearest" });
+  if (s.scroll) window.scrollTo(0, s.scroll);
+}
+function film(body, q) {
+  const s = shelf,
+    w = s.watch,
+    steps = Workshop.sections(q),
+    player = English.related(q);
+  body.innerHTML = `<div class="r-meta">${q.edition} · ${q.subject}${q.term}</div><h2 class="r-title">${safe(q.topic)}</h2>
+ <video class="micro" controls playsinline preload="metadata" aria-label="${safe(q.topic)}讲解" src="clips/${q.clip}.mp4"></video>
+ <div class="r-line"><span class="r-meta" id="seen"></span><button class="r-link" data-do="replay-film">从头看</button><button class="r-link" data-do="speed">1× 倍速</button></div>
+ <div class="r-filter cue">${steps.map((x, i) => `<button class="chip" data-do="seek" data-id="${i}">${x.name} <span>${x.stamp}</span></button>`).join("")}</div>
+ <div class="r-note" id="narration"></div>
+ ${q.subject === "英语" ? `<div class="r-line"><button class="r-link" data-do="model" data-id="1">▶ 例句跟读</button><button class="r-link" data-do="model" data-id="0.75">慢速 0.75×</button>${player ? `<button class="r-link" data-do="follow" data-id="${player.index}">单词跟读 ›</button>` : ""}</div>` : ""}
+ <div class="r-fail" hidden>视频未能加载。<button class="r-link" data-do="reload-film">重新加载</button></div>`;
+  const video = body.querySelector("video"),
+    buttons = body.querySelectorAll(".cue .chip");
+  function update(t) {
+    const i = Workshop.segment(q.clip, t);
+    buttons.forEach((b, k) => b.classList.toggle("on", i === k));
+    body.querySelector("#narration").textContent = steps[i].body;
+    body.querySelector("#seen").textContent = w.watched
+      ? "已看完 ✓"
+      : "已看 " +
+        (w.duration
+          ? Math.min(100, Math.floor((w.seen.size * 25) / w.duration))
+          : 0) +
+        "%";
   }
-  if (movie)
-    movie.ontimeupdate = () => {
-      if (shelf.q !== q || !movie.isConnected) return;
-      if (
-        Companion.tickClip(
-          profile,
-          Daily.level(profile),
-          q,
-          shelf.watch,
-          movie.currentTime,
-          movie.duration,
-        ) &&
-        !shelf.watched
-      ) {
-        shelf.watched = true;
-        const save = root.querySelector('[data-do="save-book"]');
-        if (save) {
-          save.disabled = false;
-          save.textContent = "记录本次学习";
-        }
-      }
-    };
-  if (movie) movie.onplay = () => voice?.pause();
-  if (pick >= 0)
-    root
-      .querySelector(".shelf")
-      .lastElementChild.scrollIntoView({ block: "nearest" });
-  else window.scrollTo(0, 0);
+  update(w.position);
+  // Some static hosts ignore Range requests. A local object URL restores seeking.
+  let target = w.position,
+    playAfterLoad = false,
+    loading = false;
+  function seek() {
+    if (!video.isConnected || !video.readyState || loading) return;
+    if (
+      target > 0 &&
+      !s.blob &&
+      location.protocol !== "file:" &&
+      (!video.seekable.length || !video.seekable.end(0))
+    ) {
+      loading = true;
+      fetch(video.src)
+        .then((res) => {
+          if (!res.ok) throw Error();
+          return res.blob();
+        })
+        .then((data) => {
+          if (!video.isConnected) return;
+          video.src = s.blob = URL.createObjectURL(data);
+          loading = false;
+        })
+        .catch(() => {
+          loading = false;
+          body.querySelector(".r-fail").hidden = false;
+        });
+      return;
+    }
+    video.currentTime = target < video.duration - 0.4 ? target : 0;
+    if (playAfterLoad) video.play().catch(() => {});
+  }
+  video.jump = (second) => {
+    target = second;
+    playAfterLoad = true;
+    seek();
+  };
+  video.onloadedmetadata = () => {
+    if (target || playAfterLoad) seek();
+  };
+  video.onerror = () => (body.querySelector(".r-fail").hidden = false);
+  video.onplay = () => voice?.pause();
+  video.ontimeupdate = () => {
+    if (!video.isConnected || s.watch !== w) return;
+    const was = w.watched;
+    Companion.tickClip(
+      profile,
+      Daily.level(profile),
+      q,
+      w,
+      video.currentTime,
+      video.duration,
+    );
+    update(video.currentTime);
+    if (w.watched && !was) renderAnswer();
+  };
+}
+function renderAnswer() {
+  const s = shelf,
+    { q, pick, note, correct, pos, total, label, ready, last } = s.run.state();
+  const errors = s.mode === "errors",
+    kids = s.mode === "buds",
+    host = root.querySelector(".challenge");
+  const canReturn =
+    errors &&
+    q.clip &&
+    q.profile === Daily.level(profile) &&
+    Companion.list(profile, "books", q.term, q.subject, false).some(
+      (x) => x.clip === q.clip,
+    );
+  host.classList.toggle("buds", !!q.pic);
+  host.innerHTML = `<div class="r-line"><b>${errors ? "再试一次" : kids ? q.topic : "随堂练习"}</b><span class="r-meta">${errors ? Companion.progress(q, Daily.date()) : pos + 1 + " / " + total}</span></div>
+ ${kids || (errors && q.pic) ? `<div class="r-pic">${safe(q.pic)}</div><div class="r-note">${safe(q.guide)}</div>` : ""}
+ <div class="worked">${safe(!errors && !kids ? q.stem.replace(q.topic + " · ", "") : q.stem)}</div>
+ ${Number.isInteger(q.audio) ? `<button class="r-link" data-do="listen" data-id="${q.audio}">▶ 听一听</button>` : ""}
+ ${q.sound ? `<button class="r-link" data-do="wordReplay" data-id="${safe(q.sound)}">▶ 再听单词</button>` : ""}
+ ${q.options.map((o, i) => `<button class="bookopt ${pick < 0 ? "" : i === q.answer ? "right" : i === pick ? "wrong" : ""}" data-do="attempt" data-id="${i}" ${pick < 0 ? "" : "disabled"}><span class="r-letter">${pick >= 0 && i === q.answer ? "✓" : i === pick ? "×" : "ABCD"[i]}</span>${safe(o)}</button>`).join("")}
+ ${
+   pick < 0
+     ? ""
+     : `<div class="explain ${correct ? "good" : ""}" role="status"><b>${safe(note)} · ${safe(q.options[q.answer])}</b>${safe(q.why)}</div>
+ ${correct && last && !ready && !errors ? '<button class="r-main" data-do="back-video">继续看微课 · 看满 90% 即可记录</button>' : `<button class="r-main" data-do="${ready ? "save-book" : "advance"}">${label}</button>`}`
+ }
+ ${canReturn ? '<button class="r-link" data-do="source-clip">回看这节微课 ›</button>' : ""}`;
+}
+function startSession(q) {
+  const s = shelf;
+  s.base = s.q = q;
+  s.run = Workshop.session(Companion, Daily, profile, s.mode, s.subject, q);
+  s.watch = s.run.watch;
+  showShelf();
 }
 function shelfAction(action, id) {
-  const s = shelf;
+  const s = shelf,
+    movie = root.querySelector("video.micro");
   voice?.pause();
   switch (action) {
     case "resume":
-    case "shelf":
+    case "shelf": {
+      const subject = Companion.activeField(profile);
       Object.assign(s, {
+        subject,
         mode: action === "resume" ? "books" : id,
-        term:
-          Companion.bookmark(
-            profile,
-            Daily.level(profile),
-            Companion.activeField(profile),
-          )?.term || "上册",
-        theme: "全部",
-        subject: Companion.activeField(profile),
         search: "",
         mastered: false,
+        theme: "全部",
+        scroll: 0,
         q: null,
-        pick: -1,
+        run: null,
+        watch: null,
+        term:
+          Companion.bookmark(profile, Daily.level(profile), subject)?.term ||
+          "上册",
       });
+      if (s.mode === "buds") return startSession(null);
       if (action === "resume") {
-        const index = Companion.list(
-          profile,
-          "books",
-          s.term,
-          s.subject,
-          false,
-        ).findIndex((q) => q.clip === id);
-        if (index >= 0) return shelfAction("chapter", String(index));
+        const q = shelfRows().find((r) => r.clip === id);
+        if (q) return startSession(q);
       }
       break;
+    }
     case "shelf-back":
-      if (!s.q) return home();
-      s.q = null;
-      s.pick = -1;
+      if (!s.run || s.mode === "buds") return home();
+      s.run = s.q = s.watch = null;
+      if (s.mode === "errors") s.scroll = 0;
       break;
-    case "theme":
     case "term":
     case "subject":
+    case "theme":
+      s.scroll = 0;
       s.search = "";
       if (action !== "theme") s.theme = "全部";
       if (action === "subject") Companion.selectField(profile, id);
@@ -170,31 +260,68 @@ function shelfAction(action, id) {
       break;
     case "status":
       s.mastered = id === "已掌握";
+      s.scroll = 0;
       break;
     case "chapter":
-      s.q = Companion.shuffle(
-        Companion.list(profile, s.mode, s.term, s.subject, s.mastered)[
-          Number(id)
-        ],
-      );
-      s.watch =
-        s.mode === "errors"
-          ? {}
-          : Companion.openClip(profile, Daily.level(profile), s.q);
-      s.watched = !!s.watch.watched;
-      s.pick = -1;
-      break;
+      s.scroll = scrollY;
+      return startSession(shelfRows()[Number(id)]);
+    case "due": {
+      const q = Workshop.dueList(Companion, profile, Daily.date())[0];
+      if (q) return startSession(q);
+      return shelfAction("shelf", "errors");
+    }
+    case "source-clip": {
+      const { term, subject, clip } = s.q;
+      Object.assign(s, {
+        term,
+        subject,
+        mode: "books",
+        theme: "全部",
+        mastered: false,
+        search: "",
+        scroll: 0,
+      });
+      Companion.selectField(profile, subject);
+      return startSession(shelfRows().find((r) => r.clip === clip));
+    }
     case "attempt":
-      if (s.pick !== -1) return;
-      s.pick = Number(id);
-      if (s.mode === "errors")
-        shelf.feedback = Companion.retry(profile, s.q, s.pick, Daily.date());
-      else if (s.pick !== s.q.answer)
-        Companion.miss(profile, s.q, s.q.options[s.pick], Daily.date());
-      break;
-    case "save-book":
-      if (s.pick < 0 || !s.watched) return;
-      return saveCourse("clip-" + s.q.clip, s.q.subject + " · " + s.q.topic);
+      movie?.pause();
+      s.run.answerAt(Number(id));
+      renderAnswer();
+      root.querySelector(".r-main")?.scrollIntoView({ block: "nearest" });
+      return;
+    case "advance":
+      if (s.mode === "errors" && s.run.state().correct)
+        return shelfAction(s.run.state().remaining ? "due" : "shelf-back");
+      s.run.advance();
+      renderAnswer();
+      root.querySelector(".challenge").scrollIntoView({ block: "nearest" });
+      return;
+    case "save-book": {
+      const r = s.run.record();
+      if (r) return saveCourse(r.id, r.course);
+      return;
+    }
+    case "back-video":
+      movie.scrollIntoView({ block: "center" });
+      if (movie.ended) movie.currentTime = 0;
+      movie.play().catch(() => {});
+      return;
+    case "seek":
+    case "replay-film": {
+      movie.jump(action === "seek" ? Workshop.sections(s.q)[Number(id)].at : 0);
+      return;
+    }
+    case "reload-film":
+      return showShelf();
+    case "speed": {
+      const rate = movie.playbackRate;
+      movie.playbackRate =
+        rate === 1 ? 1.25 : rate === 1.25 ? 1.5 : rate === 1.5 ? 0.75 : 1;
+      root.querySelector('[data-do="speed"]').textContent =
+        movie.playbackRate + "× 倍速";
+      return;
+    }
   }
   showShelf();
 }
