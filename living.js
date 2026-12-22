@@ -309,7 +309,24 @@ const Living = (() => {
       x = 1.5 * (p.x + (face[0] - p.cx) * p.s * p.dir),
       y = 1.5 * (p.y + (face[1] - p.cy) * p.s);
     if (eat) {
-      const scale = Math.max(0, Math.min(1, age * 6, (1.94 - age) * 2.05));
+      const scale = p.fruitSize;
+      // Three small bites follow the jaw; crumbs fall away from the contact point.
+      for (const bite of [1.43, 1.74, 2.01]) {
+        const dt = age - bite;
+        if (dt < 0 || dt > 0.28) continue;
+        for (let j = 0; j < 4; j++) {
+          const vx = (j - 1.5) * 54,
+            vy = -105 + (j % 2) * 45;
+          const radius = 3.3 * (1 - dt / 0.28);
+          oval(
+            p.fruit[0] * 1.5 + vx * dt,
+            p.fruit[1] * 1.5 + vy * dt + 520 * dt * dt,
+            radius,
+            radius,
+            j % 2 ? gold : cream,
+          );
+        }
+      }
       if (scale > 0)
         group(
           p.fruit[0] * 1.5,
@@ -320,8 +337,8 @@ const Living = (() => {
             oval(5, -18, 5, 10, "#88c647", cream, 0.68);
             oval(-7, -7, 4, 2, white);
           },
-          scale,
-          scale,
+          scale * (1 + 0.09 * p.jaw),
+          scale * (1 - 0.18 * p.jaw),
         );
     }
     if (pat > 0.02)

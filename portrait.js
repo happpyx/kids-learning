@@ -230,6 +230,167 @@ const Portrait = (() => {
       return "fly";
     return id === "rabbit" ? "hop" : "run";
   }
+  // Each limb has a root, a distal joint and a polygon in the original painting.
+  // Cut lines follow the belly (or the feather line). The rear pair borrows the
+  // visible limb's fur where the original sitting pose hides a paw.
+  const leg = (hip, knee, path) => ({ hip, knee, path });
+  // prettier-ignore
+  const anatomy = {
+evening:[
+ [leg([180,128],[180,153],[162,139,178,120,193,126,197,155,198,175,171,175]),leg([189,129],[188,151],[167,138,183,121,198,129,198,154,203,177,162,178]),[151,148,174,146,199,146,222,142,226,200,146,200]],
+ [leg([171,142],[153,161],[136,192,130,176,146,147,167,131,185,139,174,162,153,190]),leg([202,133],[210,155],[185,139,199,125,214,135,222,155,231,184,203,188,196,165]),[119,173,164,159,192,159,217,147,245,129,285,132,287,200,110,200]],
+ [leg([232,129],[215,154],[206,130,230,114,246,133,238,154,217,175,195,160]),leg([249,150],[277,165],[236,146,255,144,274,156,299,160,315,176,306,182,235,182]),[205,157,245,159,305,151,327,180,258,198,212,197]]
+],
+deer:[
+ [leg([113,136],[117,155],[85,142,103,125,125,130,135,149,153,161,153,177,84,178]),leg([177,131],[173,148],[160,131,177,122,190,135,189,148,208,157,212,177,152,177]),[76,151,145,154,204,145,236,145,238,200,77,200]],
+ [leg([165,125],[140,158],[111,200,128,156,147,116,164,108,183,123,176,143,147,160,131,200]),leg([214,123],[229,158],[201,121,216,112,227,125,235,150,249,200,230,200,219,164,204,146]),[110,145,162,140,190,142,219,134,257,132,270,200,90,200]],
+ [leg([210,121],[172,152],[132,198,153,157,184,136,198,113,220,107,232,125,215,140,180,154,148,200]),leg([281,115],[321,104],[263,106,284,105,327,100,325,118,303,145,294,144,316,113,275,128]),[112,168,171,148,203,133,235,128,276,119,301,104,349,95,330,170,210,197,103,200]]
+],
+tiger:[
+ [leg([121,137],[109,162],[94,134,120,120,139,135,133,165,141,188,91,188]),leg([163,137],[171,168],[137,145,152,119,181,125,199,153,217,199,150,200]),[79,160,127,156,183,159,237,140,263,119,313,123,306,200,73,200]],
+ [leg([147,87],[133,109],[117,134,116,103,132,69,146,64,169,79,161,112,142,138]),leg([201,114],[221,149],[175,112,198,101,221,119,245,135,270,168,258,195,204,200,178,155]),[96,110,132,104,160,109,185,132,243,139,297,139,292,200,111,200]]
+],
+rabbit:[
+ [leg([163,151],[163,175],[133,147,156,133,179,145,179,168,199,183,200,200,130,195]),leg([205,145],[202,170],[190,147,204,133,221,142,225,178,223,198,191,197]),[110,164,178,166,250,160,278,166,277,200,110,200]],
+ [leg([187,158],[180,177],[158,163,186,144,201,160,200,196,147,200]),leg([222,144],[228,162],[197,146,218,138,250,143,251,159,225,166,200,160]),[115,175,175,165,225,166,293,171,300,200,110,200]]
+],
+lion:[
+ [leg([121,136],[100,157],[72,188,80,152,108,118,131,116,142,137,116,162,118,189]),leg([159,137],[176,166],[131,145,139,124,168,121,187,146,214,174,216,200,152,200]),[60,154,116,150,155,162,209,161,245,145,304,155,304,200,62,200]],
+ [leg([120,110],[98,137],[68,168,75,124,96,94,121,93,134,111,111,141,116,169]),leg([186,131],[210,155],[154,138,172,120,200,125,216,138,247,143,257,160,245,181,201,183,166,160]),[62,133,114,127,168,145,200,146,248,127,267,104,319,98,369,108,390,200,49,200]],
+ [leg([148,121],[125,149],[95,171,104,140,143,104,161,109,171,131,147,158,144,173]),leg([298,116],[327,160],[269,115,300,108,318,119,347,150,375,158,387,181,374,200,327,199,299,166]),[78,153,135,144,198,141,229,126,305,128,400,118,400,200,70,200]]
+]
+};
+  // prettier-ignore
+  const feathers={
+ phoenix:[
+ [leg([166,106],[143,126],[121,151,133,121,152,102,167,100,175,113,162,137,149,150]),leg([225,108],[238,126],[214,107,222,99,236,104,249,123,255,149,237,145,221,134])],
+ [leg([186,107],[116,74],[37,0,92,0,149,63,166,92,190,100,192,112,168,121,145,112,94,98,49,67]),leg([231,112],[271,92],[229,99,253,82,329,35,327,102,274,129,237,129])],
+ [leg([228,102],[121,58],[0,0,145,0,193,72,229,90,231,103,177,111,68,108,0,61]),leg([274,101],[338,64],[269,80,292,66,336,0,400,0,400,84,328,121,278,122])]],
+ tiger:[null,null,[leg([188,94],[103,55],[0,0,148,0,194,84,175,103,150,106,95,109,0,68]),leg([301,91],[352,52],[294,86,312,57,346,0,400,0,400,93,311,118])]]
+};
+  function skeleton(id, n) {
+    const wings = feathers[id]?.[n - 1];
+    if (wings)
+      return { parts: wings, cut: wings.map((l) => l.path), wing: true };
+    const legs = anatomy[id]?.[n - 1];
+    if (legs) return { parts: legs.slice(0, 2), cut: [legs[2]], wing: false };
+  }
+  // Joint angles are integrated from the root outward, in camera coordinates.
+  // Opposite diagonal paws support the body while the other two recover.
+  // Paw contacts in the relaxed pose, hind then fore.
+  // prettier-ignore
+  const soles={
+    deer:[[141,171,199,171],[120,196,240,197],[144,196,300,143]],
+    evening:[[185,171,187,171],[141,186,216,181],[214,169,300,175]],
+    tiger:[[114,184,182,194],[128,130,239,189]],
+    lion:[[96,181,181,195],[92,162,229,177],[109,162,361,193]],
+    rabbit:[[176,191,212,191],[174,197,245,153]]
+  };
+  function articulate(id, n, p, action) {
+    const rig = skeleton(id, n);
+    if (!rig || !p.drive || (action === "evolve" && !rig.wing)) return [];
+    const weight = Math.min(1, p.drive * 1.55);
+    const { sin, cos, PI } = Math;
+    if (rig.wing)
+      return rig.parts.map((part, i) => {
+        const side = i ? 1 : -1,
+          a = p.stride,
+          down = 0.5 + 0.5 * sin(a);
+        const sweep = n === 1 ? 1.63 : 1.14;
+        return {
+          part,
+          channel: i + 2,
+          angle: side * (n === 1 ? down - 1 : down - 0.19) * sweep * weight,
+          bend: side * weight * (0.42 * sin(a - 0.98) - 0.15),
+          pitch: weight * (0.32 + 0.46 * cos(a)),
+          scale: 1,
+          dx: 0,
+          dy: 0,
+          back: true,
+          weight,
+        };
+      });
+    return [0, 1, 2, 3].map((i) => {
+      const front = i % 2,
+        back = i < 2,
+        part = rig.parts[front];
+      const [x, y] = part.hip,
+        [kx, ky] = part.knee;
+      const phase =
+        p.stride +
+        PI * (front + Number(back)) +
+        (id === "rabbit" && back ? -0.78 * PI : 0);
+      const recover = Math.max(0, sin(phase));
+      // Solve the two link chain towards a ground contact. During support
+      // the sole travels backwards; the returning paw curls under the chest.
+      const [ax, ay] = soles[id][n - 1].slice(front * 2);
+      const upper = Math.hypot(kx - x, ky - y),
+        lower = Math.hypot(ax - kx, ay - ky);
+      const length = upper + lower;
+      const step = Math.min(31, length * 0.52);
+      const targetX = -step * cos(phase);
+      // The wingless sky deer gallops in flight, without reaching for the floor.
+      const contact = p.air
+        ? length * 0.85
+        : p.cy + (p.ground - p.y) / p.s - y - (back ? 6 : 1);
+      const targetY =
+        Math.min(length * 1.02, contact) - recover * 0.33 * length;
+      const reach = Math.hypot(targetX, targetY);
+      const scale = Math.min(1.19, Math.max(0.85, reach / (length * 0.97)));
+      const flex = Math.acos(
+        Math.max(
+          -1,
+          Math.min(
+            1,
+            ((reach * reach) / (scale * scale) -
+              upper * upper -
+              lower * lower) /
+              (2 * upper * lower),
+          ),
+        ),
+      );
+      const elbow = (front ? -1 : 1) * Math.min(1.45, flex);
+      const initial = Math.atan2(ky - y, kx - x);
+      const offset = Math.atan2(lower * sin(elbow), upper + lower * cos(elbow));
+      const angle = Math.atan2(targetY, targetX) - offset - initial;
+      const bend = elbow + initial - Math.atan2(ay - ky, ax - kx);
+      let dx = (back ? (front ? 14 : -10) : 0) + (front ? 4 : -2);
+      if (id === "evening" && n === 1 && !front) dx -= 46;
+      if (id === "lion" && n === 3 && front) dx -= 23;
+      if (id === "tiger" && n === 2 && front) dx += 15;
+      if (id === "tiger" && n === 1 && front) dx += 25;
+      if (id === "lion" && n === 1 && front) dx += 26;
+      if (id === "deer" && n === 2 && front && back) dx -= 8;
+      return {
+        part,
+        channel: front + 2,
+        back,
+        weight,
+        angle: weight * angle,
+        bend: bend * weight,
+        pitch: weight * (back ? -0.21 : 0.14) * sin(phase),
+        scale: 1 + (scale - 1) * weight,
+        dx: dx * weight,
+        dy: (back ? -2 : 0) * weight,
+      };
+    });
+  }
+
+  function paintChannels(id, n, paths) {
+    const full = coverage(paths),
+      rig = skeleton(id, n);
+    const pixels = new Uint8Array(full.length * 4);
+    const parts = rig
+      ? [coverage(rig.cut), ...rig.parts.map((l) => coverage([l.path]))]
+      : [];
+    for (let i = 0; i < full.length; i++) {
+      if (!full[i]) continue;
+      pixels[i * 4] = 255;
+      for (let c = 0; c < parts.length; c++)
+        pixels[i * 4 + 1 + c] = parts[c][i];
+    }
+    return pixels;
+  }
   function motion(id, stage, t, action, age) {
     const key = id + stage,
       paths = contours[id][stage - 1];
@@ -255,12 +416,14 @@ const Portrait = (() => {
     const base = Math.min(1.18, 169 / h, 305 / w),
       floor = air ? 98 + (h * base) / 2 : 184;
     const { sin, cos, PI } = Math;
-    let ground = floor,
+    let heading = 1,
+      jaw = 0,
+      fruitSize = 0,
+      ground = floor,
       s = base,
       x = 200,
       y = floor - (h * s) / 2,
       roll = 0,
-      dir = 1,
       stride = 0,
       drive = 0,
       bite = 0,
@@ -270,12 +433,14 @@ const Portrait = (() => {
         a = 2 * PI * u;
       drive = ease(0, 0.16, u) * (1 - ease(0.84, 1, u));
       const depth = 0.5 - 0.5 * cos(a);
-      s *= 1 - drive * (0.38 + 0.17 * depth);
+      s *= 1 - drive * (0.3 + 0.105 * depth);
       ground -= drive * depth * 41;
-      x += sin(a) * Math.min(116, 194 - w * s * 0.49);
-      const heading = cos(PI * (ease(0.2, 0.3, u) - ease(0.7, 0.8, u)));
-      dir = (heading < 0 ? -1 : 1) * (0.72 + 0.28 * Math.abs(heading));
-      stride = a * (swim ? 4 : flying ? 7 : id === "rabbit" ? 8 : 11);
+      x += sin(a) * Math.min(111, 205 - w * s * 0.47);
+      heading = cos(PI * (ease(0.18, 0.32, u) - ease(0.68, 0.82, u)));
+
+      // Use distance travelled so the feet slow into both turns.
+      const distance = u < 0.25 ? sin(a) : u < 0.75 ? 2 - sin(a) : 4 + sin(a);
+      stride = air ? a * (swim ? 5 : 9) : PI * (distance * 3.2 + u * 1.2);
       const jump = 1 - Math.pow(2 * ((stride / (2 * PI)) % 1) - 1, 2);
       y = air
         ? 100 - drive * ((swim ? 28 : 38) * sin(a * 2 - 0.75) + 5 * sin(stride))
@@ -283,8 +448,8 @@ const Portrait = (() => {
           (h * s) / 2 -
           drive *
             (depth * 41 +
-              jump * (id === "rabbit" ? 36 : id === "tiger" ? 24 : 15));
-      roll = drive * (air ? -0.18 * cos(a * 2 - 0.75) : 0.12 * sin(stride));
+              (id === "rabbit" ? jump * 32 : 5 * Math.abs(cos(stride))));
+      roll = drive * (air ? -0.18 * cos(a * 2 - 0.75) : 0.044 * sin(stride));
     } else if (action === "feed" && age < 3.2) {
       const near = ease(0.32, 1.3, age) - ease(2.16, 3.2, age);
       const size = base * 0.72;
@@ -295,17 +460,27 @@ const Portrait = (() => {
       ];
       x += (dest - 200) * near - 23 * Math.sin(PI * ease(0, 0.68, age));
       s *= 1 - 0.28 * near;
-      stride = 6 * PI * near;
-      drive = sin(PI * near);
+      heading = cos(PI * (ease(2.1, 2.51, age) - ease(2.87, 3.2, age)));
+      stride = PI * (air ? 5 : 3.5) * (age < 2.16 ? near : 2 - near);
+      jaw =
+        (ease(1.14, 1.36, age) - ease(1.94, 2.14, age)) *
+        (0.5 + 0.5 * cos((age - 1.33) * 20));
+      drive = near > 0 && near < 1 ? sin(PI * near) : 0;
+      fruitSize =
+        ease(0, 0.22, age) -
+        0.34 * ease(1.36, 1.51, age) -
+        0.36 * ease(1.66, 1.82, age) -
+        0.3 * ease(1.93, 2.08, age);
+
       bite =
         (ease(1.22, 1.43, age) - ease(1.96, 2.18, age)) *
         (0.82 + 0.18 * cos((age - 1.45) * 20));
       y =
         floor -
         (h * s) / 2 -
-        drive * (air ? 31 : 16) * Math.abs(sin(stride * 0.5)) +
+        drive * (air ? 21 : 7) * Math.abs(sin(stride * 0.5)) +
         9 * bite;
-      roll = 0.055 * bite + 0.09 * drive * sin(stride);
+      roll = 0.012 * bite + 0.09 * drive * sin(stride);
     } else if (action === "evolve" && age < 4) {
       const lift = ease(0.32, 1.55, age) - ease(2.63, 3.9, age);
       const gather = ease(0.8, 1.96, age) - ease(2, 3.28, age);
@@ -318,6 +493,9 @@ const Portrait = (() => {
       roll = lift * (0.11 * sin(stride * 0.65) + 0.18 * sin((age - 2) * 3));
     }
     return {
+      heading,
+      jaw,
+      fruitSize: Math.max(0, fruitSize),
       ground,
       radius: w * s * 0.43,
       x,
@@ -325,7 +503,7 @@ const Portrait = (() => {
       cx,
       cy,
       s,
-      dir,
+      dir: heading < 0 ? -1 : 1,
       roll,
       drive,
       stride,
@@ -366,6 +544,69 @@ const Portrait = (() => {
       [pair.target, f, 1],
     ].filter(([, opacity]) => opacity > 0);
   }
+  // Canvas fallback uses the same cut lines, hinge locations and gait clock.
+  // The effects canvas composites behind existing particles, nearest limb first.
+  function paintFallback(ctx, image, id, n, p, action, alpha) {
+    const rig = skeleton(id, n),
+      parts = articulate(id, n, p, action),
+      weight = parts[0]?.weight || 0;
+    const path = (points) => {
+      ctx.moveTo(points[0], points[1]);
+      for (let i = 2; i < points.length; i += 2)
+        ctx.lineTo(points[i], points[i + 1]);
+      ctx.closePath();
+    };
+    const paint = () => {
+      ctx.beginPath();
+      p.paths.forEach(path);
+      ctx.clip();
+      ctx.drawImage(image, 0, 0, 400, 200);
+    };
+    function limb(segment) {
+      const { part, angle, bend, pitch, scale, dx, dy } = segment;
+      const [x, y] = part.hip,
+        [kx, ky] = part.knee;
+      const axis = Math.atan2(ky - y, kx - x);
+      for (const distal of [false, true]) {
+        ctx.save();
+        ctx.globalAlpha = alpha * weight;
+        ctx.translate(x + dx, y + dy);
+        ctx.rotate(angle);
+        ctx.scale(scale, scale * Math.cos(pitch));
+        ctx.translate(kx - x, ky - y);
+        if (distal) ctx.rotate(bend);
+        ctx.rotate(axis);
+        ctx.beginPath();
+        ctx.rect(distal ? -4 : -400, -400, 404, 800);
+        ctx.clip();
+        ctx.rotate(-axis);
+        ctx.translate(-kx, -ky);
+        ctx.beginPath();
+        path(part.path);
+        ctx.clip();
+        paint();
+        ctx.restore();
+      }
+    }
+    for (const part of parts) if (!part.back) limb(part);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    if (weight) {
+      ctx.beginPath();
+      ctx.rect(0, 0, 400, 200);
+      rig.cut.forEach(path);
+      ctx.clip("evenodd");
+    }
+    paint();
+    ctx.restore();
+    if (weight && weight < 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha * (1 - weight);
+      paint();
+      ctx.restore();
+    }
+    for (const part of parts) if (part.back) limb(part);
+  }
   function fallback(
     ctx,
     width,
@@ -385,18 +626,9 @@ const Portrait = (() => {
       ctx.scale(width / 400, height / 200);
       ctx.translate(p.x, p.y);
       ctx.rotate(p.roll);
-      ctx.scale(p.dir * p.s, p.s);
+      ctx.scale(p.dir * p.s * (0.73 + 0.27 * Math.abs(p.heading)), p.s);
       ctx.translate(-p.cx, -p.cy);
-      ctx.beginPath();
-      for (const path of p.paths) {
-        ctx.moveTo(path[0], path[1]);
-        for (let i = 2; i < path.length; i += 2)
-          ctx.lineTo(path[i], path[i + 1]);
-        ctx.closePath();
-      }
-      ctx.clip();
-      ctx.globalAlpha = alpha;
-      ctx.drawImage(frames[n - 1], 0, 0, 400, 200);
+      paintFallback(ctx, frames[n - 1], id, n, p, action, alpha);
       ctx.restore();
     }
   }
@@ -405,8 +637,11 @@ const Portrait = (() => {
   const vertex = `
 attribute vec2 uv;
 varying vec2 tex;
+varying mediump float lateral;
 uniform mediump vec4 shade;
 uniform vec4 origin,travel,gait;
+uniform mediump vec4 piece;
+uniform vec4 sockets,rotation,windowUV;
 uniform vec4 head,chest,eye1,eye2,bone1,bone2,pose,move,flex;
 uniform vec3 mouth,limbs;
 float volume(vec2 p,vec4 b){
@@ -430,13 +665,14 @@ vec3 joint(vec3 p,vec2 pivot,vec3 a){
  return turn(p-q,a)-(p-q);
 }
 void main(){
- tex=uv;
+ tex=uv; lateral=0.;
  if(shade.w>0.){
  vec2 screen=shade.xy+(uv-.5)*vec2(shade.z*2.,shade.z*.3);
  gl_Position=vec4(screen/vec2(200.,-100.)+vec2(-1.,1.),.9,1.);
  return;
  }
- vec2 p=uv*vec2(400.,200.);
+ tex=windowUV.xy+uv*windowUV.zw;
+ vec2 p=tex*vec2(400.,200.);
  float h=volume(p,head),b=volume(p,chest);
  float l=bone(p,bone1,limbs.x),r=bone(p,bone2,limbs.y);
  float body=max(h,max(b,max(l,r)));
@@ -452,25 +688,45 @@ void main(){
  d.z+=move.z*body;
  // Blink each eye about its own lid line; leave catchlights intact at rest.
  d.y-=pose.w*((p.y-eye1.y)*volume(p,eye1)+(p.y-eye2.y)*volume(p,eye2));
- d.y+=mouth.z*volume(p,vec4(mouth.xy,12.,8.));
+ float jaw=smoothstep(-3.,5.,p.y-mouth.y);
+ d.y+=mouth.z*(jaw-.23)*volume(p,vec4(mouth.xy,17.,13.));
+ d.x-=mouth.z*.22*jaw*volume(p,vec4(mouth.xy,16.,10.));
  vec3 rest=vec3((p-vec2(200.,100.))*(1.-depth/620.),depth);
- // Alternating fore and hind steps, with a flexed knee on the return stroke.
- float leg=smoothstep(chest.y-.13*chest.w,chest.y+chest.w,p.y);
- float front=smoothstep(-.26,.26,(p.x-chest.x)/chest.z);
- float swing=gait.x*(2.*front-1.);
- d+=leg*joint(q,chest.xy,vec3(gait.y*.32,0.,swing*.34));
- d.y-=leg*max(0.,gait.y*(2.*front-1.))*10.;
+ // The lower jaw hinges under the muzzle. The throat follows the swallow.
+ d.y+=gait.z*h+gait.w*volume(p,vec4(chest.x,chest.y-9.,25.,26.));
  vec3 world=rest+d;
+ if(piece.x>1.){
+   vec2 span=sockets.zw-sockets.xy;
+   float distal=smoothstep(.68,1.23,dot(p-sockets.xy,span)/dot(span,span));
+   vec3 limb=vec3(p-sockets.xy,0.);
+   limb+=joint(limb,span,vec3(0.,0.,rotation.y))*distal;
+   limb=turn(limb,vec3(rotation.z,0.,rotation.x))*rotation.w;
+   vec2 root=sockets.xy+gait.xy-vec2(200.,100.);
+   world=vec3(root+limb.xy,limb.z);
+ }
  float distanceScale=1.-world.z/620.;
  vec2 rel=world.xy-(origin.xy-vec2(200.,100.))*distanceScale;
+ // Bank around the chest. Head and chest lead the trailing tail in depth.
+ float yaw=travel.w;
+ float face=piece.x>1.?0.:h;
+ float middle=eye2.x<0.?eye1.x+eye1.z*1.15:(eye1.x+eye2.x)*.5;
+ float axis=mix(chest.x,middle,face);
+ rel.x-=yaw*(axis-origin.x)*distanceScale;
+ rel.x-=yaw*face*(mouth.x-middle)*volume(p,vec4(mouth.xy,18.,12.))*.48;
+ lateral=rel.x;
+ float depthShift=rel.x*yaw*.54;
+ rel.x*=1.-yaw*(.43-.37*face);
+ world.z+=depthShift;
+ distanceScale=1.-world.z/620.;
  float c=cos(travel.z),s=sin(travel.z);
  world.xy=(origin.zw-vec2(200.,100.))*distanceScale+mat2(c,s,-s,c)*(rel*travel.xy);
  gl_Position=vec4(world.xy/vec2(200.,-100.),-world.z/620.,distanceScale);
 }`;
   const fragment = `precision mediump float;
 varying vec2 tex;
+varying mediump float lateral;
 uniform sampler2D art,matte;
-uniform vec4 reveal,shade;
+uniform vec4 reveal,shade,piece;
 void main(){
  if(shade.w>0.){
  float v=shade.w*(1.-smoothstep(.05,.5,length(tex-.5)));
@@ -478,11 +734,13 @@ void main(){
  return;
  }
  vec2 px=vec2(.00125,.0025);
- float a=texture2D(matte,tex).r*.4;
- a+=.15*(texture2D(matte,tex+px).r+texture2D(matte,tex-px).r+
- texture2D(matte,tex+vec2(px.x,-px.y)).r+texture2D(matte,tex+vec2(-px.x,px.y)).r);
+ vec4 m=texture2D(matte,tex)*.4+.15*(texture2D(matte,tex+px)+texture2D(matte,tex-px)+
+ texture2D(matte,tex+vec2(px.x,-px.y))+texture2D(matte,tex+vec2(-px.x,px.y)));
+ float a=piece.x>1.?(piece.x>2.5?m.a:m.b)*piece.y:m.r-m.g*piece.y;
+ // Both sides meet at the sagittal plane during the bank.
+ if(piece.w<1.)a*=1.-smoothstep(-5.,5.,lateral-piece.w*240.);
  if(a<.01) discard;
- vec3 col=texture2D(art,tex).rgb;
+ vec3 col=texture2D(art,tex).rgb*piece.z;
  if(reveal.y!=0.){
  float r=length((tex-reveal.zw)*vec2(1.8,1.))+.035*sin(38.*tex.y+12.*tex.x);
  float wave=(reveal.y>0.?reveal.x:1.-reveal.x)*1.55-.32;
@@ -527,6 +785,14 @@ void main(){
           j = i + cols + 1;
         if (x < cols && y < rows) indices.push(i, i + 1, j, j, i + 1, j + 1);
       }
+    const fullCount = indices.length;
+    // Reduced grid for each cropped limb. All passes share the same buffers.
+    for (let y = 0; y < rows; y += 4)
+      for (let x = 0; x < cols; x += 4) {
+        const i = y * (cols + 1) + x,
+          j = i + 4 * (cols + 1);
+        indices.push(i, i + 4, j, j, i + 4, j + 4);
+      }
     const buffers = [gl.createBuffer(), gl.createBuffer()];
     gl.bindBuffer(gl.ARRAY_BUFFER, buffers[0]);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
@@ -545,7 +811,7 @@ void main(){
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.uniform1i(gl.getUniformLocation(program, "matte"), 1);
     const uni = {};
-    for (const key of "shade origin travel gait reveal head chest eye1 eye2 bone1 bone2 pose move flex mouth limbs".split(
+    for (const key of "shade piece windowUV rotation sockets origin travel gait reveal head chest eye1 eye2 bone1 bone2 pose move flex mouth limbs".split(
       " ",
     ))
       uni[key] = gl.getUniformLocation(program, key);
@@ -579,14 +845,8 @@ void main(){
     function layer(img, id, stage, t, action, age, alpha, sign) {
       const p = motion(id, stage, t, action, age);
       set("origin", [p.cx, p.cy, p.x, p.y]);
-      set("travel", [p.s * p.dir, p.s, p.roll, 0]);
-      const running = p.air || action === "evolve" ? 0 : p.drive;
-      set("gait", [
-        Math.sin(p.stride) * running,
-        Math.cos(p.stride) * running,
-        0,
-        0,
-      ]);
+      const segments = articulate(id, stage, p, action);
+      const weight = segments[0]?.weight || 0;
       set("reveal", [alpha, sign, p.cx / 400, p.cy / 200]);
       gl.activeTexture(gl.TEXTURE1);
       if (!textures.has(p.paths)) {
@@ -599,13 +859,13 @@ void main(){
         gl.texImage2D(
           gl.TEXTURE_2D,
           0,
-          gl.LUMINANCE,
+          gl.RGBA,
           800,
           400,
           0,
-          gl.LUMINANCE,
+          gl.RGBA,
           gl.UNSIGNED_BYTE,
-          coverage(p.paths),
+          paintChannels(id, stage, p.paths),
         );
       } else gl.bindTexture(gl.TEXTURE_2D, textures.get(p.paths));
       gl.activeTexture(gl.TEXTURE0);
@@ -636,14 +896,16 @@ void main(){
         lion: [4, 0.104, 0.2, 0.14],
       }[id];
       const flap = id === "phoenix" || (id === "tiger" && stage === 3);
-      const nod = feed * (0.7 + 0.3 * sin(phase * 2)) + pat * 0.72;
+      const sniff = action === "feed" ? sin(PI * ease(0.04, 0.38, age)) : 0;
+      const nod = feed + pat * 0.72 - 0.62 * sniff;
       const blink = Math.max(0, 1 - Math.abs((t % 3.95) - 2) * 9);
       const hop = power * (0.5 - 0.5 * cos(phase));
       const tip =
-        p.drive * Math.sin(p.stride) * (flap ? 1.75 : 1.15) +
-        (1 - p.drive) * wave +
-        flutter * 0.18 +
-        pat * 0.52;
+        (1 - weight * (flap ? 1 : 0.6)) *
+        (p.drive * Math.sin(p.stride) * (flap ? 1.75 : 1.15) +
+          (1 - p.drive) * wave +
+          flutter * 0.18 +
+          pat * 0.52);
       const eye = (x = -50, y = -50, r = 1) => [x, y, r * 1.56, r * 1.47];
       art(img);
       set("head", head);
@@ -653,22 +915,25 @@ void main(){
       set("bone1", left.slice(0, 4));
       set("bone2", right.slice(0, 4));
       gl.uniform3f(uni.limbs, left[4], right[4], head[3] * 0.43);
-      gl.uniform3f(uni.mouth, ...mouth, 2.4 * feed * sin(phase * 2));
+      gl.uniform3f(uni.mouth, ...mouth, (4.5 + head[3] * 0.063) * p.jaw);
       set("pose", [
-        -0.024 * breath - 0.14 * nod + 0.05 * wave,
-        0.035 * flutter + 0.12 * wave,
-        0.015 * flutter + roll * wave + 0.076 * pat + 0.036 * feed,
-        Math.max(0.65 * blink, 0.52 * pat),
+        -0.024 * breath - 0.21 * nod + 0.05 * wave,
+        0.035 * flutter +
+          0.12 * wave +
+          0.16 * p.heading * (1 - Math.abs(p.heading)) -
+          0.07 * feed,
+        0.015 * flutter + roll * wave + 0.076 * pat + 0.056 * feed,
+        Math.max(0.65 * blink, 0.52 * pat, feed * 0.45 * (1 - p.jaw)),
       ]);
       set("move", [
         power * sin(phase * 0.5) * (id === "turtle" ? 8 : 3),
-        1.45 * breath - amplitude * hop + 2 * nod,
+        1.45 * breath - amplitude * hop * (1 - weight) + 2 * nod,
         2 * breath + power * (id === "tiger" ? 24 : 9) + pat * 9,
-        1.45 * breath,
+        1.45 * breath + 7 * feed,
       ]);
       set("flex", [
         flap ? tip * 0.56 : tip * 0.15,
-        first * tip,
+        first * tip + (id === "evening" && stage === 1 ? 0.32 * weight : 0),
         flap ? tip * 0.56 : -tip * 0.12,
         second * (flap ? tip : tip + 0.19 * cos(t * 3)),
       ]);
@@ -679,10 +944,59 @@ void main(){
         alpha * (p.air ? 0.14 : 0.38) * (1 - p.drive * 0.5),
       ]);
       gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+      gl.drawElements(
+        gl.TRIANGLES,
+        indices.length - fullCount,
+        gl.UNSIGNED_SHORT,
+        fullCount * 2,
+      );
       set("shade", [0, 0, 0, 0]);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+      const yaw = 1 - Math.abs(p.heading);
+      const swallow =
+        action === "feed" ? Math.sin(PI * ease(1.92, 2.22, age)) * 4 : 0;
+      const pass = (seg, cutPlane) => {
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        if (!seg) {
+          set("piece", [0, weight, 1, cutPlane]);
+          set("windowUV", [0, 0, 1, 1]);
+          set("gait", [0, 0, -4 * feed - 2 * p.jaw, swallow]);
+          gl.drawElements(gl.TRIANGLES, fullCount, gl.UNSIGNED_SHORT, 0);
+          return;
+        }
+        const { part, channel, back, angle, bend, pitch, scale, dx, dy } = seg;
+        if (!part.box) {
+          const xs = part.path.filter((_, i) => i % 2 === 0),
+            ys = part.path.filter((_, i) => i % 2);
+          const left = Math.min(...xs) - 2,
+            top = Math.min(...ys) - 2;
+          part.box = [
+            left / 400,
+            top / 200,
+            (Math.max(...xs) - left + 2) / 400,
+            (Math.max(...ys) - top + 2) / 200,
+          ];
+        }
+        set("windowUV", part.box);
+        set("piece", [channel, weight, back && !flap ? 0.77 : 1, cutPlane]);
+        set("sockets", [...part.hip, ...part.knee]);
+        set("rotation", [angle, bend, pitch, scale]);
+        set("gait", [dx, dy, 0, 0]);
+        gl.drawElements(
+          gl.TRIANGLES,
+          indices.length - fullCount,
+          gl.UNSIGNED_SHORT,
+          fullCount * 2,
+        );
+      };
+      const view = (direction, cutPlane) => {
+        set("travel", [p.s * direction, p.s, p.roll, yaw]);
+        for (const seg of segments) if (seg.back) pass(seg, cutPlane);
+        pass(null, cutPlane);
+        for (const seg of segments) if (!seg.back) pass(seg, cutPlane);
+      };
+      const side = Math.min(1, Math.max(-1, p.heading * 2.3));
+      if (side > -1) view(1, side);
+      if (side < 1) view(-1, -side);
     }
     return {
       draw,
@@ -693,6 +1007,6 @@ void main(){
       },
     };
   }
-  return { create, poses, motion, fallback, layers, route };
+  return { create, poses, motion, fallback, layers, route, articulate };
 })();
 if (typeof module !== "undefined") module.exports = Portrait;
