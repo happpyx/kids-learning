@@ -175,8 +175,15 @@ function icon(id) {
 let tab = "daily",
   notice = "";
 function sprite(b, r) {
+  const burst = r.special
+    ? Array.from(
+        { length: b.form.stage + 2 },
+        (_, i) => `<span class="mote m${i} beat${r.beat}">${b.mark}</span>`,
+      ).join("")
+    : "";
   return `<span class="whisper ${r.action ? "talking" : ""}" aria-live="polite">${r.text}</span>
-  <span class="sprite ${b.id} beat${r.beat}" aria-hidden="true">
+  ${burst}<span class="sprite ${b.id} beat${r.beat} phase${b.form.stage} ${r.special ? "perform" : ""}" aria-hidden="true">
+    <span class="crest">${b.form.stage === 3 ? "♛" : b.form.stage === 2 ? "✦" : ""}</span>
     <span class="ear left"></span><span class="ear right"></span>
     <span class="face"><span class="eyes"></span><span class="nose"></span></span>
     <span class="paw left"></span><span class="paw right"></span>
@@ -184,10 +191,11 @@ function sprite(b, r) {
   ${r.action ? `<span class="spark beat${r.beat}">${r.action === "feed" ? "🍎" : r.action === "play" ? "⚽" : r.action === "pat" ? "♥" : b.symbol}</span>` : ""}`;
 }
 function scenery(b, art, alt, study) {
-  const image = b.id === "evening" ? art : b.id;
+  const original = b.id === "evening" && b.form.stage === 1;
+  const image = original ? art : b.form.image;
   const r = Companion.response(b, "");
-  return `<section class="land habitat ${study ? "academy" : tab === "pet" ? "companion" : "mission"}">
- <button class="greet" data-do="pat" aria-label="摸摸${b.name}"><img class="vista" alt="${b.id === "evening" ? alt : b.alt}" src="art/${image}.jpg"><span class="actor">${sprite(b, r)}</span></button>
+  return `<section data-stage="${b.form.stage}" class="land habitat ${study ? "academy" : tab === "pet" ? "companion" : "mission"}">
+ <button class="greet" data-do="pat" aria-label="摸摸${b.name}"><img class="vista" alt="${original ? alt : b.name + " · " + b.form.name}" src="art/${image}.jpg"><span class="actor">${sprite(b, r)}</span></button>
  <button class="star" data-do="star" aria-label="摘一颗星星" hidden>★</button>
  </section>`;
 }
@@ -201,7 +209,7 @@ function interact(action, sceneTap = false) {
     stage.reaction.stars < 3
   )
     return;
-  const b = Companion.look(profile),
+  const b = stage.buddy,
     star = stage.querySelector(".star");
   const r = (stage.reaction = Companion.response(b, action, stage.reaction));
   stage.querySelector(".actor").innerHTML = sprite(b, r);
@@ -213,7 +221,7 @@ function interact(action, sceneTap = false) {
 }
 function deck(m) {
   const p = m.pet,
-    buddy = Companion.look(profile);
+    buddy = m.buddy;
   document.body.style.cssText = buddy.style;
   const study = tab === "study";
   const school = study && Companion.academy(m);
@@ -236,7 +244,9 @@ function deck(m) {
     return `<div class="expanse">${scene}<section class="contents">
   <div class="headline"><h2>${buddy.name} <span>${buddy.kind}</span></h2><b>Lv.${p.level} · ${p.mood}</b></div>
   <div class="growth"><progress max="30" value="${p.xp}" aria-label="成长值"></progress><small>${p.xp} / 30</small></div>
-  <div class="friends"><button class="touch" data-do="pat">摸摸头</button><button class="touch" data-do="start">✦ 摘星星</button></div>
+  <div class="evo-line"><b>${buddy.form.name}</b><button data-do="forms">进化图鉴 ›</button></div>
+  <small class="evo-goal">${buddy.goal}</small>
+  <div class="friends"><button class="touch" data-do="signature">${buddy.form.move}</button><button class="touch" data-do="pat">摸摸头</button><button class="touch" data-do="start">✦ 摘星星</button></div>
   ${Companion.bound(profile) ? `<p class="guide">已认领 · ${buddy.name} 是你的专属灵宠。家长可在家长中心更换。</p>` : `<button class="adoption" data-do="adopt" data-id="${buddy.id}">认领${buddy.name} · ${buddy.kind}</button><small>点下方画像预览主题。每人限选一只，认领后仅家长可更换。</small><div class="pet-pick">${Companion.pets.map((b) => `<button class="pet-item ${b.id === buddy.id ? "chosen" : ""}" aria-pressed="${b.id === buddy.id}" data-do="preview" data-id="${b.id}"><img class="portrait" alt="" src="art/${b.id}.jpg">${b.name}<small>${b.kind}</small></button>`).join("")}</div>`}
   <div class="nest">
     <p aria-live="polite">${notice || "喂过 " + p.feeds + " 次灵果，陪玩 " + p.plays + " 次"}</p>
@@ -283,6 +293,7 @@ async function home() {
     const data = await storage();
     if (ticket !== reading) return;
     const m = Daily.summary(day, profile, data.reverse(), tab);
+    m.buddy = Companion.evolve(Companion.look(profile), m.pet);
     records = m.records;
     root.innerHTML = `
  <div class="world world-${tab}"><header class="skyline"><b>${icon("logo")}山海成长记</b><button data-do="parent">家长中心</button><button class="coin" data-do="tab" data-id="pet">✦ ${Math.max(0, m.pet.balance)} 积分</button></header>
@@ -292,6 +303,7 @@ async function home() {
  ${deck(m)}
  <footer>照片和记录仅保存在本机，清除数据后将丢失</footer>
  <div class="dock">${m.menus.map((t) => `<button data-do="tab" data-id="${t.id}" aria-pressed="${tab === t.id}">${icon(t.id)}${t.name}</button>`).join("")}</div></div>`;
+    root.querySelector(".habitat").buddy = m.buddy;
   } catch (err) {
     console.error(err);
     root.textContent = "无法读取记录，请允许浏览器使用本地存储并刷新。";
@@ -476,6 +488,16 @@ document.addEventListener("click", async (e) => {
       day = Daily.date();
       window.scrollTo(0, 0);
       break;
+    case "forms": {
+      const b = root.querySelector(".habitat").buddy;
+      popup(
+        b.name + "的进化图鉴",
+        `<section class="evo-book">${b.forms.map((f) => `<article class="evo-card ${b.form === f ? "now" : ""}"><img src="art/${f.image}.jpg" alt="${f.name}"><div><b>Lv.${f.level} · ${f.name}</b><small>${b.form === f ? "当前形态" : f.unlocked ? "已解锁" : "未解锁"} · ${f.move}</small></div></article>`).join("")}<p>${b.goal}</p></section>`,
+      );
+      sheet.scrollTop = 0;
+      return;
+    }
+    case "signature":
     case "start":
     case "star":
     case "pat":
@@ -519,12 +541,13 @@ document.addEventListener("click", async (e) => {
       if (!Companion.bound(profile)) return;
       busy = true;
       try {
+        const before = root.querySelector(".habitat").buddy.form.stage;
         await storage({ care: id });
-        notice = Daily.care
-          .find((a) => a.id === id)
-          .message.replace("小九", Companion.pet(profile).name);
+        notice = "";
         await home();
-        interact(id);
+        const evolved =
+          root.querySelector(".habitat")?.buddy.form.stage > before;
+        interact(evolved ? "evolve" : id);
         root.querySelector(".habitat")?.scrollIntoView({ block: "nearest" });
         return;
       } catch (err) {
