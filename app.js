@@ -216,7 +216,7 @@ let bookState = {},
   dayModel;
 function showBook(m, action, id) {
   const b = (bookState = Daily.taskBook(m, bookState, action, id));
-  return `<div class="book-tabs" aria-label="任务筛选">${b.tabs.map((t) => `<button data-do="filterBook" data-id="${t.key}" aria-pressed="${t.key === b.filter}">${t.name} <span>${t.num}</span></button>`).join("")}</div>
+  return `<div class="book-tabs" role="group" aria-label="任务筛选">${b.tabs.map((t) => `<button data-do="filterBook" data-id="${t.key}" aria-pressed="${t.key === b.filter}">${t.name} <span>${t.num}</span></button>`).join("")}</div>
  <div class="task-volume">${
    b.groups
      .map(
@@ -229,12 +229,14 @@ function showBook(m, action, id) {
      : `<div class="task-squares cols-${g.columns}">${g.items
          .map((t) => {
            const revise = t.revise >= 0;
-           return `<button class="square-entry is-${t.state} kind-${t.kind}" data-do="${revise ? "revise" : t.id === "dictation" ? "dictation" : "new"}" data-id="${escapeHTML(String(revise ? t.revise : t.id))}" ${m.today || revise ? "" : "disabled"} aria-label="${escapeHTML(t.name + " " + t.mark + " " + t.detail)}">
+           return `<button class="square-entry is-${t.state} kind-${t.kind} ${revise ? "needs-edit" : ""}" data-do="${revise ? "revise" : t.id === "dictation" ? "dictation" : "new"}" data-id="${escapeHTML(String(revise ? t.revise : t.id))}" ${m.today || revise ? "" : "disabled"} aria-label="${escapeHTML(t.name + " " + t.mark + " " + t.detail)}">
  <span class="square-icon">${icon(t.id)}${t.count ? '<span class="task-tick">✓</span>' : ""}</span>
  <span class="square-copy">${escapeHTML(t.title)}${t.description ? `<span class="task-desc">${escapeHTML(t.description)}</span>` : ""}</span>
  ${t.note || g.key === "challenge" ? `<span class="task-note">${escapeHTML(t.mark)}</span>` : ""}</button>`;
          })
-         .join("")}</div>`
+         .join(
+           "",
+         )}</div>${g.homeworkNote ? `<div class="homework-note">学校作业 · ${escapeHTML(g.homeworkNote)}</div>` : ""}`
  }
  </section>`,
      )
@@ -242,7 +244,7 @@ function showBook(m, action, id) {
  }</div>`;
 }
 function bookProgress(b, m) {
-  return `<div class="book-progress ${b.finished ? "full" : ""}"><div class="book-track"><div class="book-fill" style="width:${b.percent}%"></div></div><span class="chest" aria-hidden="true"><span class="latch"></span>${b.gain ? `<span class="book-gain">+${b.gain}</span>` : ""}</span><span class="day-earned">${m.today ? "今日" : "当日"} +${b.earned} 分</span></div>`;
+  return `<div class="book-progress ${b.finished ? "full" : ""}"><div class="book-track" role="progressbar" aria-label="打卡进度" aria-valuenow="${b.percent}"><div class="book-fill" style="width:${b.percent}%"></div></div><span class="chest" aria-hidden="true"><span class="latch"></span>${b.gain ? `<span class="book-gain">+${b.gain}</span>` : ""}</span><span class="day-earned" aria-live="polite">${m.today ? "今日" : "当日"} +${b.earned} 分</span></div>`;
 }
 function deck(m) {
   const p = m.pet,
@@ -274,13 +276,13 @@ function deck(m) {
   return `<div class="expanse">${scene}
     <section class="contents">
     <div class="headline"><h2>${study ? "昆仑书院" : m.today ? buddy.realm + "历练" : "打卡回顾"}</h2>
-      ${!m.today ? '<button data-do="today">回到今天</button>' : study ? `<small>今日学习 ${m.completed} / ${m.goal} 次</small>` : `<div class="meter"><b>${m.count} / ${m.total}</b></div>`}
+      ${!m.today ? '<button data-do="today">回到今天</button>' : study ? `<small>今日学习 ${m.completed} / ${m.goal} 次</small>` : `<div class="meter"><b>已完成 ${m.count} / ${m.total}</b></div>`}
     </div>
     ${!study ? bookProgress(bookState, m) : ""}
-    <p class="hint">${study ? "同项每天计一次，自主学习需家长审核" : m.total === 0 ? "今天没有安排打卡" : m.count === m.total ? "任务全部完成，" + buddy.name + "为你喝彩！" : m.today ? "每项每天首次完成 +10 分，需审核的通过后发放" : "当天已完成 " + m.count + " / " + m.total + " 项"}</p>
+    <p class="hint">${study ? "同项每天计一次，自主学习需家长审核" : m.total === 0 ? "今天没有安排打卡" : m.count === m.total ? "任务全部完成，" + buddy.name + "为你喝彩！" : m.today ? "每项首次完成 +10 分，需审核的任务通过后计分" : "当天已完成 " + m.count + " / " + m.total + " 项"}</p>
     ${m.today && !study && m.revisit ? `<button class="daily-guide" data-do="revisit" data-id="${m.revisit}">${m.revisit} 有打卡待修改<span>去查看 ›</span></button>` : ""}
     ${m.today && Companion.due(profile, day) ? `<button class="daily-guide" data-do="shelf" data-id="errors">错题回顾 · 今天复习 ${Companion.due(profile, day)} 题<span>去订正 ›</span></button>` : ""}
-    ${!study && m.today ? `<button class="daily-guide study-link" data-do="lesson" data-id="${m.featured.id}">${icon("books")}每日学习 ${m.completed}/${m.goal} · ${m.featured.name}<span>${m.completed >= m.goal ? "已达标" : "去学习"} ›</span></button>` : ""}
+    ${!study && m.today ? `<button class="daily-guide study-link" data-do="lesson" data-id="${m.featured.id}">${icon("books")}<strong>每日学习</strong><small class="study-brief">${m.featured.name} · ${m.completed}/${m.goal}</small><span>${m.completed >= m.goal ? "已达标" : "去学习"} ›</span></button>` : ""}
     ${study ? studyTools(m, school) : ""}
     ${
       !study
@@ -301,10 +303,10 @@ function deck(m) {
     ${study && m.today ? `<div class="study-tools"><button data-do="shelf" data-id="errors">错题本 · ${Companion.entries(profile).filter((t) => !t.mastered).length} 题　›</button>${m.level === "grade5" ? '<button data-do="lesson" data-id="rotate">本周安排　›</button>' : ""}</div>` : ""}
     ${study && m.today ? '<button class="lesson extra" data-do="new" data-id="study">＋ 记录阅读或自主学习</button>' : ""}
     </section>
-    ${!study ? `<div id="task-book">${book}</div>` : ""}
+    ${!study ? `<div id="task-book" class="book-paper">${book}</div>` : ""}
   </div>
   <h2>${study ? "学习" : "打卡"}记录 <small>${records.length} 条</small><button data-do="date">查看历史 ›</button></h2>
-  <div class="list">${records.map((r, i) => `<article>${r.photo ? `<button data-do="photo" data-id="${i}"><img class="thumb" alt="查看作业" src="${r.photo}"></button>` : icon(r.type)}<div><b>${escapeHTML(r.title)}${r.minutes ? " · " + r.minutes + " 分钟" : ""}</b><small>${escapeHTML(r.taskName ? "家长任务" : task(r.type).name)} · ${r.time} ${r.score || ""} ${Family.label(r)} ${escapeHTML(r.note || "")}</small>${r.body || r.source ? `<details><summary>展开全文</summary><div class="written">${escapeHTML(r.body)}${r.source ? " — " + escapeHTML(r.source) : ""}</div></details>` : ""}</div>${r.status === "returned" ? `<button data-do="revise" data-id="${i}">修改</button>` : ""}<button data-do="delete" data-id="${i}">${r.status === "pending" ? "撤回" : "删除"}</button></article>`).join("") || "<p>还没有记录</p>"}</div>`;
+  <div class="list">${records.map((r, i) => `<article>${r.photo ? `<button data-do="photo" data-id="${i}"><img class="thumb" alt="查看作业" src="${r.photo}"></button>` : icon(r.type)}<div><b>${escapeHTML(r.title)}${r.minutes ? " · " + r.minutes + " 分钟" : ""}</b><small>${escapeHTML(r.taskName ? "家长任务" : task(r.type).name)} · ${r.time} ${r.score || ""} ${Family.label(r)} ${escapeHTML(r.note || "")}</small>${r.body || r.source ? `<details><summary>展开全文</summary><div class="written">${escapeHTML(r.body)}${r.source ? " — " + escapeHTML(r.source) : ""}</div></details>` : ""}</div>${r.status === "returned" ? `<button data-do="revise" data-id="${i}">修改</button>` : ""}<button data-do="delete" aria-label="${r.status === "pending" ? "撤回" : "删除"}${escapeHTML(r.title)}" data-id="${i}">${r.status === "pending" ? "撤回" : "删除"}</button></article>`).join("") || "<p>还没有记录</p>"}</div>`;
 }
 async function home() {
   practice = false;
@@ -317,13 +319,13 @@ async function home() {
     m.buddy = Companion.evolve(Companion.look(profile), m.pet);
     records = m.records;
     root.innerHTML = `
- <div class="world world-${tab}"><header class="skyline"><b>${icon("logo")}山海成长记</b><button data-do="parent">家长中心</button><button class="coin" data-do="tab" data-id="pet">✦ ${Math.max(0, m.pet.balance)} 积分</button></header>
- <div class="switcher"><nav class="profiles">${m.profiles.map((p) => `<button data-do="child" data-id="${p.id}" aria-pressed="${p.id === profile}">${escapeHTML(p.name)}</button>`).join("")}</nav>
- ${tab === "pet" ? "" : `<button class="when" data-do="date">${m.today ? m.label : day} ▾</button>`}
+ <div class="world world-${tab}"><header class="skyline"><b>${icon("logo")}山海成长记</b><button class="parent-entry" data-do="parent">家长中心</button><button class="coin" data-do="tab" data-id="pet"><span class="balance-chip">✦ ${Math.max(0, m.pet.balance)} 积分</span></button></header>
+ <div class="switcher ${m.profiles.some((p) => p.name.length > 4) ? "long-profiles" : ""}"><nav class="profiles" aria-label="切换孩子">${m.profiles.map((p) => `<button data-do="child" data-id="${p.id}" aria-pressed="${p.id === profile}">${escapeHTML(p.name)}</button>`).join("")}</nav>
+ ${tab === "pet" ? "" : `<button class="when" data-do="date">${tab === "daily" ? '<span class="calendar-mark" aria-hidden="true"></span>' : ""}${m.today ? m.label : day} ▾</button>`}
  </div>
  ${deck(m)}
  <footer>照片和记录仅保存在本机，清除数据后将丢失</footer>
- <div class="dock">${m.menus.map((t) => `<button data-do="tab" data-id="${t.id}" aria-pressed="${tab === t.id}">${icon(t.id)}${t.name}</button>`).join("")}</div></div>`;
+ <div class="dock" role="navigation" aria-label="主导航">${m.menus.map((t) => `<button data-do="tab" data-id="${t.id}" aria-pressed="${tab === t.id}">${icon(t.id)}${t.name}</button>`).join("")}</div></div>`;
     const habitat = root.querySelector(".habitat"),
       canvas = habitat.querySelector(".effects"),
       surface = habitat.querySelector(".model");
@@ -410,16 +412,23 @@ function editor(type, finished, previous = null) {
   popup(
     escapeHTML(t.name),
     `
- <form>${previous ? "<p>修改建议 · " + escapeHTML(previous.note) + "</p>" : ""}<label>${t.writing ? "标题（选填）" : fixed ? "今日任务" : "记录内容"}<input name="title" maxlength="60" ${fixed ? "readonly" : ""} value="${escapeHTML(preset)}" ${t.writing ? "" : "required"}></label>
+ <form class="check-form">${previous ? "<p>修改建议 · " + escapeHTML(previous.note) + "</p>" : ""}<label>${t.writing ? "标题（选填）" : fixed ? "今日任务" : "记录内容"}<input name="title" maxlength="60" ${fixed ? "readonly" : ""} value="${escapeHTML(preset)}" ${t.writing ? "" : "required"}></label>
  ${t.writing ? `<label>${type === "quote" ? "摘抄原文" : "日记正文"}<textarea name="body" maxlength="3000" placeholder="${type === "quote" ? "哪一句话打动了你？" : "今天发生了什么？当时你有什么感受？"}">${escapeHTML(previous?.body || "")}</textarea></label>${type === "quote" ? `<label>出处（选填）<input name="source" maxlength="100" placeholder="书名、作者或页码" value="${escapeHTML(previous?.source || "")}"></label>` : ""}<small>可输入文字或上传手写照片，同一设备上的使用者可查看。</small>` : ""}
- <div class="options">${t.options.map((s) => '<button type="button" data-do="option">' + s + "</button>").join("")}</div>
+ <div class="options">${t.options.map((s) => `<button type="button" data-do="option" aria-pressed="${preset === s}">${escapeHTML(s)}</button>`).join("")}</div>
  ${type === "sport" ? '<label>运动时长（分钟）<input type="number" name="minutes" min="1" max="1440" value="${previous?.minutes||""}" required placeholder="实际运动了几分钟？"></label>' : ""}
- ${type === "homework" || t.writing || Family.kind(type) === "extra" ? `<div class="options pick-photo"><label>拍照<input hidden type="file" accept="image/*" capture="environment"></label><label>从相册选择<input hidden type="file" accept="image/*"></label></div><img ${previous?.photo ? `src="${previous.photo}"` : "hidden"} class="preview" alt="作业预览"><small>每条记录一张照片，请避开姓名和人脸。</small>` : ""}
+ ${type === "homework" || t.writing || Family.kind(type) === "extra" ? `<div class="options pick-photo"><label>拍照<input class="photo-input" type="file" accept="image/*" capture="environment"></label><label>从相册选择<input class="photo-input" type="file" accept="image/*"></label></div><img ${previous?.photo ? `src="${previous.photo}"` : "hidden"} class="preview" alt="作业预览"><small>每条记录一张照片，请避开姓名和人脸。</small>` : ""}
  <p role="alert"></p><button class="primary">${review ? "提交家长审核" : "确认打卡"}</button></form>`,
   );
   const form = sheet.querySelector("form"),
-    error = form.querySelector("p"),
+    error = form.querySelector('[role="alert"]'),
     submit = form.querySelector(".primary");
+  form.querySelector('[name="title"]').addEventListener("input", (e) => {
+    for (const button of form.querySelectorAll('[data-do="option"]'))
+      button.setAttribute(
+        "aria-pressed",
+        button.textContent === e.target.value,
+      );
+  });
   let photo = previous?.photo || "",
     version = 0;
   form.onchange = async (e) => {
@@ -714,6 +723,7 @@ document.addEventListener("click", async (e) => {
       return saveCourse(S.currentGame, S.gameTitle);
     case "option":
       sheet.querySelector("[name=title]").value = el.textContent;
+      sheet.querySelector("[name=title]").dispatchEvent(new Event("input"));
       return;
     case "home":
       day = Daily.date();

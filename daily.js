@@ -354,12 +354,7 @@ const Daily = (() => {
               ? "英语选图"
               : "英语听写"
             : t.name,
-        description:
-          kind === "system"
-            ? t.hint
-            : kind === "homework" && note
-              ? t.detail
-              : "",
+        description: kind === "system" ? t.hint : "",
         mark:
           note || (state === "done" ? "已完成" : m.today ? "去打卡" : "未完成"),
       };
@@ -398,6 +393,8 @@ const Daily = (() => {
         complete,
         closed,
         items: visible,
+        homeworkNote:
+          visible.find((t) => t.kind === "homework" && t.note)?.detail || "",
         columns: key === "challenge" ? 1 : visible.length,
       });
     }

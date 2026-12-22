@@ -1141,14 +1141,84 @@ body .primary:not(:disabled),
   margin-bottom: 4px;
 }
 @media (min-width:900px){
- .world-daily .expanse{grid-template-rows:auto 1fr;row-gap:17px;align-items:start}
+ .world-daily .expanse{grid-template-rows:auto 1fr;row-gap:16px;align-items:start}
  .world-daily .land{min-height:0;height:auto;aspect-ratio:2/1}
  .world-daily .contents{grid-column:1}
  .world-daily #task-book{grid-column:2;grid-row:1/3}
- .world-daily .book-tabs{margin:0 0 12px}
- .world-daily .task-volume{padding:0 19px}
+ .world-daily .task-volume{padding:0 20px}
  .world-daily .part-heading{min-height:52px;font-size:16px}
- .world-daily .task-squares{padding-bottom:17px}
+ .world-daily .task-squares{padding-bottom:16px}
  .world-daily .square-entry:hover:not(:disabled){color:var(--tone)}
  .world-daily .square-entry:hover:not(:disabled) .square-icon{transform:translateY(-2px)}
+}
+/* Daily navigation and entry controls */
+#screen:has(.world-daily){padding:8px 16px calc(88px + env(safe-area-inset-bottom))}
+.world-daily :is(button,summary){scroll-margin-block:12px 88px;touch-action:manipulation}
+.world-daily :focus-visible,body:has(.world-daily) #sheet :focus-visible{outline:2px solid var(--tone);outline-offset:-2px}
+.world-daily .skyline b{font-size:17px;letter-spacing:0;gap:6px;white-space:nowrap}
+.world-daily .skyline img.badge{width:28px;height:28px}
+.world-daily .contents{margin:16px 0 0}
+.world-daily .headline h2{font-size:21px;line-height:28px;letter-spacing:0}
+.world-daily .daily-guide span{white-space:nowrap}
+.world-daily .book-tabs button:hover,.world-daily .part-heading:hover{color:var(--tone)}
+.world-daily > h2{margin:12px 0 4px;gap:8px}
+.world-daily h2 button,.world-daily .headline button,.world-daily article button,.world-daily article summary{min-height:44px;min-width:44px;font-size:14px;font-weight:600}
+.world-daily article summary{line-height:44px;cursor:pointer;color:var(--tone)}
+.world-daily article button{padding:0;color:var(--tone);flex:none}
+.world-daily article [data-do=delete]{color:#984338}
+.world-daily article .badge{flex:none}
+.world-daily article small{line-height:1.55}
+.world-daily .list{padding:12px 16px;border-radius:18px}
+.world-daily .dock{padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#fffffff5;gap:8px}
+.world-daily .dock button{line-height:18px;gap:3px;font-weight:500;min-height:52px}
+.world-daily .dock .badge{width:52px;height:28px;padding:2px 14px}
+.world-daily .dock button[aria-pressed=true]{background:none;font-weight:700}
+.world-daily .dock button[aria-pressed=true] .badge{background:var(--mist)}
+@media(max-width:350px){
+ #screen:has(.world-daily){padding-inline:12px}
+ .world-daily .skyline b{font-size:15px;gap:4px}
+ .world-daily .skyline img.badge{width:23px;height:23px}
+}
+@media(min-width:900px){
+ #screen:has(.world-daily){padding:24px 40px 32px}
+ .world-daily .skyline b{font-size:20px}
+ .world-daily .switcher{margin:16px 0}
+ .world-daily .profiles{gap:20px}
+ .world-daily .profiles button,.world-daily .when{font-size:16px}
+ .world-daily .dock{top:24px;padding:0;background:none;backdrop-filter:none;width:360px}
+ .world-daily .dock button{padding:0;min-height:44px;gap:6px}
+ .world-daily .dock button[aria-pressed=true]{background:var(--mist)}
+ .world-daily .dock .badge{width:22px;height:22px;padding:0}
+ .world-daily .contents,.world-daily .book-paper,.world-daily .book-tabs{margin:0}
+}
+body:has(.world-daily) #sheet .dialog-title button[data-do=close]{width:44px;height:44px;flex:none;color:var(--tone)}
+#sheet .check-form .options:empty,#sheet .check-form [role=alert]:empty{display:none}
+#sheet .check-form .options{gap:8px;margin:12px 0 16px}
+#sheet .check-form .options button,#sheet .check-form .options label,body:has(.world-daily) #sheet [data-do=yesterday],body:has(.world-daily) #sheet [data-do=now]{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:44px;min-height:44px;padding:8px 12px;background:#f5f3f1;color:#514b48;font-weight:500}
+#sheet .check-form .options button[aria-pressed=true],#sheet .check-form .pick-photo label{color:var(--tone);background:var(--mist);box-shadow:inset 0 0 0 1px var(--tone)}
+#sheet .check-form .pick-photo label{flex:1;margin:0}
+#sheet .check-form input:not([hidden]),#sheet .check-form .primary,body:has(.world-daily) #sheet input[type=date]{min-height:48px;font-size:16px}
+#sheet .check-form .primary{margin-top:16px}
+body:has(.world-daily) #sheet:has(.check-form) .primary:not(:disabled),body:has(.world-daily) #sheet [data-do=view]{background:var(--tone);color:white}
+#sheet:has(.check-form) .dialog-title,#sheet .check-form label{color:#37323a}
+#sheet .check-form input:not([hidden]),#sheet .check-form textarea{border:1px solid #e8e4e0;background:#faf9f7;color:#302a30}
+#sheet .check-form :is(input,textarea)::placeholder{color:#746c68}
+#sheet .check-form textarea{font-size:16px;line-height:1.6}
+#sheet:has(.check-form) [data-do=close]{background:#f5f3f1}
+#sheet:has(.check-form) .dialog-title b{font-size:20px;overflow-wrap:anywhere}
+#sheet:has(.check-form) .dialog-title{margin-bottom:12px}
+#sheet .check-form .options button{flex:1 0 auto}
+#sheet .check-form .options label:focus-within{outline:2px solid var(--tone)}
+
+#sheet .check-form .pick-photo label{position:relative;overflow:hidden;min-height:48px}
+#sheet .check-form .pick-photo input.photo-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;padding:0;cursor:pointer}
+#sheet .check-form .options button{border-radius:12px}
+#sheet .check-form .options button[aria-pressed=true]{font-weight:700}
+#sheet .check-form input[readonly]{padding:14px 8px}
+#sheet .check-form label{line-height:1.5}
+#sheet .check-form [role=alert]{line-height:1.5}
+#sheet .check-form .options:has([data-do=option]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:380px){
+ #sheet .check-form .options:has([data-do=option]){grid-template-columns:repeat(4,minmax(0,1fr))}
+ #sheet .check-form .options button{padding:8px 4px}
 }
