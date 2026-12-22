@@ -176,7 +176,7 @@ let tab = "daily",
   notice = "";
 function scenery(b, study) {
   return `<section data-stage="${b.form.stage}" class="land habitat ${study ? "academy" : tab === "pet" ? "companion" : "mission"}">
- <button class="greet" data-do="pat" aria-label="摸摸${b.name}"><img class="vista" alt="" src="art/realm-${b.id}.jpg"><canvas class="living" aria-label="${b.form.name}"></canvas><span class="whisper" aria-live="polite">摸摸我</span></button>
+ <button class="greet" data-do="pat" aria-label="摸摸${b.name}"><img class="vista" alt="" src="art/${b.form.image}.jpg"><canvas class="living model" aria-hidden="true"></canvas><canvas class="living effects" aria-label="${b.form.name}"></canvas><span class="whisper" aria-live="polite">摸摸我</span></button>
  <button class="star" data-do="star" aria-label="摘一颗星星" hidden>★</button>
  </section>`;
 }
@@ -272,6 +272,7 @@ async function home() {
     const data = await storage();
     if (ticket !== reading) return;
     const m = Daily.summary(day, profile, data.reverse(), tab);
+    const previous = root.querySelector(".habitat");
     m.buddy = Companion.evolve(Companion.look(profile), m.pet);
     records = m.records;
     root.innerHTML = `
@@ -283,11 +284,26 @@ async function home() {
  <footer>照片和记录仅保存在本机，清除数据后将丢失</footer>
  <div class="dock">${m.menus.map((t) => `<button data-do="tab" data-id="${t.id}" aria-pressed="${tab === t.id}">${icon(t.id)}${t.name}</button>`).join("")}</div></div>`;
     const habitat = root.querySelector(".habitat"),
-      canvas = habitat.querySelector(".living");
+      canvas = habitat.querySelector(".effects"),
+      surface = habitat.querySelector(".model");
     habitat.buddy = m.buddy;
+    // Keep the active painting on screen while a care transaction commits.
+    if (previous?.buddy?.id === m.buddy.id && previous.player) {
+      clearTimeout(previous.clear);
+      surface.replaceWith(previous.querySelector(".model"));
+      canvas.replaceWith(previous.querySelector(".effects"));
+      habitat.player = previous.player;
+      habitat.player.update(m.buddy);
+      return;
+    }
+    surface.width = 1000;
+    surface.height = 500;
     canvas.width = 1000;
     canvas.height = 500;
     habitat.player = Living.mount(canvas, {
+      surface,
+      image: () => new Image(),
+      path: "art/",
       gone: () => !canvas.isConnected,
       hidden: () =>
         document.hidden ||

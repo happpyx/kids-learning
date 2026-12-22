@@ -1082,7 +1082,7 @@ body .primary:not(:disabled),
     position: sticky;
     top: 26px;
     height: auto;
-    aspect-ratio: 1.42;
+    aspect-ratio: 2;
     min-height: 0;
   }
 }
