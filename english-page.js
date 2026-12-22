@@ -5,7 +5,9 @@ function openEnglish(mode, initial) {
   day = Daily.date();
   resetTake();
   voice?.pause();
-  returnToFilm = !!root.querySelector("video.micro");
+  returnToFilm =
+    !!root.querySelector("video.micro") ||
+    !!(root.querySelector(".reader") && shelf.base?.reading);
   root.querySelector("video")?.pause();
   practice = true;
   reading++;

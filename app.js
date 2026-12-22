@@ -8,6 +8,11 @@ let profile = "preschool",
   busy = false;
 try {
   const saved = localStorage.getItem("kids-learning-child");
+  Family.initBooks(
+    !!saved ||
+      !!localStorage.getItem("pet-grade3") ||
+      !!localStorage.getItem("pet-grade5"),
+  );
   if (Object.keys(Daily.profiles).includes(saved)) profile = saved;
 } catch {}
 const escapeHTML = (s) =>
@@ -936,7 +941,9 @@ document.addEventListener("click", async (e) => {
       if (shelf.q?.subject !== "英语" || !shelf.q.clip) return;
       root.querySelector("video")?.pause();
       voice?.pause();
-      voice = new Audio("speech/lesson-" + shelf.q.clip + ".mp3");
+      voice = new Audio(
+        "speech/lesson-" + (shelf.q.media || shelf.q.clip) + ".mp3",
+      );
       voice.playbackRate = Number(id);
       voice.play().catch(() => (el.textContent = "播放失败，点此重试"));
       return;

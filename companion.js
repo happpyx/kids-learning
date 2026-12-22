@@ -421,15 +421,27 @@ const Companion = (() => {
     )
       retry(p, q, q.answer, day);
   }
-  function list(profile, mode, term, subject, mastered) {
+  const today = () =>
+    (typeof module === "undefined" ? Daily : require("./daily")).date();
+  function usesEdition(p, subject, day = today()) {
+    const plan = familyPlan(p, day);
+    return (
+      (plan.syllabus?.find((x) => x.subject === subject)?.edition ??
+        plan.defaultBooks) === "2026" && (plan.level || p) !== "preschool"
+    );
+  }
+  function catalogFor(p, subject, day) {
+    return usesEdition(p, subject, day) ? Editions.rows : Chapters;
+  }
+  function list(profile, mode, term, subject, mastered, day = today()) {
     const stage = (
       typeof module === "undefined" ? Daily : require("./daily")
-    ).level(profile);
+    ).level(profile, day);
     return mode === "errors"
       ? entries(profile)
           .filter((q) => q.mastered === mastered)
           .sort((a, b) => (a.next || a.day).localeCompare(b.next || b.day))
-      : Chapters.filter(
+      : catalogFor(profile, subject, day).filter(
           (q) =>
             q.profile === stage && q.term === term && q.subject === subject,
         );
@@ -488,6 +500,7 @@ const Companion = (() => {
   };
   function theme(q) {
     if (!q.clip) return "";
+    if (q.section) return q.section;
     if (q.extra) return "拓展练习";
     if (q.variant) return "其他版次";
     const prefix = q.clip.slice(0, 3),
@@ -554,7 +567,11 @@ const Companion = (() => {
   const bookmarkKey = (p, level, subject) =>
     "academy-book-v1-" + p + "-" + level + "-" + subject;
   function bookmark(profile, level, subject) {
-    const b = read(bookmarkKey(profile, level, subject), null);
+    const b = read(
+      bookmarkKey(profile, level, subject) +
+        (usesEdition(profile, subject) ? "-2026" : ""),
+      null,
+    );
     return b && typeof b.clip === "string" && Array.isArray(b.seen) ? b : null;
   }
   function clipLog(p, level, q) {
@@ -607,7 +624,7 @@ const Companion = (() => {
       watched: !!state.watched,
     };
     const key = bookmarkKey(profile, level, q.subject);
-    save(key, value);
+    save(key + (q.revised ? "-2026" : ""), value);
     save(key + "-" + q.clip, value);
   }
   function tickClip(profile, level, q, state, time, duration) {
@@ -679,8 +696,10 @@ const Companion = (() => {
     level +
     "-" +
     id +
+    (id === "lab-oral" && usesEdition(p, "数学") ? "-26" : "") +
     (id === "lab-unit"
       ? "-" +
+        englishKey(p, today()) +
         unitIndex(
           p,
           level,
@@ -765,23 +784,52 @@ const Companion = (() => {
     s.stars = stars;
   }
   const paces = ["自由学", "每天", "周一至周五", "周末"];
-  function planEditor(level, items = []) {
+  const versions = ["原有课程", "2026 在用目录"];
+  function planEditor(level, items = [], defaultBooks) {
     return subjects.map((subject, i) => {
-      const books = Chapters.filter(
+      const item = items?.[i] || {},
+        version = Number(
+          (item.edition ?? defaultBooks) === "2026" && level !== "preschool",
+        );
+      const books = (version ? Editions.rows : Chapters).filter(
         (q) => q.profile === level && q.subject === subject,
       );
-      const clips = ["", ...books.map((x) => x.clip)];
-      const names = ["自动接续", ...books.map((x) => x.term + " · " + x.topic)];
-      const index = Math.max(0, clips.indexOf(items[i]?.clip));
+      const clips = ["", ...books.map((x) => x.clip)],
+        names = ["自动接续", ...books.map((x) => x.term + " · " + x.topic)];
+      const index = Math.max(0, clips.indexOf(item.clip));
+      const volumes = ["上册", "下册"].map((term) => {
+        const rows = books.filter((q) => q.term === term);
+        return {
+          term,
+          edition: rows[0]?.edition || "",
+          count: rows.length,
+          first: rows[0]?.topic || "",
+          index: clips.indexOf(rows[0]?.clip),
+        };
+      });
       return {
         subject,
-        pace: items[i]?.pace || 0,
+        version,
+        edition: version ? "2026" : "legacy",
+        pace: item.pace || 0,
         index,
         clips,
         names,
         clip: clips[index],
+        volumes,
       };
     });
+  }
+  function switchBook(level, items, i, version) {
+    const row = items[i];
+    return planEditor(
+      level,
+      items.map((x) => ({
+        ...x,
+        clip: x.clips[x.index],
+        edition: x === row ? (version ? "2026" : "legacy") : x.edition,
+      })),
+    )[i];
   }
   const familyPlan = (p, day) =>
     (typeof module === "undefined" ? Family : require("./family")).plan(p, day);
@@ -791,7 +839,7 @@ const Companion = (() => {
     )?.clip;
     return (
       start &&
-      Chapters.find(
+      catalogFor(p, subject, day).find(
         (x) => x.clip === start && x.profile === level && x.subject === subject,
       )
     );
@@ -799,7 +847,7 @@ const Companion = (() => {
   function lessonTerm(p, level, subject, day, clip) {
     return (
       (clip &&
-        Chapters.find(
+        catalogFor(p, subject, day).find(
           (x) =>
             x.clip === clip && x.profile === level && x.subject === subject,
         )?.term) ||
@@ -810,7 +858,7 @@ const Companion = (() => {
   }
   function courseState(log) {
     if (log?.complete || log?.done) return "已学完";
-    if (log?.watched) return "待练习";
+    if (log?.draft || log?.watched) return "待练习";
     if (log?.seen?.length && log.duration)
       return "学到 " + Math.floor((log.seen.length * 25) / log.duration) + "%";
     return log?.step || log?.draft ? "学习中" : "";
@@ -876,7 +924,9 @@ const Companion = (() => {
       .map((day) => {
         const lines = days[day].map((x) => {
           const topic =
-            Chapters.find((q) => q.clip === x.source)?.topic || x.source;
+            Chapters.find((q) => q.clip === x.source)?.topic ||
+            Editions.rows.find((q) => q.clip === x.source)?.topic ||
+            x.source;
           return (
             x.subject +
             " · " +
@@ -899,26 +949,35 @@ const Companion = (() => {
     if (todo.length && !todo.some((x) => x.subject === current))
       selectField(m.profile, todo[0].subject);
   }
+  function englishKey(p, day) {
+    return usesEdition(p, "英语", day) ? "26-" : "";
+  }
+  function vocab(p, day) {
+    const E = typeof module === "undefined" ? English : require("./english");
+    return usesEdition(p, "英语", day) ? E.revised : E.library;
+  }
   function chooseUnit(p, level, day, index) {
-    save("unit-" + p + "-" + level, {
+    save("unit-" + englishKey(p, day) + p + "-" + level, {
       index,
       anchor: anchor(p, level, "英语", day)?.clip || "",
     });
   }
   function unitIndex(p, level, day) {
     const start = anchor(p, level, "英语", day);
-    const selected = read("unit-" + p + "-" + level, null);
+    const selected = read("unit-" + englishKey(p, day) + p + "-" + level, null);
     if (
       selected?.anchor === (start?.clip || "") &&
       Number.isInteger(selected.index) &&
       selected.index >= 0 &&
-      selected.index < 38
+      selected.index < vocab(p, day)[level].length
     )
       return selected.index;
     const last = bookmark(p, level, "英语");
     const q =
       start ||
-      Chapters.find((x) => x.profile === level && x.clip === last?.clip);
+      catalogFor(p, "英语", day).find(
+        (x) => x.profile === level && x.clip === last?.clip,
+      );
     const E = typeof module === "undefined" ? English : require("./english");
     return q ? (E.related(q)?.index ?? 14) : 14;
   }
@@ -962,7 +1021,11 @@ const Companion = (() => {
       links.push({
         action: "shelf",
         id: "books",
-        name: english ? "英语微课" : "课本讲解",
+        name: english
+          ? usesEdition(profile, subject, day)
+            ? "英语课本"
+            : "英语微课"
+          : "课本讲解",
         icon: "books",
         kind: "quote",
       });
@@ -1013,12 +1076,7 @@ const Companion = (() => {
       });
     const index = english && !young ? unitIndex(profile, level, day) : "daily";
     const unitTitles =
-      english && !young
-        ? (typeof module === "undefined"
-            ? English
-            : require("./english")
-          ).library[level].map((x) => x.title)
-        : [];
+      english && !young ? vocab(profile, day)[level].map((x) => x.title) : [];
     for (const item of labList(level, subject)) {
       links.push({
         ...item,
@@ -1057,7 +1115,7 @@ const Companion = (() => {
       const b = bookmark(profile, level, subject);
       const start = anchor(profile, level, subject, day);
       const term = lessonTerm(profile, level, subject, day);
-      const rows = list(profile, "books", term, subject, false);
+      const rows = list(profile, "books", term, subject, false, day);
       const first = Math.max(
         0,
         rows.findIndex((q) => q.clip === start?.clip),
@@ -1135,18 +1193,30 @@ const Companion = (() => {
         };
     }
     if (english && !young && index >= 14 && next?.action === "resume") {
-      const clip =
-        (level === "grade3" ? "3" : "5") +
-        (index >= 26 ? "be" : "ae") +
-        (((index - 14) % 12) + 1);
-      const q = Chapters.find((q) => q.clip === clip);
+      const clip = usesEdition(profile, "英语", day)
+        ? Editions.rows.find((x) => x.profile === level && x.unit === index)
+            ?.clip
+        : (level === "grade3" ? "3" : "5") +
+          (index >= 26 ? "be" : "ae") +
+          (((index - 14) % 12) + 1);
+      const q = catalogFor(profile, "英语", day).find((x) => x.clip === clip);
       const log = q && clipLog(profile, level, q);
-      if (q && next.id !== clip && courseState(log) !== "已学完") {
+      if (
+        q &&
+        !(
+          anchor(profile, level, "英语", day)?.clip === next.id &&
+          next.title.startsWith("Assessment")
+        ) &&
+        next.id !== clip &&
+        courseState(log) !== "已学完"
+      ) {
         next = {
           action: "resume",
           id: clip,
           title: q.topic,
-          meta: "同步微课 · " + unitTitles[index].split(" · ")[0],
+          meta:
+            (q.reading ? "同步导读 · " : "同步微课 · ") +
+            unitTitles[index].split(" · ")[0],
           cta: courseState(log) ? "继续学习" : "开始学习",
           percent: log?.duration
             ? Math.floor((log.seen.length * 25) / log.duration)
@@ -1159,7 +1229,15 @@ const Companion = (() => {
       ["read", "ear"]
         .map((mode) =>
           read(
-            "speech-draft-" + profile + "-" + level + "-" + mode + "-" + index,
+            "speech-draft-" +
+              profile +
+              "-" +
+              level +
+              "-" +
+              mode +
+              "-" +
+              englishKey(profile, day) +
+              index,
             null,
           ),
         )
@@ -1256,6 +1334,10 @@ const Companion = (() => {
     activityKey,
     labs,
     labList,
+    usesEdition,
+    versions,
+    switchBook,
+    vocab,
     unitIndex,
     chooseUnit,
     weeklyPractice,

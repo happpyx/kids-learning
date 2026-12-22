@@ -173,7 +173,7 @@ const Pathways = (() => {
     };
   }
   const fmt = (n) => String(Math.round(n * 100) / 100);
-  function math(level, id, r, i) {
+  function math(level, id, r, i, revised) {
     const older = level === "grade5",
       a = r(12, 89),
       b = r(2, 9),
@@ -273,6 +273,25 @@ const Pathways = (() => {
             a +
             "，括号里两数相加是10，所以积是 " +
             a * 10 +
+            "。",
+        );
+      if (revised)
+        return make(
+          "字母代入求值",
+          "当 x ＝ " + x + " 时，" + b + "x ＋ " + m + " ＝ ?",
+          b * x + m,
+          "把 x 换成 " +
+            x +
+            "，先算 " +
+            b +
+            " × " +
+            x +
+            " ＝ " +
+            b * x +
+            "，再加 " +
+            m +
+            " 得 " +
+            (b * x + m) +
             "。",
         );
       return make(
@@ -632,7 +651,7 @@ const Pathways = (() => {
     }
     return [];
   }
-  function build(level, id, seed, turn, eng, unit) {
+  function build(level, id, seed, turn, eng, unit, revised = false) {
     const r = random(seed),
       pool = bank(level, id, eng, unit);
     if (pool.length) {
@@ -656,7 +675,7 @@ const Pathways = (() => {
       const q =
         id === "play"
           ? play(id, r, items.length)
-          : math(level, id, r, items.length);
+          : math(level, id, r, items.length, revised);
       if (!items.some((x) => x.stem === q.stem && x.pic === q.pic))
         items.push(q);
     }
