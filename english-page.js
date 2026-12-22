@@ -1,10 +1,11 @@
-let englishRoom;
+let englishRoom, returnToFilm;
 function openEnglish(mode, initial) {
   if (!history.state?.english)
     history.pushState({ detail: true, english: true }, "", "#english");
   day = Daily.date();
   resetTake();
   voice?.pause();
+  returnToFilm = !!root.querySelector("video.micro");
   root.querySelector("video")?.pause();
   practice = true;
   reading++;
@@ -31,6 +32,7 @@ function openEnglish(mode, initial) {
     adapter,
     (q, choice) => Companion.miss(profile, q, choice, day),
     initial,
+    Companion,
   );
   englishRoom.update();
 }
@@ -89,7 +91,7 @@ function drawEnglish(s) {
     if (test && !r && !s.young)
       body += btn("skip", "不会拼，先看解析", "", "skip-spelling", !s.heard);
     if (r)
-      body += `<div class="explain" role="status"><strong>${r.ok ? "答对啦！" : "你的答案是 " + escapeHTML(r.choice) + "，再听一次吧"}</strong>${w.pic} ${w.word} · ${w.zh}<br>${r.spelling}<br>${escapeHTML(r.tip)}</div>`;
+      body += `<div class="explain" role="status"><strong>${r.ok ? "答对啦！" : "你的答案是 " + escapeHTML(r.choice) + "，再听一次吧"}</strong>${w.pic} ${w.word} · ${w.zh}<br>${escapeHTML(r.spelling)}<br>${escapeHTML(r.tip)}</div>`;
     if (!test || r)
       body += btn(
         "next",
@@ -112,7 +114,10 @@ function drawEnglish(s) {
   const form = root.querySelector("#spellform"),
     select = root.querySelector("#audio-topic");
   if (form) {
-    form.oninput = () => (s.typed = form.elements.spell.value);
+    form.oninput = () => {
+      s.typed = form.elements.spell.value;
+      englishRoom.checkpoint();
+    };
     form.onsubmit = (e) => {
       e.preventDefault();
       englishRoom.act("answer", s.typed);
@@ -131,6 +136,10 @@ function closeEnglish() {
   englishRoom = null;
   voice?.pause();
   window.scrollTo(0, 0);
+  if (returnToFilm && shelf.run) {
+    returnToFilm = false;
+    return showShelf();
+  }
   return home();
 }
 root.addEventListener("click", async (e) => {
@@ -159,6 +168,8 @@ root.addEventListener("click", async (e) => {
     busy = true;
     try {
       await storage(Daily.englishRecord(profile, day, rec));
+      englishRoom.commit();
+      focusStudy = true;
       await closeEnglish();
     } catch (err) {
       pageError(err.message || "保存失败，请再试一次");

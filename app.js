@@ -367,6 +367,7 @@ function deck(m) {
     </section>
     <div id="task-book" class="book-paper">${book}</div></div>`;
 }
+let focusStudy = false;
 async function home() {
   if (shelf.blob) {
     URL.revokeObjectURL(shelf.blob);
@@ -381,6 +382,10 @@ async function home() {
     quest = tab === "daily" ? Daily.quest(m, data) : null;
     const previous = root.querySelector(".habitat");
     m.buddy = Companion.evolve(Companion.look(profile), m.pet);
+    if (tab === "study" && focusStudy) {
+      Companion.focusPlan(m);
+      focusStudy = false;
+    }
     if (tab === "study") m.school = Companion.desk(m);
     records = m.records;
     root.innerHTML = `
@@ -658,6 +663,11 @@ document.addEventListener("click", async (e) => {
     if (act === "answer" || (act === "next-q" && !S.taskFinished))
       Companion.saveRound(profile, S);
     const done = Daily.completion(profile, S, act);
+    if (!subjectLesson && !done) {
+      if (act === "switch-mode")
+        Companion.restoreActivity(profile, Daily.level(profile), v, S, handle);
+      else Companion.saveActivity(profile, Daily.level(profile), S);
+    }
     if (done) {
       day = Daily.date();
 
@@ -672,7 +682,9 @@ document.addEventListener("click", async (e) => {
             act === "next-q" ? S.correctCount + "/" + S.questions.length : "",
           ),
         );
+        focusStudy = true;
         if (act === "next-q") Companion.saveRound(profile, S);
+        else Companion.clearActivity(profile, Daily.level(profile), done);
         await home();
         window.scrollTo(0, 0);
       } catch (err) {
@@ -751,6 +763,7 @@ document.addEventListener("click", async (e) => {
       );
       return home();
     case "tab":
+      focusStudy = true;
       notice = "";
       tab = id;
       day = Daily.date();
@@ -850,6 +863,7 @@ document.addEventListener("click", async (e) => {
       }
       break;
     case "child":
+      focusStudy = true;
       notice = "";
       profile = id;
       try {
@@ -928,6 +942,8 @@ document.addEventListener("click", async (e) => {
       tab = "study";
       Daily.start(profile, id, S, handle);
       if (subjectLesson) Companion.resumeRound(profile, S);
+      else
+        Companion.restoreActivity(profile, Daily.level(profile), id, S, handle);
       window.scrollTo(0, 0);
       return lesson();
     case "game-done":
@@ -949,6 +965,8 @@ async function saveCourse(id, title) {
   try {
     day = Daily.date();
     await storage(Daily.courseRecord(profile, day, id, title));
+    focusStudy = true;
+    Companion.clearActivity(profile, Daily.level(profile), id);
     if (shelf.q?.clip && id === "clip-" + shelf.q.clip)
       Companion.markClip(
         profile,

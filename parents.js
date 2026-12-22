@@ -42,7 +42,7 @@ function parentPanel(child, rows) {
     `<section class="family">
  <button type="button" class="daily-guide backup">家庭备份与换机<span>加密文件 ›</span></button>
  <small>本机家庭概览 · 选择孩子管理灵宠和任务</small>
- ${reports.map((r) => `<button class="report" data-profile="${r.id}" aria-pressed="${child === r.id}"><b>${esc(r.name)} · ${r.grade}</b><strong>${r.today}</strong><small>${r.week}</small><small>${esc(r.studied)}</small><small>${esc(r.weak)}</small></button>`).join("")}
+ ${reports.map((r) => `<button class="report" data-profile="${r.id}" aria-pressed="${child === r.id}"><b>${esc(r.name)} · ${r.grade}</b><strong>${r.today}</strong><small>${r.week}</small><small>${esc(r.studied)}</small><small>${esc(r.weak)}</small><small>${esc(r.accuracy)}</small></button>`).join("")}
  <h3>待审核 · ${pending.length}</h3>
  ${
    pending
@@ -63,6 +63,7 @@ function parentPanel(child, rows) {
  <label>在读年级<select name="grade">${Family.grades.map((name, i) => `<option value="${i}" ${Family.grade(child, Daily.date()) === i ? "selected" : ""}>${name}</option>`).join("")}</select></label>
  <label class="level-picker">选用练习内容<select name="level"><option value="grade3">三年级</option><option value="grade5" ${Daily.level(child) === "grade5" ? "selected" : ""}>五年级</option></select><small>当前只提供幼儿园、三年级和五年级课程，可选择适合的材料复习。</small></label>
  <small>改年级会保留原档案和积分。幼儿园升入小学后，请再选择今日作业。</small>
+ <section class="syllabus"></section>
  <label>每日学习目标（次）<input name="goal" type="number" min="1" max="10" required value="${plan.goal}"></label>
  <b>每日打卡项目</b><div class="checks">${checks(tasks, "visible")}</div>
  <label>自定义任务<textarea name="extra" maxlength="185" placeholder="每行一个，最多 6 个。删除对应行即可取消任务。">${esc(text)}</textarea></label>
@@ -131,7 +132,39 @@ function parentPanel(child, rows) {
   }
   renderPet();
   const grades = sheet.querySelector('[name="grade"]');
+  const levelSelect = sheet.querySelector('[name="level"]');
+  let syllabus = [];
+  function loadSyllabus() {
+    const level =
+      { 0: "preschool", 3: "grade3", 5: "grade5" }[grades.value] ||
+      levelSelect.value;
+    syllabus = Companion.planEditor(
+      level,
+      plan.level === level ? plan.syllabus : [],
+    );
+    const choices = (list, index) =>
+      list
+        .map(
+          (x, i) =>
+            `<option value="${i}" ${i === index ? "selected" : ""}>${esc(x)}</option>`,
+        )
+        .join("");
+    sheet.querySelector(".syllabus").innerHTML = `<h3>分科学习计划</h3>
+      <small>设为必学的科目每天各完成一项。当天目标至少为必学科目数，其余次数可自由安排。</small>
+      ${syllabus
+        .map(
+          (
+            x,
+            i,
+          ) => `<div><label>${x.subject}<select name="pace${i}">${choices(Companion.paces, x.pace)}</select></label>
+      ${x.clips.length > 1 ? `<select name="start${i}" aria-label="${x.subject}教材起点">${choices(x.names, x.index)}</select>` : ""}</div>`,
+        )
+        .join("")}
+      ${level === "preschool" ? "" : "<small>教材起点按册、课设置，推荐从这里往后学，保留原进度。</small>"}`;
+  }
+  levelSelect.onchange = loadSyllabus;
   grades.onchange = () => {
+    loadSyllabus();
     sheet.querySelector(".level-picker").style.display = [
       "0",
       "3",
@@ -150,6 +183,10 @@ function parentPanel(child, rows) {
         grade: data.get("grade"),
         level: data.get("level"),
         goal: data.get("goal"),
+        syllabus: syllabus.map((x, i) => ({
+          pace: Number(data.get("pace" + i)),
+          clip: x.clips[Number(data.get("start" + i))],
+        })),
         homework: data.getAll("homework"),
         text: data.get("extra"),
         schedule: data.get("schedule"),
@@ -158,6 +195,7 @@ function parentPanel(child, rows) {
           .map((t) => t.id),
         review: data.getAll("review"),
       });
+      focusStudy = true;
       home();
       parentPanel(child, rows);
       sheet.querySelector(".dialog-title b").textContent =
