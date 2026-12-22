@@ -53,6 +53,15 @@ const Family = (() => {
   }
   function initBooks(hasHistory) {
     const data = read();
+    if (!data.hanziSince) {
+      const now = new Date();
+      data.hanziSince = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getDate()).padStart(2, "0"),
+      ].join("-");
+      write(data);
+    }
     if (data.defaultBooks != null) return;
     data.defaultBooks =
       hasHistory || data.pin || Object.keys(data.plans).length
@@ -268,7 +277,7 @@ const Family = (() => {
       on: !a.hidden.includes(t.id),
     }));
     const reviews = tasks
-      .filter((t) => t.id !== "dictation")
+      .filter((t) => !["dictation", "hanzi"].includes(t.id))
       .concat({ id: "extra", name: "自定义任务" })
       .map((t) => ({ ...t, on: a.review.includes(t.id) }));
     const reports = Object.keys(D.profiles).map((id) => report(D, C, id, rows));

@@ -30,9 +30,9 @@ test("家长码、按人计划、日期、重复任务及周末", () => {
   assert.equal(rows.goal, 2);
   assert.equal(rows.rows.filter((t) => F.kind(t.id) === "extra").length, 2);
   assert.ok(!rows.rows.find((t) => t.id === "sport"));
-  assert.equal(D.summary(day, "grade5", []).total, 7);
-  assert.equal(D.summary(D.shift(day, 1), p, []).total, 6);
-  assert.equal(D.summary(D.shift(day, -1), p, []).total, 7);
+  assert.equal(D.summary(day, "grade5", []).total, 8);
+  assert.equal(D.summary(D.shift(day, 1), p, []).total, 7);
+  assert.equal(D.summary(D.shift(day, -1), p, []).total, 8);
   assert.equal(
     F.active({ ...cfg, schedule: 2, extra: [1] }, "2026-06-07").length,
     1,
@@ -133,10 +133,19 @@ test("任务簿按档案与日期隔离，任务位置固定且刷新不影响�
   const initial = D.taskBook(m, D.taskBook(D.summary(day, p, [])));
   assert.deepEqual(
     initial.entries.map((t) => t.id),
-    ["homework", "dictation", "diary", "quote", "house", "sport", "system"],
+    [
+      "homework",
+      "dictation",
+      "hanzi",
+      "diary",
+      "quote",
+      "house",
+      "sport",
+      "system",
+    ],
   );
   assert.deepEqual(
-    initial.entries.slice(4, 6).map((t) => t.id),
+    initial.entries.slice(5, 7).map((t) => t.id),
     ["house", "sport"],
   );
   assert.equal(initial.earned, 20);
@@ -144,17 +153,17 @@ test("任务簿按档案与日期隔离，任务位置固定且刷新不影响�
   const open = D.taskBook(m, initial);
   assert.equal(open.gain, 0);
   assert.deepEqual(
-    open.entries.slice(4, 6).map((t) => t.mark),
+    open.entries.slice(5, 7).map((t) => t.mark),
     ["已完成", "已完成"],
   );
   const kid = D.taskBook(D.summary(day, "preschool", rows), open);
   assert.equal(kid.earned, 0);
   assert.ok(!kid.entries.some((t) => t.id === "homework"));
   const past = D.taskBook(D.summary(D.shift(day, -1), p, rows), open);
-  assert.ok(past.entries.slice(4, 6).every((t) => t.mark === "未完成"));
+  assert.ok(past.entries.slice(5, 7).every((t) => t.mark === "未完成"));
   const partial = D.taskBook(D.summary(day, p, rows.slice(0, 1)));
   assert.deepEqual(
-    partial.entries.slice(4, 6).map((t) => [t.id, t.mark]),
+    partial.entries.slice(5, 7).map((t) => [t.id, t.mark]),
     [
       ["house", "已完成"],
       ["sport", "未完成"],
@@ -177,14 +186,18 @@ test("自定义任务、待审核和退回修改各有入口，不计入已完�
   rows[1] = F.decide(rows[1], false, "请补充记录");
   const m = D.summary(day, p, rows);
   const book = D.taskBook(m);
-  const extras = book.entries.filter((t) => ids.includes(t.id));
+  const combined = book.entries.concat(
+    D.taskBook(m, { ...book, page: 1 }).entries,
+  );
+  const extras = combined.filter((t) => ids.includes(t.id));
   assert.deepEqual(
     extras.map((t) => t.mark),
     ["待审核", "待修改"],
   );
   assert.equal(extras[1].revise, 1);
   assert.equal(book.earned, 0);
-  assert.equal(book.entries.length, m.total);
+  assert.equal(book.entries.length, 8);
+  assert.equal(combined.length, m.total);
 });
 
 test("学校作业保留必交科目详情和待提交状态", () => {

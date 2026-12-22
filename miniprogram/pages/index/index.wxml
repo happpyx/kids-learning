@@ -63,15 +63,12 @@
           <text class="seal {{item.mark}} {{item.gift?'spark':''}}">{{item.mark==='flower'?'✿':item.mark==='bud'?'♥':item.today?'✦':'·'}}</text>
         </view>
       </view>
-      <view class="quest-head"><view>{{today?'今日历练':'当日历练'}}<text class="fraction">{{count}} / {{total}}</text></view><text class="box-tip" bindtap="gift">{{quest.box.hint}} ›</text></view>
+      <view class="quest-head"><view>{{today?'今日历练':'当日历练'}}<text class="fraction">{{count}} / {{total}}</text></view><view class="box-tip treasure {{quest.box.state}} {{opening?'opening':''}}" bindtap="gift" aria-role="button" aria-label="每日宝箱 {{quest.box.hint}}"><image class="gift-art" src="/art/quest/4.png"/>{{quest.box.hint}} ›</view></view>
       <view class="task-volume">
         <view class="task-squares">
             <view wx:for="{{book.entries}}" wx:key="id" class="square-entry is-{{item.state}} kind-{{item.kind}} {{item.revise>=0?'needs-edit':''}}" data-id="{{item.id}}" data-index="{{item.revise}}" aria-role="button" bindtap="bookEntry" aria-label="{{item.name}} {{item.mark}} {{item.detail}}">
               <view class="square-icon"><image class="symbol" src="/art/{{item.icon}}.png"/><view wx:if="{{item.state!=='todo'||item.revise>=0}}" class="status-dot" aria-hidden="true"></view></view>
               <view class="square-copy">{{item.title}}</view>
-            </view>
-            <view wx:if="{{total}}" class="square-entry treasure {{quest.box.state}} {{opening?'opening':''}}" bindtap="gift" aria-role="button" aria-label="每日宝箱 {{quest.box.hint}}">
-              <view class="square-icon"><image class="gift-art" src="/art/quest/4.png"/></view><text>每日宝箱</text>
             </view>
           </view>
         <view class="book-pager" wx:if="{{book.pageCount>1}}">

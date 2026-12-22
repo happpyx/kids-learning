@@ -24,3 +24,11 @@
 docs/editions.js 中每一行依次为单元编号、目录标题及关联视频。0 表示综合实践或评价。已发布的导读条目绑定课目标识，调整顺序时保留原标识。跨册复用视频时分开存储进度。原有课程仍使用 docs/catalog.js 的标识。
 
 家长切换版本时，同一册同一课的视频沿用进度。不同版本的英语听写、单元练习、选课及书签分别保存。切换后如果原课不在新目录，起点回到自动接续，可手动选择。跨版本错题保留，只有当前目录仍有该课时才显示回课入口。
+
+## 3.3.2 语文内容
+
+四册沿用上面的参考目录，共 187 个入口。三上、三下、五上、五下分别有 26、27、25、23 个课文或组诗课目。每课精选六词，含阅读拓展词。24 首诗逐首赏析，27 个语文园地逐项配题。30 篇独立习作和两次综合性学习提供写作示例。讲解、片段示例和练习由本项目编写，诗句节选自古诗原作。
+
+选词参考[公开课文索引](https://github.com/godmoon/MemoryToMe/blob/HEAD/server/seed/textbooks.json)和[三下听写资料](https://github.com/yupengfei1209/tingxie/blob/HEAD/data/chinese/grade3-down.json)。不等同于出版社完整的识字表、写字表或词语表。拼音和部首以 pypinyin 和 cnradical 生成的结果为基础，笔画参考 [Unicode Unihan](https://www.unicode.org/reports/tr38/) kTotalStrokes。普通话合成语音来自 Google Translate TTS，多音字、轻声和字典部首可能与学校采用的读法或查字法有差异。
+
+维护 docs/han-data.js 的 lessons 时保持课目标识稳定。每项依次为词组列表、精读、练笔、重点词和释义。wordbook 保存拼音和语音文件编号，chars 保存部首和总笔画。scripts/han-audio.py 仅按固定词表补齐缺失的声音文件。修改后执行 node scripts/sync-learning.mjs 和 node scripts/version-assets.mjs，再运行 node --test tests/*.js。微信端需允许从 https://happpyx.github.io 加载音视频。

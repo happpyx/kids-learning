@@ -61,6 +61,10 @@ const Guides = (() => {
   function get(q) {
     const t = q.topic;
     let line = practice[t];
+    if (q.subject === "语文" && q.revised)
+      line =
+        (typeof module === "undefined" ? Han : require("./han")).guide(q) ||
+        line;
     if (t.includes("望洞庭"))
       line =
         "对照三首诗中的秋景，找出湖面、山林和夜晚的不同意象。|哪首诗写到洞庭湖？|《望洞庭》|《山行》|洞庭湖是《望洞庭》描写的对象。";

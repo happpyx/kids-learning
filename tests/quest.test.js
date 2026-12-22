@@ -19,6 +19,7 @@ const tasks = [
   "dictation",
   "diary",
   "quote",
+  "hanzi",
   "homework",
 ].map((t) => make(t));
 function check(rows, p = profile, d = day) {
@@ -26,10 +27,10 @@ function check(rows, p = profile, d = day) {
 }
 test("多页作业、重复任务和待审核打卡按有效任务数计算", () => {
   const rows = [...tasks, make("sport"), make("homework", "pending")];
-  assert.equal(check(rows).steps, 6);
+  assert.equal(check(rows).steps, 7);
   assert.equal(check(rows).box.prize, 8);
   rows.at(-1).status = "approved";
-  assert.equal(check(rows).steps, 7);
+  assert.equal(check(rows).steps, 8);
   assert.equal(check(rows).days.find((d) => d.today).mark, "flower");
   assert.equal(check(rows, "preschool").steps, 0);
 });
@@ -45,8 +46,8 @@ test("宝箱分三档发放，重领、撤回后重交和跨日不重复计分",
   const rest = D.claim(rows, profile, day);
   assert.equal(D.reward(rest), 15);
   rows.push(...rest, ...prize);
-  assert.equal(D.summary(day, profile, rows).pet.balance, 88);
-  assert.equal(D.summary(day, profile, rows).records.length, 7);
+  assert.equal(D.summary(day, profile, rows).pet.balance, 98);
+  assert.equal(D.summary(day, profile, rows).records.length, 8);
   assert.equal(check(rows).box.state, "taken");
   assert.equal(D.claim(rows, profile, D.shift(day, -1)).length, 0);
 });
@@ -74,7 +75,7 @@ test("探索终点可达到，进度不超过路线长度", () => {
   const q = check(rows, profile, D.shift(day, -7));
   assert.equal(q.progress, 100);
   assert.equal(q.index, 4);
-  assert.equal(q.steps, 49);
+  assert.equal(q.steps, 56);
 });
 test("微信首页切换日期、查看故事和领取宝箱", () => {
   let page;
@@ -103,8 +104,8 @@ test("微信首页切换日期、查看故事和领取宝箱", () => {
   assert.equal(page.data.quest.box.prize, 18);
   page.gift();
   page.gift();
-  assert.equal(page.data.pet.balance, 88);
-  assert.equal(page.data.quest.steps, 7);
+  assert.equal(page.data.pet.balance, 98);
+  assert.equal(page.data.quest.steps, 8);
   page.node({ currentTarget: { dataset: { index: 0 } } });
   assert.ok(page.data.story);
   page.weekday({ currentTarget: { dataset: { day: D.shift(day, -1) } } });

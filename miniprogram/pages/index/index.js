@@ -168,7 +168,12 @@ Page({
       const quest = m.tab === "daily" ? Daily.quest(m, records) : null;
       const buddy = Companion.evolve(Companion.look(profile), m.pet);
       const icon = (id) =>
-        ({ diary: "leaf", quote: "books", extra: "orb" })[F.kind(id)] || id;
+        ({
+          hanzi: "learn-writing",
+          diary: "leaf",
+          quote: "books",
+          extra: "orb",
+        })[F.kind(id)] || id;
       this.setData({
         ...m,
         quest,
@@ -176,7 +181,7 @@ Page({
         story: "",
         giftText: "",
         opening: false,
-        book: Daily.taskBook(m, this.data.book, 7),
+        book: Daily.taskBook(m, this.data.book, 8),
         school: m.tab === "study" ? Companion.desk(m) : null,
         rows: m.rows.map((t) => ({ ...t, icon: icon(t.id) })),
         records: m.records.map((r) => ({
@@ -294,6 +299,13 @@ Page({
     return this.open(e);
   },
   open(e) {
+    if (e.currentTarget.dataset.id === "hanzi") {
+      if (this.data.day !== Daily.date())
+        return this.edit("hanzi", null, null, true);
+      return wx.navigateTo({
+        url: "/pages/shelf/dictate?profile=" + this.data.profile,
+      });
+    }
     if (
       this.data.day === Daily.date() &&
       e.currentTarget.dataset.id === "dictation"
@@ -320,7 +332,7 @@ Page({
     const { book } = this.data;
     const page = book.page + Number(e.currentTarget.dataset.step);
     if (page < 0 || page >= book.pageCount) return;
-    this.setData({ book: Daily.taskBook(this.data, { ...book, page }, 7) });
+    this.setData({ book: Daily.taskBook(this.data, { ...book, page }, 8) });
   },
   menu(e) {
     this.focusStudy = true;

@@ -1,3 +1,4 @@
+const Han = require("./han");
 const W = require("./workshop");
 const C = require("../../utils/companion");
 const Daily = require("../../utils/daily");
@@ -118,7 +119,12 @@ Page({
       ? "lesson-" + (this.data.q.media || this.data.q.clip)
       : this.data.q.sound;
     const local = !rate && Number.isInteger(this.data.q.audio);
-    if (!local && !/^(w-[a-zA-Z]+|kid-[a-z0-9]+|lesson-[a-z0-9]+)$/.test(sound))
+    if (
+      !local &&
+      !/^(w-[a-zA-Z]+|kid-[a-z0-9]+|han-[a-f0-9]{10}|lesson-[a-z0-9]+)$/.test(
+        sound,
+      )
+    )
       return;
     if (rate) wx.createVideoContext("micro", this).pause();
     this.onHide();
@@ -210,6 +216,28 @@ Page({
     wx.setNavigationBarTitle({ title: Daily.label(profile) + " · 课本讲解" });
     this.start(base);
   },
+  changeHan(e) {
+    this.setData({ hanTab: Number(e.currentTarget.dataset.id) });
+  },
+  readHan(e) {
+    const hanWord = Number(e.currentTarget.dataset.id);
+    this.setData({ hanWord });
+    if (this.data.showFilm) wx.createVideoContext("micro", this).pause();
+    this.onHide();
+    this.voice = wx.createInnerAudioContext();
+    this.voice.onError(() =>
+      wx.showToast({ title: "请检查网络后重试", icon: "none" }),
+    );
+    this.voice.src =
+      "https://happpyx.github.io/kids-learning/speech/" +
+      this.data.han.words[hanWord].sound +
+      ".mp3";
+    this.voice.play();
+  },
+  writeHan(e) {
+    this.data.hanNote = e.detail.value;
+    C.save(this.noteKey, e.detail.value);
+  },
   start(base) {
     this.onHide();
     const { mode, subject, profile, errors } = this.data;
@@ -223,7 +251,13 @@ Page({
       this.reviewSubject,
     );
     const w = this.run.watch;
+    const han = errors ? null : Han.lesson(base);
+    this.noteKey = han ? Han.noteKey(profile, base) : "";
     this.setData({
+      han,
+      hanTab: 0,
+      hanWord: 0,
+      hanNote: han ? C.read(this.noteKey, "") : "",
       ...this.run.state(),
       base,
       showFilm: !!w && !base?.reading,

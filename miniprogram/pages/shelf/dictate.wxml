@@ -1,0 +1,29 @@
+<view wx:if="{{v}}" class="skin han-page" style="{{skin}}">
+ <view class="han-label">{{v.edition}} · 随课精选词</view>
+ <picker range="{{v.titles}}" value="{{v.index}}" bindchange="choose"><view class="han-pick">⌄　{{v.title}}</view></picker>
+ <view class="han">
+  <block wx:if="{{v.done}}">
+   <view class="han-score">{{v.retry?'订正完成':v.submitted?'已打卡':'听写完成'}} · {{v.correct}} / {{v.total}}</view>
+   <view class="han-grid"><view wx:for="{{v.results}}" wx:key="w" class="han-word {{item.ok?'':'selected'}}" data-action="say" data-id="{{index}}" bindtap="tap"><text class="han-py">{{item.py}}</text>{{item.w}} {{item.ok?'✓':'↺'}}</view></view>
+   <view class="han-sub">{{v.missed.length?'↺ 错词已进错题本':'全部写对啦'}} · 点词重听</view>
+   <block wx:if="{{v.submitted||v.retry}}">
+    <view wx:if="{{v.missed.length}}" class="han-btn main" bindtap="tap" data-action="retry">只练错词</view>
+    <view class="han-btn wide" bindtap="tap" data-action="again">整课再练</view>
+   </block>
+   <view wx:else class="han-btn main" bindtap="tap" data-action="submit">完成打卡</view>
+  </block>
+  <block wx:else>
+   <view class="han-tabs"><view class="han-btn {{!v.typed?'active':''}}" bindtap="tap" data-action="paper">纸笔自评</view><view class="han-btn {{v.typed?'active':''}}" bindtap="tap" data-action="type">键盘输入</view></view>
+   <view class="han-sub">{{v.retry?'错词订正':'听写'}} · 第 {{v.i+1}} / {{v.total}} 词</view>
+   <view class="han-track"><view wx:for="{{v.order}}" wx:key="*this" class="han-step {{index===v.i?'here':index<v.i?'past':''}}"></view></view>
+   <view class="han-controls"><view class="han-btn listen" bindtap="tap" data-action="play">{{v.heard?'▶ 再听':'▶ 听词'}}</view><view class="han-btn" bindtap="tap" data-action="slow">慢速听</view></view>
+   <view wx:if="{{v.shown}}" class="han-score"><view class="han-py">{{v.focus.py}}</view>{{v.focus.w}}</view>
+   <input wx:if="{{v.typed}}" class="han-answer" disabled="{{v.shown}}" value="{{v.input}}" bindinput="type" placeholder="输入听到的词" maxlength="12"/>
+   <view class="han-sub">{{v.shown?(v.typed?(v.input===v.focus.w?'答对啦':'看清字形，再写一遍'):'对照纸上的字，检查偏旁和笔画'):v.typed?'听一听，再输入完整词语':'准备好纸笔，听完写在纸上'}}</view>
+   <view wx:if="{{!v.shown}}" class="han-btn main" bindtap="tap" data-action="show">核对答案</view>
+   <view wx:elif="{{v.typed}}" class="han-btn main" bindtap="tap" data-action="yes">{{v.i+1===v.total?'查看结果':'下一词'}}</view>
+   <view wx:else class="han-controls"><view class="han-btn" bindtap="tap" data-action="no">需要订正</view><view class="han-btn active" bindtap="tap" data-action="yes">我写对了</view></view>
+  </block>
+ </view>
+ <week-log wx:if="{{log}}" child="{{profile}}" kind="hanzi" anchor="{{day}}"/>
+</view>

@@ -222,7 +222,10 @@ const task = (id) =>
     options: [],
   };
 function icon(id) {
-  id = { extra: "orb", diary: "leaf", quote: "books" }[Family.kind(id)] || id;
+  id =
+    { hanzi: "learn-writing", extra: "orb", diary: "leaf", quote: "books" }[
+      Family.kind(id)
+    ] || id;
   return '<img class="badge" alt="" src="art/' + id + '.svg">';
 }
 let tab = "daily",
@@ -314,23 +317,21 @@ function speak(stage, q) {
 }
 let bookState = {};
 function showBook(m) {
-  const b = (bookState = Daily.taskBook(m, bookState, 7));
+  const b = (bookState = Daily.taskBook(m, bookState, 8));
   const box = quest.box;
   return (
     calendar(quest) +
-    `<div class="quest-head"><b>${m.today ? "今日历练" : "当日历练"}<span class="fraction">${m.count} / ${m.total}</span></b><button class="box-tip" data-do="gift">${box.hint} ›</button></div><div class="task-volume">${
+    `<div class="quest-head"><b>${m.today ? "今日历练" : "当日历练"}<span class="fraction">${m.count} / ${m.total}</span></b><button class="box-tip treasure ${box.state}" data-do="gift" aria-label="每日宝箱 ${box.hint}"><img class="gift-art" src="art/quest/4.svg" alt="">${box.hint} ›</button></div><div class="task-volume">${
       b.entries.length
         ? `<div class="task-squares">${b.entries
             .map((t) => {
               const revise = t.revise >= 0;
-              return `<button class="square-entry is-${t.state} kind-${t.kind} ${revise ? "needs-edit" : ""}" data-do="${revise ? "revise" : t.id === "dictation" ? "dictation" : "new"}" data-id="${escapeHTML(String(revise ? t.revise : t.id))}" aria-label="${escapeHTML(t.name + " " + t.mark + " " + t.detail)}">
+              return `<button class="square-entry is-${t.state} kind-${t.kind} ${revise ? "needs-edit" : ""}" data-do="${revise ? "revise" : ["hanzi", "dictation"].includes(t.id) ? t.id : "new"}" data-id="${escapeHTML(String(revise ? t.revise : t.id))}" aria-label="${escapeHTML(t.name + " " + t.mark + " " + t.detail)}">
  <span class="square-icon">${icon(t.id)}${t.state !== "todo" || revise ? `<span class="status-dot" aria-hidden="true" title="${escapeHTML(t.mark)}"></span>` : ""}</span>
  <span class="square-copy">${escapeHTML(t.title)}</span>
  </button>`;
             })
-            .join(
-              "",
-            )}<button class="square-entry treasure ${box.state}" data-do="gift" aria-label="每日宝箱 ${box.hint}"><span class="square-icon"><img class="gift-art" src="art/quest/4.svg" alt=""></span><span class="square-copy">每日宝箱</span></button></div>`
+            .join("")}</div>`
         : `<div class="task-empty">${b.empty}</div>`
     }${b.pageCount > 1 ? `<div class="book-pager"><button data-do="bookPage" data-id="-1" ${!b.page ? "disabled" : ""}>上一页</button><span>${b.page + 1} / ${b.pageCount}</span><button data-do="bookPage" data-id="1" ${b.page + 1 >= b.pageCount ? "disabled" : ""}>下一页</button></div>` : ""}<div class="gift-detail" role="status"></div></div>` +
     landscape(quest)
@@ -930,6 +931,12 @@ document.addEventListener("click", async (e) => {
       return shelfAction("shelf", "books");
     case "follow":
       return openEnglish("read", id === undefined ? undefined : Number(id));
+    case "hanzi":
+      if (day !== Daily.date()) {
+        openPage("打卡记录", "");
+        return mountWeek(sheet, action, day);
+      }
+      return openHan();
     case "ear":
     case "dictation":
       if (day !== Daily.date()) {
@@ -948,7 +955,7 @@ document.addEventListener("click", async (e) => {
       voice.play().catch(() => (el.textContent = "播放失败，点此重试"));
       return;
     case "wordReplay":
-      if (!/^(w-[A-Za-z]+|kid-[a-z0-9]+)$/.test(id)) return;
+      if (!/^(w-[A-Za-z]+|han-[a-f0-9]{10}|kid-[a-z0-9]+)$/.test(id)) return;
       voice?.pause();
       voice = new Audio("speech/" + id + ".mp3");
       voice.play().catch(() => (el.textContent = "播放失败，点此重试"));

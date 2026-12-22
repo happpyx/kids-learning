@@ -105,7 +105,7 @@ test("幼儿园有四项且不含作业；学习独立；每类每天只得一�
   assert.equal(daily.count, 2);
   assert.equal(daily.completed, 2);
   assert.equal(daily.pet.balance, 30);
-  assert.equal(Daily.summary(day, "grade3", list).total, 7);
+  assert.equal(Daily.summary(day, "grade3", list).total, 8);
   assert.equal(Daily.wallet(list, "grade3").balance, 0);
   for (let i = 0; i < 3; i++) list.push(Daily.spend(list, child, "feed"));
   assert.equal(Daily.wallet(list, child).level, 2);

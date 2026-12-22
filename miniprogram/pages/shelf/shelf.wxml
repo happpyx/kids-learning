@@ -34,6 +34,16 @@
  <view class="r-note">{{steps[seg].body}}</view>
  <view wx:if="{{subject==='英语'}}" class="r-line"><text class="r-link" data-rate="1" bindtap="wordReplay">▶ 例句跟读</text><text class="r-link" data-rate="0.75" bindtap="wordReplay">慢速 0.75×</text><text class="r-link" wx:if="{{related}}" bindtap="follow">单词跟读 ›</text></view>
  <view wx:if="{{failed}}" class="r-link" bindtap="reload">加载失败，点此重试</view></block>
+ <view class="han" wx:if="{{han}}">
+   <view class="han-tabs"><view wx:for="{{han.tabs}}" wx:key="name" class="han-btn {{hanTab===index?'active':''}}" bindtap="changeHan" data-id="{{index}}">{{item.name}}</view></view>
+   <block wx:for="{{han.tabs[hanTab].blocks}}" wx:key="label"><view class="han-label">{{item.label}}</view><view class="han-copy">{{item.body}}</view></block>
+   <block wx:if="{{han.tabs[hanTab].kind==='words'}}">
+    <view class="han-grid"><view wx:for="{{han.words}}" wx:key="w" class="han-word {{hanWord===index?'selected':''}}" bindtap="readHan" data-id="{{index}}"><text class="han-py">{{item.py}}</text>{{item.w}}</view></view>
+    <view class="han-letters"><view wx:for="{{han.words[hanWord].letters}}" wx:key="index"><view class="han-label">{{item.py}}</view><view class="han-box">{{item.ch}}</view><view class="han-py">{{item.radical}}部 · {{item.count}}画</view></view></view>
+    <view class="han-btn main" bindtap="readHan" data-id="{{hanWord}}">▶ 听读「{{han.words[hanWord].w}}」</view><view class="han-sub">点词听读 · 随课精选词</view>
+   </block>
+   <block wx:if="{{han.tabs[hanTab].kind==='note'}}"><textarea class="han-input" maxlength="2000" value="{{hanNote}}" bindinput="writeHan" placeholder="把你的想法写在这里…"/><view class="han-sub">草稿自动保存在本机</view></block>
+ </view>
  </block>
  <view class="challenge {{q.pic?'buds':''}}">
  <view class="r-line"><text class="r-bold">{{errors?'再试一次':kids?q.topic:'随堂练习'}}</text><text class="r-meta">{{errors?progress:(pos+1)+' / '+total}}</text></view>

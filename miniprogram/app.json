@@ -10,39 +10,27 @@
   "subpackages": [
     {
       "root": "pages/shelf",
-      "pages": [
-        "shelf"
-      ]
+      "pages": ["shelf", "dictate"]
     },
     {
       "root": "pages/grade3",
-      "pages": [
-        "grade3"
-      ]
+      "pages": ["grade3"]
     },
     {
       "root": "pages/grade5",
-      "pages": [
-        "grade5"
-      ]
+      "pages": ["grade5"]
     },
     {
       "root": "pages/preschool",
-      "pages": [
-        "preschool"
-      ]
+      "pages": ["preschool"]
     },
     {
       "root": "pages/parent",
-      "pages": [
-        "parent"
-      ]
+      "pages": ["parent"]
     },
     {
       "root": "pages/english",
-      "pages": [
-        "english"
-      ]
+      "pages": ["english"]
     }
   ]
 }
