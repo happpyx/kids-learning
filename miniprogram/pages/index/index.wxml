@@ -11,7 +11,7 @@
   </view>
   <view class="habitat">
     <view class="greet" data-scene="1" bindtap="greet" data-id="pat" aria-label="摸摸{{buddy.name}}">
-      <image class="vista" mode="aspectFill" src="/art/{{buddy.form.image}}.jpg" aria-label="{{buddy.name}} · {{buddy.form.name}}"/>
+      <image class="vista" mode="aspectFill" src="/art/realm-{{buddy.id}}.jpg" aria-label="{{buddy.name}} · {{buddy.form.name}}"/>
       <canvas id="portrait" type="webgl" class="living"></canvas>
       <canvas id="living" type="2d" class="living"></canvas>
       <view class="whisper {{reaction.action?'talking':''}}">{{reaction.action==='evolve'?'进化时刻':reaction.text}}</view>
@@ -28,7 +28,7 @@
        <image mode="aspectFill" class="evo-art" src="/art/{{item.image}}.jpg"/><view>Lv.{{item.level}} · {{item.name}}<view class="muted">{{item.stage===buddy.form.stage?'当前形态':item.unlocked?'已解锁':'未解锁'}} · {{item.move}}</view><view class="replay" wx:if="{{item.unlocked && item.stage>1}}" data-stage="{{item.stage}}" bindtap="replay">▷ 回放进化</view></view>
       </view>
     </view>
-    <view class="friends"><view class="touch" bindtap="greet" data-id="signature">{{buddy.form.move}}</view><view class="touch" bindtap="greet" data-id="pat">摸摸头</view><view class="touch" bindtap="greet" data-id="start">✦ 摘星星</view></view>
+    <view class="friends"><view class="touch" bindtap="greet" data-id="signature">{{routeLabel}}</view><view class="touch" bindtap="greet" data-id="pat">摸摸头</view><view class="touch" bindtap="greet" data-id="start">✦ 摘星星</view></view>
     <view class="guide" wx:if="{{adopted}}">已认领 · {{buddy.name}} 是你的专属灵宠。家长可在家长中心更换。</view>
     <block wx:else>
       <view class="adoption" bindtap="adopt" data-id="{{buddy.id}}">认领{{buddy.name}} · {{buddy.kind}}</view>

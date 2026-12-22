@@ -94,7 +94,12 @@ Page({
             request: (fn) => canvas.requestAnimationFrame(fn),
             cancel: (n) => canvas.cancelAnimationFrame(n),
           });
-          this.player.update(this.data.buddy, this.data.reaction.action);
+          this.player.update(
+            this.data.buddy,
+            this.data.reaction.action,
+            undefined,
+            this.data.reaction.before,
+          );
         }),
     );
   },
@@ -127,6 +132,7 @@ Page({
         })),
         due: Companion.due(profile, today),
         buddy,
+        routeLabel: Living.routeLabel(buddy),
         showForms: false,
         reaction: Companion.response(buddy, ""),
         adopted: !!Companion.bound(profile),
@@ -242,15 +248,18 @@ Page({
       return;
     this.react(e.currentTarget.dataset.id);
   },
-  react(action, target) {
-    this.player?.update(this.data.buddy, action, target);
+  react(action, target, before = "") {
+    this.player?.update(this.data.buddy, action, target, before);
     clearTimeout(this.bubble);
     this.bubble = setTimeout(
       () => this.setData({ "reaction.text": "摸摸我", "reaction.action": "" }),
-      action === "evolve" ? 4100 : 2300,
+      action === "evolve" ? (before === "feed" ? 7300 : 4100) : 2300,
     );
     this.setData({
-      reaction: Companion.response(this.data.buddy, action, this.data.reaction),
+      reaction: {
+        ...Companion.response(this.data.buddy, action, this.data.reaction),
+        before,
+      },
     });
     if (["start", "feed", "play", "signature", "evolve"].includes(action))
       wx.pageScrollTo({ scrollTop: 0, duration: 0 });
@@ -297,7 +306,11 @@ Page({
       this.setData({ notice: "" });
       const before = this.data.buddy.form.stage;
       this.refresh();
-      this.react(this.data.buddy.form.stage > before ? "evolve" : id);
+      this.react(
+        this.data.buddy.form.stage > before ? "evolve" : id,
+        undefined,
+        id,
+      );
     } catch (err) {
       warn(err.message || "保存失败");
     }

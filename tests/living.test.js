@@ -155,3 +155,47 @@ test("进化回放只读取原图，切换到新形态后恢复当前灵宠，�
   assert.equal(shown, "art/evening-3.jpg");
   player.stop();
 });
+
+test("全部原画均可往返场景、靠近固定的果子并在吃完后回到原位", () => {
+  const rig = require("../docs/portrait");
+  for (const { id } of C.pets)
+    for (let stage = 1; stage <= 3; stage++) {
+      const at = (mode, time) => rig.motion(id, stage, time, mode, time);
+      const rest = at("", 0);
+      assert.ok(rest.paths[0].length > 20);
+      assert.ok(at("signature", 1.1).x - at("signature", 3.3).x > 200);
+      for (const action of ["signature", "play", "feed", "evolve"]) {
+        const end = at(action, 4.5);
+        assert.deepEqual(
+          [end.x, end.y, end.s, end.roll],
+          [rest.x, rest.y, rest.s, 0],
+        );
+      }
+      const p = at("feed", 1.45),
+        [mx, my] = rig.poses[id][stage - 1][2];
+      assert.deepEqual(p.fruit, at("feed", 0.25).fruit);
+      assert.ok(p.x - rest.x > 55);
+      assert.ok(
+        Math.hypot(
+          p.x + (mx - p.cx) * p.s - p.fruit[0],
+          p.y + (my - p.cy) * p.s - p.fruit[1],
+        ) < 6,
+      );
+    }
+});
+
+test("进化中途新旧形态共同绘制，前后只保留对应形态", () => {
+  const { layers } = require("../docs/portrait");
+  for (const target of [2, 3]) {
+    const at = (t) => layers(target, t, { target });
+    assert.deepEqual(at(0.5), [[target - 1, 1, -1]]);
+    for (const t of [1.5, 1.9, 2, 2.1, 2.5]) {
+      const [old, next] = at(t);
+      assert.equal(old[0], target - 1);
+      assert.equal(next[0], target);
+      assert.ok(old[1] > 0 && next[1] > 0);
+      assert.equal(old[1] + next[1], 1);
+    }
+    assert.deepEqual(at(3), [[target, 1, 1]]);
+  }
+});

@@ -44,7 +44,7 @@ const Living = (() => {
     const u = Math.min(1, age / 1.9),
       pulse = u === 1 ? 0 : sin(pi * u),
       pat = action === "pat" ? pulse : 0,
-      eat = action === "feed" ? pulse : 0;
+      eat = action === "feed" && age < 3.2;
     const active =
       ["signature", "play", "star", "start"].includes(action) || scene;
     const power = scene ? sin((pi * age) / 4) : active ? pulse : 0,
@@ -304,16 +304,16 @@ const Living = (() => {
         );
       }
     }
-    const [face, , mouth] = Rig.poses[id][stage - 1],
-      x = face[0] * 1.5,
-      y = face[1] * 1.5;
-    if (eat > 0.01) {
-      const travel = Math.min(1, u * 1.65),
-        scale = Math.min(1, 5 * u, Math.max(0, (0.8 - u) * 4));
+    const [face] = Rig.poses[id][stage - 1],
+      p = Rig.motion(id, stage, t, action, age),
+      x = 1.5 * (p.x + (face[0] - p.cx) * p.s * p.dir),
+      y = 1.5 * (p.y + (face[1] - p.cy) * p.s);
+    if (eat) {
+      const scale = Math.max(0, Math.min(1, age * 6, (1.94 - age) * 2.05));
       if (scale > 0)
         group(
-          mouth[0] * 1.5 + (mouth[0] < 210 ? -138 : 113) * (1 - travel),
-          mouth[1] * 1.5 + 10 + 72 * (1 - travel) - 25 * sin(pi * travel),
+          p.fruit[0] * 1.5,
+          p.fruit[1] * 1.5,
           0.28 * sin(beat),
           () => {
             oval(0, 0, 17, 17, grad(-16, 32, "#ffac50", "#cc2519"), cream);
@@ -385,7 +385,11 @@ const Living = (() => {
       c.fillRect(0, 0, 600, 300);
       c.restore();
       if (flash) {
-        c.fillStyle = "rgba(255,249,211," + flash + ")";
+        const halo = c.createRadialGradient(300, 126, 0, 300, 126, 155);
+        halo.addColorStop(0, "rgba(255,249,211," + flash * 0.17 + ")");
+        halo.addColorStop(0.53, "rgba(255,214,138," + flash * 0.59 + ")");
+        halo.addColorStop(1, "rgba(255,230,175,0)");
+        c.fillStyle = halo;
         c.fillRect(-300, -300, 1200, 900);
       }
       c.fillStyle = "rgba(38,21,54,.76)";
@@ -393,7 +397,7 @@ const Living = (() => {
       c.fillStyle = cream;
       c.font = "bold 22px sans-serif";
       c.textAlign = "center";
-      c.fillText(age < 2 ? title : "进化成功 · " + formName, 300, 288);
+      c.fillText(age < 2.64 ? title : "进化成功 · " + formName, 300, 288);
     }
     c.restore();
   }
@@ -409,7 +413,8 @@ const Living = (() => {
     let stopped = false,
       last = -Infinity,
       start = 0,
-      action = "",
+      current = "",
+      lead = "",
       buddy,
       target,
       handle,
@@ -437,15 +442,19 @@ const Living = (() => {
       if (frames && now - last >= 1 / 30 && !env.hidden()) {
         last = now;
         const reduced = env.reduced(),
-          age = reduced ? 9 : now - start,
+          elapsed = reduced ? 12 : now - start,
+          intro = lead === "feed" ? 3.2 : 0,
+          action = elapsed < intro ? lead : current,
+          age = elapsed < intro ? elapsed : elapsed - intro,
           t = reduced ? 0 : now % 3600;
-        const level = buddy.form.stage,
+        const level = elapsed < intro ? target - 1 : buddy.form.stage,
           scene = action === "evolve" && age < 4;
         const stage = scene ? (age < 2 ? target - 1 : target) : level;
-        const image = frames[stage - 1];
+        const image = frames[stage - 1],
+          pair = scene ? { target, frames } : null;
         if (model && image) {
           try {
-            model.draw(image, buddy.id, stage, t, action, age);
+            model.draw(image, buddy.id, stage, t, action, age, pair);
           } catch (error) {
             console.warn(error);
             model.dispose();
@@ -468,7 +477,18 @@ const Living = (() => {
         if (!model && image) {
           ctx.save();
           ctx.globalCompositeOperation = "destination-over";
-          ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+          Rig.fallback(
+            ctx,
+            canvas.width,
+            canvas.height,
+            frames,
+            buddy.id,
+            stage,
+            t,
+            action,
+            age,
+            pair,
+          );
           ctx.restore();
         }
         if (reduced) last = Infinity;
@@ -489,7 +509,7 @@ const Living = (() => {
     }
     tick();
     return {
-      update(b, a = "", stage = b.form.stage) {
+      update(b, a = "", stage = b.form.stage, before = "") {
         const token = ++version;
         const needed = b.forms.map((f) =>
           f.stage === b.form.stage ||
@@ -501,7 +521,8 @@ const Living = (() => {
           if (stopped || token !== version) return;
           frames = loaded;
           buddy = b;
-          action = a;
+          current = a;
+          lead = a === "evolve" ? before : "";
           target = stage;
           start = Date.now() / 1000;
           last = -Infinity;
@@ -510,6 +531,11 @@ const Living = (() => {
       stop,
     };
   }
-  return { frame, mount };
+  function routeLabel(buddy) {
+    return { swim: "游一圈", fly: "飞一圈", hop: "跳一圈", run: "跑一圈" }[
+      Rig.route(buddy.id, buddy.form.stage)
+    ];
+  }
+  return { frame, mount, routeLabel };
 })();
 if (typeof module !== "undefined") module.exports = Living;
