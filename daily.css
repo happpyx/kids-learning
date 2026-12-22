@@ -1157,7 +1157,6 @@ body .primary:not(:disabled),
 .world-daily .contents{margin:16px 0 0}
 .world-daily .headline h2{font-size:21px;line-height:28px;letter-spacing:0}
 .world-daily .daily-guide span{white-space:nowrap}
-.world-daily .book-tabs button:hover{color:var(--tone)}
 .world-daily > h2{margin:12px 0 4px;gap:8px}
 .world-daily h2 button,.world-daily .headline button,.world-daily article button,.world-daily article summary{min-height:44px;min-width:44px;font-size:14px;font-weight:600}
 .world-daily article summary{line-height:44px;cursor:pointer;color:var(--tone)}
@@ -1186,7 +1185,7 @@ body .primary:not(:disabled),
  .world-daily .dock button{padding:0;min-height:44px;gap:6px}
  .world-daily .dock button[aria-pressed=true]{background:var(--mist)}
  .world-daily .dock .badge{width:22px;height:22px;padding:0}
- .world-daily .contents,.world-daily .book-paper,.world-daily .book-tabs{margin:0}
+ .world-daily .contents,.world-daily .book-paper{margin:0}
 }
 body:has(.world-daily) #sheet .dialog-title button[data-do=close]{width:44px;height:44px;flex:none;color:var(--tone)}
 #sheet .check-form .options:empty,#sheet .check-form [role=alert]:empty{display:none}

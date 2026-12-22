@@ -203,7 +203,7 @@
 }
 
 /* 每日历练任务簿 */
-.book-progress,.book-tabs,.part-heading,.square-entry,.study-link,.square-icon,.task-tick{
+.book-progress,.part-heading,.square-entry,.study-link,.square-icon{
  display:flex;align-items:center;
 }
 .book-track{flex:1;background:#422b181a;height:8px;border-radius:8px;overflow:hidden}
@@ -227,10 +227,6 @@
 .kind-quote .square-icon,.kind-sport .square-icon{background:#e6f1ff}
 .kind-extra .square-icon{background:#fff3d8}
 .square-copy{min-width:0;max-width:100%;text-wrap:balance;overflow-wrap:anywhere;word-break:break-word}
-.task-tick{position:absolute;right:-4px;top:-4px;background:#138364;border:2px solid white;border-radius:50%;width:17px;height:17px;color:white;font-size:12px;justify-content:center;box-sizing:content-box}
-.task-note{font-size:12px;font-weight:600;white-space:nowrap;color:var(--tone)}
-.is-pending .task-note{color:#935617}
-.is-done .task-note{color:#147658}
 .task-empty{text-align:center;font-size:14px;color:#706d68;padding:28px 0}
 .book-gain{position:absolute;bottom:0;left:-8px;color:var(--tone);background:#fff4c9;font-size:14px;font-weight:700;border-radius:14px;padding:2px 7px;white-space:nowrap;opacity:0;animation:bookReward 1.1s ease-out}
 @keyframes bookReward{
@@ -267,26 +263,16 @@
 .world-daily .study-link .study-brief{font-size:13px;font-weight:500;min-width:0;color:var(--tone);overflow-wrap:anywhere}
 .study-link strong,.study-go{white-space:nowrap}
 .book-paper{margin-top:12px}
-.book-tabs{padding:0;gap:0;margin:0 0 12px}
-.book-tabs .book-choice,.book-tabs button{position:relative;flex:1;display:flex;justify-content:center;align-items:center;gap:5px;min-height:46px;box-sizing:border-box;line-height:22px;font-size:15px;white-space:nowrap;font-weight:500;color:var(--sub);padding:0}
-.book-tabs .selected,.book-tabs button[aria-pressed="true"]{color:var(--tone);font-weight:750}
-.paw-trail{position:relative;order:-1;flex:0 0 20px;height:18px;pointer-events:none;animation:paw-land .32s ease-out}
-.paw-print{display:block;position:absolute;left:4px;bottom:1px;width:12px;height:9px;background:currentColor;border-radius:60% 60% 45% 45% / 80% 80% 40% 40%;transform:rotate(-12deg)}
-.paw-print::before,.paw-print::after{content:"";position:absolute;width:4px;height:5px;background:currentColor;border-radius:50%}
-.paw-print::before{top:-6px;left:1px;box-shadow:6px 0 currentColor}
-.paw-print::after{left:-4px;top:-2px;box-shadow:16px 0 currentColor}
-@keyframes paw-land{0%{opacity:0;transform:translateY(-5px) scale(.6)}65%{opacity:1;transform:scale(1.14)}100%{transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){.paw-trail{animation:none}}
 .task-volume{background:#fff;border-radius:20px;padding:20px 16px 24px}
-.task-note{font-size:12px;line-height:18px}
-.task-squares .is-pending .task-note{background:#fff3d6;color:#834810}
-.task-squares .is-done .task-note{background:#e7f7f1;color:#10694f}
-.task-squares .task-note{padding:1px 4px;border-radius:6px}
+.task-note{margin-top:-5px;font-size:12px;line-height:18px;color:#74717a;font-weight:400;white-space:nowrap}
+.is-done .task-note{color:#107152;font-weight:600}
+.is-done .task-note::before{content:"✓";margin-right:3px}
+.is-pending .task-note,.needs-edit .task-note{padding:0 5px;border-radius:6px;background:#fff3d6;color:#834810;font-weight:600}
 .world-daily .square-entry:active{opacity:.7}
 @media(max-width:380px){
  .world-daily .when{font-size:12px}
  .world-daily .tabs view,.world-daily .profiles button{padding:0 3px;font-size:14px}
- .world-daily .parent-entry,.world-daily .skyline .coin,.world-daily .book-choice,.world-daily .book-tabs button{font-size:13px}
+ .world-daily .parent-entry,.world-daily .skyline .coin{font-size:13px}
  .world-daily .balance-chip{padding:0 7px}
  .task-squares{column-gap:4px}
  .square-entry{font-size:13px}
@@ -307,9 +293,6 @@
  .world-daily .long-profiles .when,.world-daily .long-profiles picker{margin-left:auto}
 }
 
-@media(max-width:380px){
- .world-daily .book-tabs button,.world-daily .book-tabs .book-choice{font-size:13px;gap:3px}
-}
 @media(max-width:350px){
  .world-daily .parent-entry,.world-daily .skyline .coin{font-size:12px}
  .world-daily .skyline .balance-chip{padding:0 6px}
