@@ -65,13 +65,13 @@ function mountWeek(parent, type, anchor) {
       q.onerror = () => fail(q.error);
     });
     if (turn !== ticket || !box.isConnected) return;
-    box.innerHTML = `<div class="log-title"><b>打卡记录</b><button data-week="today">本周</button></div>
+    box.innerHTML = `<div class="log-title"><b>${type === "study" ? "每周学习" : "打卡记录"}</b><button data-week="today">本周</button></div>
      <div class="week-switch"><button data-week="prev" aria-label="上一周">‹</button><span>${current.caption}</span><button data-week="next" aria-label="下一周" ${current.last ? "disabled" : ""}>›</button></div>
      ${
        rows
          .map(
            (r, i) => `<div class="log-entry" data-index="${i}">
-       <div class="log-meta">${r.day}　${escapeHTML(r.time || "")}　${escapeHTML(r.label || "")}</div>
+       <div class="log-meta">${r.day}　${escapeHTML(r.time || "")}　${escapeHTML(r.score || "")} ${escapeHTML(r.label || "")}</div>
        <b>${escapeHTML(r.title)}${r.minutes ? " · " + Number(r.minutes) + " 分钟" : ""}</b>
        ${r.body ? `<div class="log-copy">${escapeHTML(r.body)}</div>` : ""}
        ${r.source ? "<p>出处 · " + escapeHTML(r.source) + "</p>" : ""}
@@ -85,7 +85,8 @@ function mountWeek(parent, type, anchor) {
        <button data-week="delete">${r.status === "pending" ? "撤回" : "删除"}</button></div>
        <div class="log-edit"></div></div>`,
          )
-         .join("") || '<div class="empty-work">这周还没有打卡记录</div>'
+         .join("") ||
+       `<div class="empty-work">这周还没有${type === "study" ? "学习" : "打卡"}记录</div>`
      }`;
     for (const row of box.querySelectorAll(".log-entry")) {
       const img = row.querySelector("img");
