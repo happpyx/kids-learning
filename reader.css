@@ -351,3 +351,200 @@
 .reader .buds .bookopt {
   font-size: 22px;
 }
+
+/* 随课精读与听写 */
+.han-page {
+  max-width: 540px;
+  margin: auto;
+  padding: 0 16px;
+}
+.han {
+  margin: 16px 0;
+  padding: 16px;
+  background: white;
+  border-radius: 22px;
+  color: #372e32;
+  box-shadow: 0 5px 20px #86552c0a;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.han-tabs,
+.han-controls,
+.han-letters,
+.han-track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.han-tabs {
+  border-radius: 16px;
+  padding: 4px;
+  background: #f8f6f2;
+  gap: 3px;
+}
+.han .han-btn,
+.han .han-word,
+.han-page .han-pick {
+  margin: 0;
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  text-align: center;
+  border: 0;
+  padding: 11px 3px;
+  line-height: 1.45;
+  border-radius: 13px;
+  background: var(--mist);
+  color: var(--tone);
+  font-size: 15px;
+  font-weight: 600;
+  flex: 1;
+}
+.han-tabs .han-btn {
+  color: #746865;
+  background: transparent;
+  font-size: 14px;
+}
+.han .active,
+.han .main,
+.han .listen {
+  background: var(--tone);
+  color: white;
+}
+.han .main,
+.han .wide {
+  margin-top: 12px;
+  width: 100%;
+}
+.han-label {
+  color: var(--tone);
+  font-weight: 700;
+  font-size: 14px;
+  margin: 16px 0 6px;
+  line-height: 1.5;
+}
+.han-copy {
+  white-space: pre-line;
+  line-height: 1.85;
+}
+.han-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+.han .han-word {
+  background: #fcf8f3;
+  color: #3b3030;
+  font-size: 17px;
+  align-content: center;
+  overflow-wrap: anywhere;
+}
+.han .selected {
+  box-shadow: inset 0 0 0 1.5px var(--tone);
+  background: var(--mist);
+  color: var(--tone);
+}
+.han-py,
+.han-sub {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
+  color: #736967;
+  line-height: 1.55;
+  text-align: center;
+}
+.han-sub {
+  margin: 13px 0 3px;
+}
+.han-letters {
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.han-box {
+  width: 60px;
+  height: 60px;
+  line-height: 60px;
+  font-size: 44px;
+  font-family: KaiTi, STKaiti, serif;
+  background:
+    linear-gradient(transparent 49%, #efc9bf 50%, transparent 51%),
+    linear-gradient(90deg, transparent 49%, #efc9bf 50%, transparent 51%);
+  border: 1px solid #ebafa1;
+  margin: 5px auto;
+}
+.han .han-input {
+  display: block;
+  margin-top: 14px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  padding: 12px;
+  width: 100%;
+  height: 140px;
+  font: inherit;
+  background: #fcf8f3;
+  border: 1px solid #eee4d9;
+}
+.han-page .han-pick {
+  background: white;
+  color: #372e32;
+  text-align: left;
+  width: 100%;
+  padding: 13px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.han-track {
+  margin: 10px 0 20px;
+  gap: 5px;
+}
+.han-track > .han-step {
+  height: 5px;
+  background: #efece7;
+  border-radius: 5px;
+  flex: 1;
+}
+.han-track .here {
+  background: #f3b750;
+}
+.han-track .past {
+  background: var(--tone);
+}
+.han-controls {
+  margin: 18px 0 6px;
+}
+.han-controls .listen {
+  font-size: 19px;
+  flex: 2;
+  padding: 16px;
+}
+.han-score {
+  color: var(--tone);
+  font-weight: bold;
+  font-size: 23px;
+  margin: 12px 0;
+  text-align: center;
+}
+.han-msg {
+  text-align: center;
+  color: #ac3521;
+  font-size: 14px;
+}
+#sheet .han-page input,
+.han-page .han-answer {
+  height: 48px;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 14px;
+  text-align: center;
+  font-size: 18px;
+  background: #fcf8f3;
+  border-radius: 13px;
+}
+.han-page > .han-label {
+  font-size: 13px;
+  text-wrap: balance;
+}

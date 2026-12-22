@@ -39,6 +39,12 @@ const Daily = (() => {
       options: [],
     },
     {
+      id: "hanzi",
+      name: "生字词听写",
+      hint: "随课听写 · 错词订正",
+      options: [],
+    },
+    {
       id: "diary",
       name: "每日一记",
       hint: "写下今天最难忘的一件事",
@@ -180,12 +186,15 @@ const Daily = (() => {
   function choices(profile, day, all = false) {
     const stage = level(profile, day);
     const plan = F.plan(profile, day);
+    const since = F.read().hanziSince || "";
     return tasks
       .concat(all ? [] : F.active(plan, day))
       .filter((t) => all || !plan.hidden.includes(t.id))
       .filter(
         (t) =>
-          t.id !== "study" && (stage !== "preschool" || t.id !== "homework"),
+          t.id !== "study" &&
+          (stage !== "preschool" || !["homework", "hanzi"].includes(t.id)) &&
+          (t.id !== "hanzi" || day >= since),
       )
       .map((t) =>
         t.id === "system"
@@ -634,6 +643,7 @@ const Daily = (() => {
     const order = [
       "homework",
       "dictation",
+      "hanzi",
       "diary",
       "quote",
       "house",
@@ -644,7 +654,9 @@ const Daily = (() => {
     const rows = m.rows.map((t) => {
       const kind = F.kind(t.id);
       const icon =
-        { extra: "orb", diary: "leaf", quote: "books" }[kind] || kind;
+        { hanzi: "learn-writing", extra: "orb", diary: "leaf", quote: "books" }[
+          kind
+        ] || kind;
       const revise = m.records.findIndex(
         (r) => r.type === t.id && r.status === "returned",
       );

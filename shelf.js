@@ -52,10 +52,11 @@ function showShelf() {
       if (q.reading)
         body.innerHTML = `<div class="r-meta">${safe(q.edition)} · ${q.section} · 导读练习</div><h2 class="r-title">${safe(q.topic)}</h2><div class="r-note" style="white-space:pre-line">${safe(s.run.state().q.guide)}</div>${q.unit != null ? `<button class="r-link" data-do="follow" data-id="${q.unit}">单词跟读 ›</button>` : ""}`;
       else film(body, q);
+      if (q.subject === "语文") mountHan(body, q, p);
     }
     body.insertAdjacentHTML("beforeend", '<div class="challenge"></div>');
     renderAnswer();
-    if (s.watch?.watched)
+    if (s.watch?.watched && !body.querySelector(".han"))
       body.querySelector(".challenge").scrollIntoView({ block: "nearest" });
     return;
   }
