@@ -216,20 +216,20 @@ let bookState = {},
   dayModel;
 function showBook(m, action, id) {
   const b = (bookState = Daily.taskBook(m, bookState, action, id));
-  return `<div class="book-tabs" role="group" aria-label="任务筛选">${b.tabs.map((t) => `<button data-do="filterBook" data-id="${t.key}" aria-pressed="${t.key === b.filter}">${t.name} <span>${t.num}</span></button>`).join("")}</div>
+  return `<div class="book-tabs" role="group" aria-label="任务筛选">${b.tabs.map((t) => `<button data-do="filterBook" data-id="${t.key}" aria-pressed="${t.key === b.filter}">${t.name} <span>${t.num}</span>${t.key === b.filter ? '<span class="paw-trail" aria-hidden="true"><span class="paw-print"></span></span>' : ""}</button>`).join("")}</div>
  <div class="task-volume">${
    b.groups
      .map(
        (g) => `
  <section class="volume-part part-${g.key}">
- <button class="part-heading" data-do="foldBook" data-id="${g.key}" aria-expanded="${!g.closed}"><span class="part-line"></span>${g.name}<span class="part-score">${g.complete ? "✓ " : ""}${g.done} / ${g.total}</span><span class="part-arrow ${g.closed ? "shut" : ""}"></span></button>
+ <button class="part-heading" data-do="foldBook" data-id="${g.key}" aria-expanded="${!g.closed}"><span class="part-line"></span>${g.name}<span class="part-path" aria-hidden="true"></span><span class="part-score">${g.complete ? "✓ " : ""}${g.done} / ${g.total}</span><span class="part-arrow ${g.closed ? "shut" : ""}"></span></button>
  ${
    g.closed
      ? ""
      : `<div class="task-squares cols-${g.columns}">${g.items
          .map((t) => {
            const revise = t.revise >= 0;
-           return `<button class="square-entry is-${t.state} kind-${t.kind} ${revise ? "needs-edit" : ""}" data-do="${revise ? "revise" : t.id === "dictation" ? "dictation" : "new"}" data-id="${escapeHTML(String(revise ? t.revise : t.id))}" ${m.today || revise ? "" : "disabled"} aria-label="${escapeHTML(t.name + " " + t.mark + " " + t.detail)}">
+           return `<button class="square-entry is-${t.state} kind-${t.kind} ${t.note ? "with-note" : ""} ${t.canCheck ? "can-check" : ""} ${revise ? "needs-edit" : ""}" data-do="${revise ? "revise" : t.id === "dictation" ? "dictation" : "new"}" data-id="${escapeHTML(String(revise ? t.revise : t.id))}" ${m.today || revise ? "" : "disabled"} aria-label="${escapeHTML(t.name + " " + t.mark + " " + t.detail)}">
  <span class="square-icon">${icon(t.id)}${t.count ? '<span class="task-tick">✓</span>' : ""}</span>
  <span class="square-copy">${escapeHTML(t.title)}${t.description ? `<span class="task-desc">${escapeHTML(t.description)}</span>` : ""}</span>
  ${t.note || g.key === "challenge" ? `<span class="task-note">${escapeHTML(t.mark)}</span>` : ""}</button>`;

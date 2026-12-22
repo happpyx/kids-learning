@@ -67,13 +67,13 @@
     <view class="daily-guide study-link" wx:if="{{tab==='daily' && today}}" bindtap="practice" data-id="{{featured.id}}"><image class="study-symbol" src="/art/books.png"/><text>每日学习</text><text class="study-brief">{{featured.name}} · {{completed}}/{{goal}}</text><text class="study-go">{{completed>=goal?'已达标':'去学习'}} ›</text></view>
     <view class="book-paper" wx:if="{{tab==='daily'}}">
       <view class="book-tabs">
-        <view wx:for="{{book.tabs}}" wx:key="key" class="book-choice {{book.filter===item.key?'selected':''}}" aria-role="button" aria-pressed="{{book.filter===item.key}}" data-action="filter" data-id="{{item.key}}" bindtap="changeBook">{{item.name}} {{item.num}}</view>
+        <view wx:for="{{book.tabs}}" wx:key="key" class="book-choice {{book.filter===item.key?'selected':''}}" aria-role="button" aria-pressed="{{book.filter===item.key}}" data-action="filter" data-id="{{item.key}}" bindtap="changeBook">{{item.name}} {{item.num}}<view wx:if="{{book.filter===item.key}}" class="paw-trail" aria-hidden="true"><view class="paw-print"></view></view></view>
       </view>
       <view class="task-volume">
         <view class="volume-part part-{{group.key}}" wx:for="{{book.groups}}" wx:for-item="group" wx:key="key">
-          <view class="part-heading" aria-role="button" aria-label="{{group.name}} {{group.done}}/{{group.total}} {{group.closed?'展开':'收起'}}" data-action="fold" data-id="{{group.key}}" bindtap="changeBook"><view class="part-line"></view>{{group.name}}<text class="part-score">{{group.complete?'✓ ':''}}{{group.done}} / {{group.total}}</text><view class="part-arrow {{group.closed?'shut':''}}"></view></view>
+          <view class="part-heading" aria-role="button" aria-label="{{group.name}} {{group.done}}/{{group.total}} {{group.closed?'展开':'收起'}}" data-action="fold" data-id="{{group.key}}" bindtap="changeBook"><view class="part-line"></view>{{group.name}}<view class="part-path"></view><text class="part-score">{{group.complete?'✓ ':''}}{{group.done}} / {{group.total}}</text><view class="part-arrow {{group.closed?'shut':''}}"></view></view>
           <view wx:if="{{!group.closed}}" class="task-squares cols-{{group.columns}}">
-            <view wx:for="{{group.items}}" wx:key="id" class="square-entry is-{{item.state}} kind-{{item.kind}} {{item.revise>=0?'needs-edit':''}}" data-id="{{item.id}}" data-index="{{item.revise}}" aria-role="button" bindtap="bookEntry" aria-label="{{item.name}} {{item.mark}} {{item.detail}}">
+            <view wx:for="{{group.items}}" wx:key="id" class="square-entry is-{{item.state}} kind-{{item.kind}} {{item.note?'with-note':''}} {{item.canCheck?'can-check':''}} {{item.revise>=0?'needs-edit':''}}" data-id="{{item.id}}" data-index="{{item.revise}}" aria-role="button" bindtap="bookEntry" aria-label="{{item.name}} {{item.mark}} {{item.detail}}">
               <view class="square-icon"><image class="symbol" src="/art/{{item.icon}}.png"/><view class="task-tick" wx:if="{{item.count}}">✓</view></view>
               <view class="square-copy">{{item.title}}<view class="task-desc" wx:if="{{item.description}}">{{item.description}}</view></view>
               <text class="task-note" wx:if="{{item.note||group.key==='challenge'}}">{{item.mark}}</text>
