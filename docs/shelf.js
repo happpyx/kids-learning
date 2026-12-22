@@ -13,11 +13,11 @@ function studyTools(m, school) {
     `data-do="${t.action}" ${t.action === "follow" ? "" : 'data-id="' + t.id + '"'}`;
   return `<section class="campus">
  <div class="desk-row"><b>昆仑书院</b><span>${m.today ? "今日学习" : "当日学习"}　<strong>${m.completed} / ${m.goal}</strong></span></div>
- <div class="study-fields">${school.subjects.map((v) => `<button class="field-tab ${v === active ? "current" : ""}" data-do="field" data-id="${v}" aria-pressed="${v === active}">${v}</button>`).join("")}</div>
+ <div class="study-fields">${school.subjects.map((v) => `<button class="field-tab ${v === active ? "current" : ""}" data-do="field" data-id="${v}" aria-pressed="${v === active}">${v}${school.flags[v] ? `<span class="study-flag">${school.flags[v]}</span>` : ""}</button>`).join("")}</div>
  ${m.today && next ? `<button class="continue-card" ${attrs(next)}><span class="course-info"><span class="course-meta">${escapeHTML(next.meta)}</span><b class="course-name">${escapeHTML(next.title)}</b>${next.percent ? `<span class="watch-track" aria-label="进度 ${Math.round(next.percent)}%"><span class="watch-fill" style="width:${next.percent}%"></span></span>` : ""}</span><span class="begin-course">${next.cta} ›</span></button>` : ""}
  <div class="task-squares">${links.map((t) => `<button class="square-entry kind-${t.kind} ${t.done ? "is-done" : ""}" ${attrs(t)} ${m.today ? "" : "disabled"} aria-label="${t.name}${t.done ? "，已完成" : ""}"><span class="square-icon">${icon(t.icon)}${t.done ? '<span class="status-dot"></span>' : ""}</span>${t.name}</button>`).join("")}</div>
  <div class="desk-row"><b>学习足迹</b><button data-do="studyLog">学习记录　›</button></div>
- <div class="desk-links">${m.today ? `<button data-do="shelf" data-id="errors">错题本${pending ? ` <strong>复习 ${pending} 题</strong>` : ""}</button>${m.level === "grade5" ? '<button data-do="lesson" data-id="rotate">本周安排</button>' : ""}<button data-do="new" data-id="study">自主学习</button>` : '<button data-do="today">回到今天 ›</button>'}</div></section>`;
+ <div class="desk-links">${m.today ? `<button data-do="shelf" data-id="errors">错题本${pending ? ` <strong>复习 ${pending} 题</strong>` : ""}</button>${m.level === "grade5" ? '<button data-do="lesson" data-id="rotate">本周安排</button>' : ""}<button data-do="new" data-id="study">自主学习</button>` : '<button data-do="today">回到今天 ›</button>'}</div>${school.accuracy ? `<div class="study-stats">${safe(school.accuracy)}</div>` : ""}</section>`;
 }
 const safe = (v) => escapeHTML(v);
 function shelfRows() {
@@ -49,6 +49,8 @@ function showShelf() {
     if (!kids && !errors) film(body, s.base);
     body.insertAdjacentHTML("beforeend", '<div class="challenge"></div>');
     renderAnswer();
+    if (s.watch?.watched)
+      body.querySelector(".challenge").scrollIntoView({ block: "nearest" });
     return;
   }
   const rows = shelfRows(),
@@ -211,7 +213,15 @@ function renderAnswer() {
 function startSession(q) {
   const s = shelf;
   s.base = s.q = q;
-  s.run = Workshop.session(Companion, Daily, profile, s.mode, s.subject, q);
+  s.run = Workshop.session(
+    Companion,
+    Daily,
+    profile,
+    s.mode,
+    s.subject,
+    q,
+    s.reviewSubject,
+  );
   s.watch = s.run.watch;
   showShelf();
 }
@@ -233,10 +243,20 @@ function shelfAction(action, id) {
         q: null,
         run: null,
         watch: null,
-        term:
-          Companion.bookmark(profile, Daily.level(profile), subject)?.term ||
-          "上册",
+        term: Companion.lessonTerm(
+          profile,
+          Daily.level(profile),
+          subject,
+          Daily.date(),
+          action === "resume" ? id : null,
+        ),
       });
+      s.reviewSubject = "";
+      if (s.mode === "due") {
+        s.mode = "errors";
+        s.reviewSubject = subject;
+        return shelfAction("due");
+      }
       if (s.mode === "buds") return startSession(null);
       if (action === "resume") {
         const q = shelfRows().find((r) => r.clip === id);
@@ -246,6 +266,7 @@ function shelfAction(action, id) {
     }
     case "shelf-back":
       if (!s.run || s.mode === "buds") return home();
+      s.reviewSubject = "";
       s.run = s.q = s.watch = null;
       if (s.mode === "errors") s.scroll = 0;
       break;
@@ -266,7 +287,12 @@ function shelfAction(action, id) {
       s.scroll = scrollY;
       return startSession(shelfRows()[Number(id)]);
     case "due": {
-      const q = Workshop.dueList(Companion, profile, Daily.date())[0];
+      const q = Workshop.dueList(
+        Companion,
+        profile,
+        Daily.date(),
+        s.reviewSubject,
+      )[0];
       if (q) return startSession(q);
       return shelfAction("shelf", "errors");
     }

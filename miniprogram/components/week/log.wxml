@@ -1,7 +1,8 @@
 <view class="week-log" wx:if="{{range}}">
  <view class="log-title">{{kind==='study'?'每周学习':'打卡记录'}}<text class="log-link" data-step="{{0}}" bindtap="move">本周</text></view>
  <view class="week-switch"><text class="log-link" data-step="{{-1}}" bindtap="move">‹</text>{{range.caption}}<text class="log-link {{range.last?'faint':''}}" data-step="{{1}}" bindtap="move">›</text></view>
- <view class="empty-work" wx:if="{{!rows.length}}">这周还没有{{kind==='study'?'学习':'打卡'}}记录</view>
+ <view wx:for="{{practiceDays}}" wx:key="day" class="log-entry">{{item.day}} · 答题记录<view wx:for="{{item.lines}}" wx:key="*this" class="log-copy">{{item}}</view></view>
+ <view class="empty-work" wx:if="{{!rows.length && !practiceDays.length}}">这周还没有{{kind==='study'?'学习':'打卡'}}记录</view>
  <view wx:for="{{rows}}" wx:key="id" class="log-entry">
    <view class="log-meta">{{item.day}}　{{item.time}} {{item.score}}　{{item.label}}</view>
    <view>{{item.title}} {{item.minutes?item.minutes+' 分钟':''}}</view>

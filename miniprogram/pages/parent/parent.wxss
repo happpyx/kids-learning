@@ -14,3 +14,5 @@ image{width:100%}
 .pet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14rpx;margin-top:16rpx}
 .pet-grid>view{text-align:center;background:var(--sky);border-radius:22rpx;padding:8rpx}
 .pet-grid image{width:100%}
+.syllabus{background:var(--sky);border-radius:16px;padding:14px;margin:12px 0;color:var(--tone)}
+.syllabus picker{font-size:14px;line-height:1.6;padding:10px;background:white;margin-top:8px;border-radius:12px;color:#373039}

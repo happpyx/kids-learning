@@ -94,7 +94,7 @@
     </view>
     <view wx:else class="campus">
       <view class="desk-row"><text class="desk-title">昆仑书院</text><text>{{today?'今日学习':'当日学习'}}　<text class="desk-em">{{completed}} / {{goal}}</text></text></view>
-      <view class="study-fields"><view wx:for="{{school.subjects}}" wx:key="*this" class="field-tab {{school.active===item?'current':''}}" data-id="{{item}}" bindtap="field">{{item}}</view></view>
+      <view class="study-fields"><view wx:for="{{school.subjects}}" wx:key="*this" class="field-tab {{school.active===item?'current':''}}" data-id="{{item}}" bindtap="field">{{item}}<text wx:if="{{school.flags[item]}}" class="study-flag">{{school.flags[item]}}</text></view></view>
       <view wx:if="{{today && school.next}}" class="continue-card" data-action="{{school.next.action}}" data-id="{{school.next.id}}" bindtap="studyGo" aria-role="button">
         <view class="course-info"><text class="course-meta">{{school.next.meta}}</text><text class="course-name">{{school.next.title}}</text>
           <view wx:if="{{school.next.percent}}" class="watch-track"><view class="watch-fill" style="width:{{school.next.percent}}%"></view></view>
@@ -106,6 +106,7 @@
         </view>
       </view>
       <view class="desk-row"><text class="desk-title">学习足迹</text><text class="desk-log" bindtap="studyLog">学习记录　›</text></view>
+      <view class="study-stats" wx:if="{{school.accuracy}}">{{school.accuracy}}</view>
       <view class="desk-links" wx:if="{{today}}">
         <view class="desk-item" bindtap="shelf" data-id="errors">错题本 <text wx:if="{{school.pending}}" class="desk-em">复习 {{school.pending}} 题</text></view>
         <text class="desk-item" wx:if="{{level==='grade5'}}" bindtap="practice" data-id="rotate">本周安排</text>

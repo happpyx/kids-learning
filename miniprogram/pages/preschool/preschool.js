@@ -11,8 +11,16 @@ Page({
     });
     wx.setBackgroundColor?.({ backgroundColor: spirit.sky });
 
-    if (Daily.course(this.profile, options.course))
+    if (Daily.course(this.profile, options.course)) {
       Daily.start(this.profile, options.course, S, handle);
+      require("../../utils/companion").restoreActivity(
+        this.profile,
+        Daily.level(this.profile),
+        options.course,
+        S,
+        handle,
+      );
+    }
   },
   listen(e) {
     if (!this.voice) {
@@ -48,6 +56,11 @@ Page({
       Daily.date(),
     );
     handle(act, v);
+    const C = require("../../utils/companion");
+    if (act === "switch-mode")
+      C.restoreActivity(this.profile, Daily.level(this.profile), v, S, handle);
+    else if (!Daily.completion(this.profile, S, act))
+      C.saveActivity(this.profile, Daily.level(this.profile), S);
     this.setData({ S });
   },
 });

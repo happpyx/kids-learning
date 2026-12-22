@@ -65,8 +65,11 @@ function mountWeek(parent, type, anchor) {
       q.onerror = () => fail(q.error);
     });
     if (turn !== ticket || !box.isConnected) return;
+    const practiceDays =
+      type === "study" ? Companion.weeklyPractice(child, current) : [];
     box.innerHTML = `<div class="log-title"><b>${type === "study" ? "每周学习" : "打卡记录"}</b><button data-week="today">本周</button></div>
      <div class="week-switch"><button data-week="prev" aria-label="上一周">‹</button><span>${current.caption}</span><button data-week="next" aria-label="下一周" ${current.last ? "disabled" : ""}>›</button></div>
+     ${practiceDays.map((d) => `<div class="log-entry"><b>${d.day} · 答题记录</b>${d.lines.map((x) => `<div class="log-copy">${escapeHTML(x)}</div>`).join("")}</div>`).join("")}
      ${
        rows
          .map(
@@ -86,7 +89,9 @@ function mountWeek(parent, type, anchor) {
        <div class="log-edit"></div></div>`,
          )
          .join("") ||
-       `<div class="empty-work">这周还没有${type === "study" ? "学习" : "打卡"}记录</div>`
+       (practiceDays.length
+         ? ""
+         : `<div class="empty-work">这周还没有${type === "study" ? "学习" : "打卡"}记录</div>`)
      }`;
     for (const row of box.querySelectorAll(".log-entry")) {
       const img = row.querySelector("img");

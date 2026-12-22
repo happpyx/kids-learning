@@ -23,7 +23,16 @@ Component({
         kind,
         range,
       ).map((r) => ({ ...r, photos: r.math ? [r.photo] : [] }));
-      this.setData({ range, rows, active: "", message: "" });
+      this.setData({
+        practiceDays:
+          kind === "study"
+            ? require("../../utils/companion").weeklyPractice(child, range)
+            : [],
+        range,
+        rows,
+        active: "",
+        message: "",
+      });
     },
     move(e) {
       const step = e.currentTarget.dataset.step;

@@ -939,7 +939,8 @@ const Companion = (() => {
       q = { ...s.formulaQuestion, subject: "数学", topic: "公式速选" };
     } else if (act === "pick-count") {
       q = {
-        subject: "数数",
+        subject: "数学",
+        topic: "数数",
         stem: "🍎 🍎 🍎 🍎 一共有几个苹果？",
         options: s.countOptions.map(String),
         answer: s.countOptions.indexOf(s.countAnswer),
@@ -966,7 +967,8 @@ const Companion = (() => {
         ym = act === "pick-ym" ? v : s.pickedYunmu;
       if (!sm || !ym || !["hi", "ho", "do", "be"].includes(sm + ym)) return;
       q = {
-        subject: "拼音",
+        subject: "语文",
+        topic: "拼音",
         stem: "声母 " + sm + " 可以和下面哪个韵母拼读？",
         options: [ym, "a"],
         answer: 1,
@@ -1008,15 +1010,36 @@ const Companion = (() => {
         answer: act === "final" ? 0 : 1,
         why: "原有 12 个，先减去吃掉的 3 个，剩 9 个。再加上买回的 5 个，共 14 个。喜好不影响数量。",
       };
-      if (first && s.chips.every((c, i) => c.on === i < 3)) return;
-      choice = first
-        ? s.chips
-            .filter((c) => c.on)
-            .map((c) => c.text)
-            .join("、") || "未勾选"
-        : v;
+      if (first && s.chips.every((c, i) => c.on === i < 3))
+        choice = q.options[q.answer];
+      if (choice === undefined)
+        choice = first
+          ? s.chips
+              .filter((c) => c.on)
+              .map((c) => c.text)
+              .join("、") || "未勾选"
+          : v;
     } else return;
+    if (
+      (act === "pick-eng" && s.englishFeedbackType === "feedback--right") ||
+      (act === "pick-count" && s.countFeedbackType === "feedback--right") ||
+      (["step2", "final"].includes(act) && s.readOk)
+    )
+      return;
     const picked = String(choice ?? q.options[Number(v)]);
+    const retrying =
+      (act === "pick-count" && s.countFeedbackType === "feedback--hint") ||
+      (act === "pick-eng" && s.englishFeedbackType === "feedback--hint") ||
+      (["step2", "final", "next-step"].includes(act) &&
+        s.readFeedback &&
+        !s.readOk);
+    trace(
+      p,
+      day,
+      q,
+      picked === String(q.options[q.answer]),
+      retrying ? "订正" : "首次",
+    );
     if (picked !== String(q.options[q.answer])) miss(p, q, picked, day);
     else if (
       entries(p).some(
@@ -1180,6 +1203,7 @@ const Companion = (() => {
     const prev = b?.clip === q.clip && !b.done ? b : null;
     const state = {
       complete: !!(b?.done || b?.complete),
+      draft: prev?.draft || null,
       step: prev?.step || 0,
       seen: new Set(prev?.seen || []),
       last: prev?.position || 0,
@@ -1193,6 +1217,7 @@ const Companion = (() => {
   function markClip(profile, level, q, state, done = false) {
     const value = {
       complete: done || !!state.complete,
+      draft: done ? null : state.draft || null,
       step: state.step || 0,
       term: q.term,
       clip: q.clip,
@@ -1267,6 +1292,217 @@ const Companion = (() => {
       progressPercent: Math.round((doneCount * 100) / v.total),
     });
   }
+  // Persist positions only; question content always comes from the local bank.
+  const activityKey = (p, level, id) =>
+    "lesson-draft-" + p + "-" + level + "-" + id;
+  function clearActivity(p, level, id) {
+    if (!id.startsWith("clip-")) save(activityKey(p, level, id), null);
+  }
+  function saveActivity(p, level, s) {
+    let id = level === "preschool" ? s.currentGame : s.mode;
+    let draft;
+    if (level === "preschool" && id)
+      draft = {
+        card: s.cardIndex,
+        flipped: s.cardFlipped,
+        cards: s.seenCards,
+        fruit: s.fruitIndex,
+        words: s.seenWords,
+        sm: s.pickedShengmu,
+        ym: s.pickedYunmu,
+        count: s.countFeedbackType === "feedback--right",
+      };
+    else if (level === "grade5" && id === "formula")
+      draft = {
+        index: s.formulaIndex,
+        choice: s.formulaAnswered
+          ? s.formulaQuestion.options[s.formulaSelected]
+          : null,
+      };
+    else if (level === "grade5" && id === "read")
+      draft = {
+        index: s.readStep,
+        marked: s.chips.map((c) => c.on),
+        ok: s.readOk,
+      };
+    if (draft) save(activityKey(p, level, id), draft);
+  }
+  function restoreActivity(p, level, id, s, handle) {
+    const d = read(activityKey(p, level, id), null);
+    if (!d) return;
+    const stars = s.stars;
+    if (level === "preschool") {
+      if (id === "literacy") {
+        s.cardIndex = s.cards[d.card] ? d.card : 0;
+        s.seenCards = (d.cards || []).filter((i) => s.cards[i]);
+        s.cardFlipped = !!d.flipped;
+      }
+      if (id === "english") {
+        for (let i = 0; i < Math.min(6, d.fruit); i++) handle("next-word");
+        s.seenWords = d.words || [];
+      }
+      if (id === "pinyin") {
+        if (s.shengmu.includes(d.sm)) handle("pick-sm", d.sm);
+        if (s.yunmu.includes(d.ym)) handle("pick-ym", d.ym);
+      }
+      if (id === "count" && d.count) handle("pick-count", s.countAnswer);
+      handle("refresh-game");
+    } else if (id === "formula" && s.formulaQuestions[d.index]) {
+      s.formulaQuestion = s.formulaQuestions[d.index];
+      s.formulaIndex = d.index;
+      s.formulaAnswered = false;
+      s.formulaSelected = -1;
+      s.formulaComplete = false;
+      const choice = s.formulaQuestion.options.indexOf(d.choice);
+      if (choice >= 0) handle("pick-formula", choice);
+    } else if (id === "read") {
+      s.readStep = [0, 1, 2].includes(d.index) ? d.index : 0;
+      s.chips = s.chips.map((c, i) => ({ ...c, on: !!d.marked?.[i] }));
+      s.readFeedback = "";
+      s.readOk = false;
+      if (d.ok) {
+        if (!d.index) handle("next-step");
+        else if (d.index === 1) handle("step2", "先算还剩几个");
+        else handle("final", "14");
+      }
+    }
+    s.stars = stars;
+  }
+  const paces = ["自由学", "每天", "周一至周五", "周末"];
+  function planEditor(level, items = []) {
+    return subjects.map((subject, i) => {
+      const books = Chapters.filter(
+        (q) => q.profile === level && q.subject === subject,
+      );
+      const clips = ["", ...books.map((x) => x.clip)];
+      const names = ["自动接续", ...books.map((x) => x.term + " · " + x.topic)];
+      const index = Math.max(0, clips.indexOf(items[i]?.clip));
+      return {
+        subject,
+        pace: items[i]?.pace || 0,
+        index,
+        clips,
+        names,
+        clip: clips[index],
+      };
+    });
+  }
+  const familyPlan = (p, day) =>
+    (typeof module === "undefined" ? Family : require("./family")).plan(p, day);
+  function anchor(p, level, subject, day) {
+    const start = familyPlan(p, day).syllabus?.find(
+      (x) => x.subject === subject,
+    )?.clip;
+    return (
+      start &&
+      Chapters.find(
+        (x) => x.clip === start && x.profile === level && x.subject === subject,
+      )
+    );
+  }
+  function lessonTerm(p, level, subject, day, clip) {
+    return (
+      (clip &&
+        Chapters.find(
+          (x) =>
+            x.clip === clip && x.profile === level && x.subject === subject,
+        )?.term) ||
+      anchor(p, level, subject, day)?.term ||
+      bookmark(p, level, subject)?.term ||
+      "上册"
+    );
+  }
+  function courseState(log) {
+    if (log?.complete || log?.done) return "已学完";
+    if (log?.watched) return "待练习";
+    if (log?.seen?.length && log.duration)
+      return "学到 " + Math.floor((log.seen.length * 25) / log.duration) + "%";
+    return log?.step || log?.draft ? "学习中" : "";
+  }
+  function trace(p, day, q, ok, kind) {
+    const key = "answers-v1-" + p;
+    const days = read(key, {});
+    const items = days[day] || (days[day] = []);
+    const subject = q.subject || "其他",
+      source = q.clip || q.topic || "练习";
+    let row = items.find(
+      (x) => x.subject === subject && x.source === source && x.kind === kind,
+    );
+    if (!row) {
+      row = { subject, source, kind, total: 0, right: 0 };
+      items.push(row);
+    }
+    row.total++;
+    if (ok) row.right++;
+    for (const date of Object.keys(days).sort().slice(0, -31))
+      delete days[date];
+    save(key, days);
+  }
+  function accuracy(p, day, subject) {
+    const D = typeof module === "undefined" ? Daily : require("./daily");
+    const days = read("answers-v1-" + p, {});
+    const items = Array.from(
+      { length: 7 },
+      (_, i) => days[D.shift(day, -i)] || [],
+    )
+      .flat()
+      .filter((x) => !subject || x.subject === subject);
+    if (!items.length) return "";
+    return (
+      "近7天 · " +
+      ["首次", "订正", "复习"]
+        .map((kind) => {
+          const rows = items.filter((x) => x.kind === kind),
+            n = rows.reduce((a, x) => a + x.total, 0),
+            right = rows.reduce((a, x) => a + x.right, 0);
+          return (
+            kind +
+            (n
+              ? " " +
+                Math.round((right * 100) / n) +
+                "%（" +
+                right +
+                "/" +
+                n +
+                "）"
+              : " —")
+          );
+        })
+        .join("　")
+    );
+  }
+  function weeklyPractice(p, range) {
+    const days = read("answers-v1-" + p, {});
+    return Object.keys(days)
+      .filter((d) => d >= range.start && d <= range.end)
+      .sort()
+      .reverse()
+      .map((day) => {
+        const lines = days[day].map((x) => {
+          const topic =
+            Chapters.find((q) => q.clip === x.source)?.topic || x.source;
+          return (
+            x.subject +
+            " · " +
+            topic +
+            " · " +
+            x.kind +
+            " " +
+            x.right +
+            "/" +
+            x.total
+          );
+        });
+        return { day, lines };
+      });
+  }
+  function focusPlan(m) {
+    if (!m.today || !m.targets?.length) return;
+    const todo = m.targets.filter((x) => !x.done);
+    const current = activeField(m.profile);
+    if (todo.length && !todo.some((x) => x.subject === current))
+      selectField(m.profile, todo[0].subject);
+  }
   function desk(m) {
     const a = academy(m),
       { profile, level, day } = m,
@@ -1327,30 +1563,47 @@ const Companion = (() => {
         kind: "quote",
         done: m.records.some((r) => r.courseId === "buds-" + subject),
       });
+    for (const item of links) {
+      const id = item.id === "buds" ? "buds-" + subject : item.id;
+      item.continuing = !!read(activityKey(profile, level, id), null);
+    }
     const pending = due(profile, day);
     let next;
     if (young) {
       const pool = links.filter(
         (l) => l.action === "lesson" || l.action === "ear" || l.id === "buds",
       );
-      const item = pool.find((l) => !l.done) || pool[0];
+      const item =
+        pool.find((l) => l.continuing) || pool.find((l) => !l.done) || pool[0];
       next = {
         ...item,
         title: item.name,
         meta: "幼儿园 · " + subject,
-        cta: item.done ? "再练一次" : "开始学习",
+        cta: item.continuing ? "继续练习" : item.done ? "再练一次" : "开始学习",
         percent: (100 * pool.filter((l) => l.done).length) / pool.length,
       };
     } else {
       const b = bookmark(profile, level, subject);
-      const term = b?.term === "下册" ? "下册" : "上册";
+      const start = anchor(profile, level, subject, day);
+      const term = lessonTerm(profile, level, subject, day);
       const rows = list(profile, "books", term, subject, false);
-      const last = rows.findIndex((q) => q.clip === b?.clip);
-      const i =
-        last < 0 ? 0 : Math.min(rows.length - 1, last + (b.done ? 1 : 0));
-      const q = rows[i];
-      if (q) {
-        const resume = last === i && !b.done;
+      const first = Math.max(
+        0,
+        rows.findIndex((q) => q.clip === start?.clip),
+      );
+      const candidates = rows
+        .slice(first)
+        .map((q, k) => ({ q, i: first + k, log: clipLog(profile, level, q) }));
+      const open = candidates.filter((x) => courseState(x.log) !== "已学完");
+      const last = candidates.find((x) => x.q.clip === b?.clip);
+      const current =
+        open.find((x) => x === last && courseState(x.log)) ||
+        open.find((x) => courseState(x.log)) ||
+        (start ? open[0] : open.find((x) => x.i >= (last?.i || 0)) || open[0]);
+      if (current) {
+        const { q, i, log } = current;
+        const status = courseState(log);
+        const resume = !!status;
         next = {
           action: "resume",
           id: q.clip,
@@ -1358,30 +1611,47 @@ const Companion = (() => {
           term,
           index: i,
           meta:
-            (resume ? "接着学" : last < 0 ? "推荐" : "下一课") +
+            (status === "待练习"
+              ? "待练习"
+              : resume
+                ? "接着学"
+                : last
+                  ? "下一课"
+                  : "推荐") +
             " · " +
             (level === "grade3" ? "三" : "五") +
             "年级" +
             term,
-          cta: resume ? "继续学习" : "开始学习",
-          percent:
-            resume && b.duration
-              ? Math.min(100, Math.floor((b.seen.length * 25) / b.duration))
-              : 0,
+          cta:
+            status === "待练习" ? "继续练习" : resume ? "继续学习" : "开始学习",
+          percent: log?.duration
+            ? Math.min(100, Math.floor((log.seen.length * 25) / log.duration))
+            : 0,
         };
-        if (last === i && b.done)
-          Object.assign(next, {
-            meta: "本册最后一课",
-            cta: "再看一次",
-            percent: 100,
-          });
-        links[0].done = m.records.some(
-          (r) => r.courseId?.startsWith("clip-") && r.title.startsWith(subject),
-        );
+      } else {
+        next = {
+          action: "shelf",
+          id: "books",
+          title: "已完成本册所选课程",
+          meta: subject + " · " + term,
+          cta: "查看目录",
+          percent: 100,
+        };
       }
+      links[0].done = m.records.some(
+        (r) => r.courseId?.startsWith("clip-") && r.title.startsWith(subject),
+      );
     }
     if (!young) {
       const item = a.items.find((t) => /^(math|english|chinese)5?$/.test(t.id));
+      const extra = links.find((l) => l.continuing);
+      if (extra)
+        next = {
+          ...extra,
+          title: extra.name,
+          meta: "上次未完成",
+          cta: "继续练习",
+        };
       const round = item && read(roundKey(profile, item.id), null);
       if (round && round.index >= 0 && round.index < round.total)
         next = {
@@ -1393,22 +1663,79 @@ const Companion = (() => {
           cta: "继续练习",
         };
     }
+    const speech =
+      english &&
+      ["read", "ear"]
+        .map((mode) =>
+          read(
+            "speech-draft-" + profile + "-" + level + "-" + mode + "-daily",
+            null,
+          ),
+        )
+        .find(
+          (x) =>
+            x?.day === day &&
+            (x.pos ||
+              x.heard ||
+              x.heardLines?.length ||
+              x.mode === "test" ||
+              x.done),
+        );
+    if (speech) {
+      const ear = speech.mode === "ear";
+      next = {
+        action: ear ? "ear" : "follow",
+        id: ear ? "ear" : "follow",
+        meta: "英语 · 上次未完成",
+        title: ear
+          ? "磨耳朵"
+          : speech.mode === "read"
+            ? "单词跟读"
+            : speech.mode === "summary"
+              ? "听写结果"
+              : "单词听写",
+        cta: "继续学习",
+      };
+    }
+    const timed = entries(profile).filter(
+      (q) => q.subject === subject && !q.mastered && (q.next || q.day) <= day,
+    );
+    if (timed.length && next?.cta !== "继续学习" && next?.cta !== "继续练习") {
+      next = {
+        action: "shelf",
+        id: "due",
+        title: subject + " · " + timed.length + " 道待复习",
+        meta: "今日安排 · 先温习",
+        cta: "开始复习",
+      };
+    }
     return {
       ...a,
       links,
+      flags: Object.fromEntries(
+        (m.targets || []).map((x) => [x.subject, x.done ? "✓" : "必学"]),
+      ),
+      accuracy: accuracy(profile, day, subject),
       next,
       pending,
       speech: !m.today
         ? ""
-        : next?.cta === "继续练习"
-          ? "上次的练习，接着做吧！"
-          : next?.cta === "继续学习"
-            ? "上次的微课，接着看吧！"
-            : pending
-              ? "今天有 " + pending + " 道错题，一起复习吧！"
-              : m.completed >= m.goal
-                ? "今天的学习目标完成啦！"
-                : "一起学" + subject + "吧！",
+        : pending
+          ? "今天有 " + pending + " 道错题，一起复习吧！"
+          : m.targets?.some((t) => !t.done)
+            ? "今天还要学" +
+              m.targets
+                .filter((t) => !t.done)
+                .map((t) => t.subject)
+                .join("、") +
+              "哦！"
+            : next?.cta === "继续练习"
+              ? "上次的练习，接着做吧！"
+              : next?.cta === "继续学习"
+                ? "上次的微课，接着看吧！"
+                : m.completed >= m.goal
+                  ? "今天的学习目标完成啦！"
+                  : "一起学" + subject + "吧！",
     };
   }
   function selectField(profile, subject) {
@@ -1432,6 +1759,19 @@ const Companion = (() => {
         typeof module === "undefined" ? mixOptions : require("./shuffle")
       )(q);
     },
+    weeklyPractice,
+    focusPlan,
+    saveActivity,
+    restoreActivity,
+    clearActivity,
+    paces,
+    planEditor,
+    lessonTerm,
+    courseState,
+    trace,
+    accuracy,
+    read,
+    save,
     theme,
     field,
     academy,

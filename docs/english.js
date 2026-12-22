@@ -102,7 +102,7 @@ const English = (() => {
     }
     return a;
   }
-  function lesson(profile, day, mode, render, audio, onMiss, initial) {
+  function lesson(profile, day, mode, render, audio, onMiss, initial, journal) {
     const stage = (
       typeof module === "undefined" ? Daily : require("./daily")
     ).level(profile, day);
@@ -147,6 +147,64 @@ const English = (() => {
       order = s.topic.words.slice();
     }
     setTopic(s.index);
+    const key =
+      "speech-draft-" +
+      profile +
+      "-" +
+      stage +
+      "-" +
+      mode +
+      "-" +
+      (initial ?? "daily");
+    const draft = journal?.read(key, null);
+    const fields = [
+      "mode",
+      "pos",
+      "heard",
+      "typed",
+      "result",
+      "answers",
+      "score",
+      "mistakes",
+      "finished",
+      "heardLines",
+      "done",
+      "rate",
+      "repeat",
+      "mask",
+      "translate",
+      "single",
+    ];
+    let committed = false;
+    if (
+      draft &&
+      topics[draft.index] &&
+      (draft.day === day || initial != null)
+    ) {
+      const topic = topics[draft.index];
+      const sorted = draft.order?.map((word) =>
+        topic.words.find((w) => w.word === word),
+      );
+      if (
+        sorted?.length === topic.words.length &&
+        sorted.every(Boolean) &&
+        new Set(sorted).size === sorted.length &&
+        Number.isInteger(draft.pos) &&
+        draft.pos >= 0 &&
+        draft.pos < (mode === "ear" ? topic.lines.length : sorted.length)
+      ) {
+        setTopic(draft.index);
+        order = sorted;
+        for (const k of fields) if (k in draft) s[k] = draft[k];
+        s.answers = s.answers.map((a, i) => ({ ...a, ...order[i] }));
+      }
+    }
+    function checkpoint() {
+      if (!journal || committed || !active) return;
+      const state = { day, index: s.index, order: order.map((x) => x.word) };
+      for (const k of fields) state[k] = s[k];
+      journal.save(key, state);
+    }
     function update() {
       s.item = order[s.pos] || null;
       s.line = s.topic.lines[s.pos] || null;
@@ -167,7 +225,10 @@ const English = (() => {
             : s.pos + Number(s.mode === "test" ? !!s.result : s.heard);
       s.total = s.mode === "ear" ? s.topic.lines.length : order.length;
       s.last = s.pos === s.total - 1;
-      if (active) render(s);
+      if (active) {
+        checkpoint();
+        render(s);
+      }
     }
     function stop() {
       token++;
@@ -361,6 +422,13 @@ const English = (() => {
                 w.word[diff] +
                 "。";
         s.answers.push({ ...w, ...s.result });
+        journal?.trace(
+          profile,
+          day,
+          { subject: "英语", topic: s.topic.title },
+          ok,
+          "首次",
+        );
         if (ok) s.score++;
         else {
           s.mistakes.push(w);
@@ -409,6 +477,11 @@ const English = (() => {
       act,
       update,
       record,
+      checkpoint,
+      commit() {
+        committed = true;
+        journal?.save(key, null);
+      },
       pause() {
         stop();
         update();

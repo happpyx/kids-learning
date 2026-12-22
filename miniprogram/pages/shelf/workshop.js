@@ -581,16 +581,7 @@ My birthday is ___ March.|in|on|只有月份时用 in。
   function catalog(C, p, level, rows) {
     return rows.map((r, i) => {
       const log = C.clipLog(p, level, r);
-      const status =
-        log?.complete || log?.done
-          ? "已学完"
-          : log?.watched
-            ? "待练习"
-            : log?.seen?.length
-              ? "学到 " +
-                Math.floor((log.seen.length * 25) / log.duration) +
-                "%"
-              : "";
+      const status = C.courseState(log);
       return {
         ...r,
         number: i + 1,
@@ -618,25 +609,74 @@ My birthday is ___ March.|in|on|只有月份时用 in。
     }
     return { correct, note };
   }
-  function dueList(C, p, day) {
+  function dueList(C, p, day, subject) {
     return C.list(p, "errors", "", "", false).filter(
-      (r) => (r.next || r.day) <= day,
+      (r) => (!subject || r.subject === subject) && (r.next || r.day) <= day,
     );
   }
-  function session(C, D, p, mode, subject, base) {
+  function session(C, D, p, mode, subject, base, reviewSubject) {
     const errors = mode === "errors",
       kids = mode === "buds";
     const level = D.level(p);
     const watch = errors || kids ? null : C.openClip(p, level, base);
     const rows = errors ? [base] : kids ? children(subject) : exercises(base);
-    let pos = watch?.step === 1 ? 1 : 0,
-      question = C.shuffle(rows[pos]),
+    const key = "lesson-draft-" + p + "-" + level + "-buds-" + subject;
+    const reviewKey = "review-draft-" + p + "-" + base?.subject;
+    const saved = kids
+      ? C.read(key, null)
+      : errors && !base.stage
+        ? C.read(reviewKey, null)
+        : watch?.draft;
+    let pos = rows[saved?.pos] ? saved.pos : watch?.step === 1 ? 1 : 0;
+    let question = C.shuffle(rows[pos]),
       pick = -1,
       note = "",
-      correct = false;
+      correct = false,
+      retrying = false;
+    // Resume the exact option order, without trusting stored answers.
+    if (
+      saved?.stem === question.stem &&
+      Array.isArray(saved.order) &&
+      saved.order.length === question.options.length &&
+      new Set(saved.order).size === saved.order.length &&
+      saved.order.every((o) => question.options.includes(o))
+    ) {
+      question = {
+        ...question,
+        options: saved.order,
+        answer: saved.order.indexOf(question.options[question.answer]),
+      };
+      pick =
+        Number.isInteger(saved.pick) &&
+        saved.pick >= 0 &&
+        saved.pick < question.options.length
+          ? saved.pick
+          : -1;
+      correct = pick === question.answer;
+      retrying = !!saved.retrying;
+      note = pick < 0 ? "" : correct ? "答对了" : "再试一次";
+    }
+    function checkpoint() {
+      const draft = {
+        pos,
+        pick,
+        retrying,
+        stem: question.stem,
+        order: question.options,
+      };
+      if (kids) C.save(key, draft);
+      if (errors) C.save(reviewKey, correct ? null : draft);
+      if (watch) {
+        watch.step = pos;
+        watch.draft = draft;
+        C.markClip(p, level, base, watch);
+      }
+    }
     function state() {
       const last = pos + 1 === rows.length;
-      const remaining = errors ? dueList(C, p, D.date()).length : 0;
+      const remaining = errors
+        ? dueList(C, p, D.date(), reviewSubject).length
+        : 0;
       return {
         q: question,
         pos,
@@ -666,9 +706,17 @@ My birthday is ___ March.|in|on|只有月份时用 in。
     function answerAt(index) {
       if (pick >= 0) return state();
       const result = answer(C, p, question, index, D.date(), errors);
+      C.trace(
+        p,
+        D.date(),
+        question,
+        result.correct,
+        retrying ? "订正" : errors ? (base.stage ? "复习" : "订正") : "首次",
+      );
       pick = index;
       note = result.note;
       correct = result.correct;
+      checkpoint();
       return state();
     }
     function advance() {
@@ -676,25 +724,14 @@ My birthday is ___ March.|in|on|只有月份时用 in。
       if (correct) {
         if (pos === rows.length - 1) return state();
         pos++;
-        if (watch) {
-          watch.step = pos;
-          C.markClip(p, level, base, watch);
-        }
+        question = C.shuffle(rows[pos]);
       }
-      const previous = question.answer;
-      question = C.shuffle(rows[pos]);
-      if (!correct && question.answer === previous) {
-        const options = question.options.slice();
-        options.push(options.shift());
-        question = {
-          ...question,
-          options,
-          answer: (previous + options.length - 1) % options.length,
-        };
-      }
+      // Preserve the options on correction. Swapping two choices rewards tapping the same slot.
+      retrying = !correct;
       pick = -1;
       correct = false;
       note = "";
+      checkpoint();
       return state();
     }
     function record() {

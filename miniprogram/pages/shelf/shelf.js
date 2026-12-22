@@ -16,6 +16,8 @@ Page({
     search: "",
   },
   onLoad({ profile, mode, clip }) {
+    const planned = mode === "due";
+    if (planned) mode = "errors";
     const spirit = C.look(profile);
     this.setData({ skin: spirit.style });
     wx.setNavigationBarColor?.({
@@ -42,9 +44,20 @@ Page({
             : "课本讲解"),
     });
     if (this.data.kids) return this.start(null);
-    const last = C.bookmark(profile, Daily.level(profile), this.data.subject);
-    if (last?.term === "下册") this.setData({ term: last.term });
+    this.setData({
+      term: C.lessonTerm(
+        profile,
+        Daily.level(profile),
+        this.data.subject,
+        Daily.date(),
+        clip,
+      ),
+    });
     this.list();
+    if (planned) {
+      this.reviewSubject = this.data.subject;
+      return this.due();
+    }
     if (clip && !this.data.errors) {
       const index = this.data.rows.findIndex((x) => x.clip === clip);
       if (index >= 0) this.open({ currentTarget: { dataset: { id: index } } });
@@ -57,6 +70,7 @@ Page({
   list(scroll = true) {
     this.onHide();
     const { profile, mode, term, subject, status } = this.data;
+    this.reviewSubject = "";
     this.run = null;
     const raw = C.list(profile, mode, term, subject, status === "已掌握");
     const books = this.data.errors
@@ -164,7 +178,12 @@ Page({
     this.start(this.data.rows[e.currentTarget.dataset.id]);
   },
   due() {
-    const q = W.dueList(C, this.data.profile, Daily.date())[0];
+    const q = W.dueList(
+      C,
+      this.data.profile,
+      Daily.date(),
+      this.reviewSubject,
+    )[0];
     if (q) this.start(q);
     else this.list();
   },
@@ -189,7 +208,15 @@ Page({
   start(base) {
     this.onHide();
     const { mode, subject, profile, errors } = this.data;
-    this.run = W.session(C, Daily, profile, mode, subject, base);
+    this.run = W.session(
+      C,
+      Daily,
+      profile,
+      mode,
+      subject,
+      base,
+      this.reviewSubject,
+    );
     const w = this.run.watch;
     this.setData({
       ...this.run.state(),
@@ -213,7 +240,7 @@ Page({
           Math.floor(((w?.seen.size || 0) * 25) / (w?.duration || 1)) +
           "%",
     });
-    wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+    wx.pageScrollTo({ scrollTop: w?.watched ? 9999 : 0, duration: 0 });
   },
   follow() {
     wx.createVideoContext("micro", this).pause();

@@ -12,7 +12,8 @@ Page({
     });
     wx.setBackgroundColor?.({ backgroundColor: spirit.sky });
 
-    const day = Daily.date();this.setData({profile,day});
+    const day = Daily.date();
+    this.setData({ profile, day });
     wx.setNavigationBarTitle({
       title: mode === "ear" ? "英语磨耳朵" : "每日英语",
     });
@@ -41,7 +42,8 @@ Page({
       (s) => this.setData({ s }),
       audio,
       (q, choice) => C.miss(profile, q, choice, day),
-      initial,
+      initial === undefined ? undefined : Number(initial),
+      C,
     );
     this.room.update();
   },
@@ -57,6 +59,7 @@ Page({
   },
   input(e) {
     this.room.s.typed = e.detail.value;
+    this.room.checkpoint();
   },
   clearTake() {
     this.pendingWord = null;
@@ -129,6 +132,7 @@ Page({
       const key = "daily-records-v1";
       const entry = Daily.englishRecord(profile, day, rec);
       wx.setStorageSync(key, [entry, ...(wx.getStorageSync(key) || [])]);
+      this.room.commit();
       this.saving = true;
       wx.navigateBack();
     } catch (e) {

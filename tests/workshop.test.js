@@ -68,13 +68,13 @@ test("幼儿园每科六题，音频在两端存在，练完才能记录", () =>
     assert.equal(run.record().id, "buds-" + sub);
   }
 });
-test("答错换序、逐课续练，快进不能代替观看，按期复习直至掌握", () => {
+test("订正保持选项位置、逐课续练，快进不能代替观看，按期复习直至掌握", () => {
   const start = (q) => W.session(C, D, p, "books", "数学", q);
   let s = start(books[0]);
   const a = s.state().q.answer;
   assert.equal(s.answerAt(1 - a).correct, false);
   assert.equal(C.due(p, day), 1);
-  assert.notEqual(s.advance().q.answer, a);
+  assert.equal(s.advance().q.answer, a);
   s.answerAt(s.state().q.answer);
   s.advance();
   assert.equal(C.due(p, day), 0);

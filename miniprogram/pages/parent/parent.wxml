@@ -28,7 +28,7 @@
  <view>本机家庭概览 · 选择孩子管理灵宠和任务</view>
  <view wx:for="{{reports}}" wx:key="id" class="box {{item.id===profile?'chosen':''}}" bindtap="select" data-id="{{item.id}}">
  <view>{{item.name}} · {{item.grade}}</view>{{item.today}}
- <view class="hint">{{item.week}}</view><view class="hint">{{item.studied}}</view><view class="hint">{{item.weak}}</view>
+ <view class="hint">{{item.week}}</view><view class="hint">{{item.studied}}</view><view class="hint">{{item.weak}}</view><view class="hint">{{item.accuracy}}</view>
  </view>
  <view>待审核 · {{pending.length}}</view>
  <form wx:for="{{pending}}" wx:key="id" class="box" data-id="{{item.id}}" bindsubmit="decide">
@@ -57,6 +57,12 @@
  <picker range="{{grades}}" value="{{gradeIndex}}" bindchange="setGrade" data-field="gradeIndex">在读年级 · {{grades[gradeIndex]}} ▾</picker>
  <picker wx:if="{{gradeIndex!==0 && gradeIndex!==3 && gradeIndex!==5}}" range="{{levels}}" value="{{levelIndex}}" bindchange="setGrade" data-field="levelIndex">选用现有练习 · {{levels[levelIndex]}} ▾</picker>
  <view class="hint">调整年级保留记录。幼儿园升小学后请再选择今日作业。</view>
+ <view class="syllabus">分科学习计划
+ <view class="hint">每天每门必学科目完成一项，其余次数自由安排。可选择教材起点，原进度保留。</view>
+ <view wx:for="{{syllabus}}" wx:key="subject">
+ <picker range="{{paces}}" value="{{item.pace}}" data-i="{{index}}" data-field="pace" bindchange="setStudy">{{item.subject}} · {{paces[item.pace]}} ▾</picker>
+ <picker wx:if="{{item.clips.length>1}}" range="{{item.names}}" value="{{item.index}}" data-i="{{index}}" data-field="index" bindchange="setStudy">教材 · {{item.names[item.index]}} ▾</picker>
+ </view></view>
  每日学习目标（次）<input type="number" name="goal" value="{{plan.goal}}"/>
  每日打卡项目
  <checkbox-group name="visible"><label wx:for="{{tasks}}" wx:key="id"><checkbox value="{{item.id}}" checked="{{item.on}}"/>{{item.name}}</label></checkbox-group>

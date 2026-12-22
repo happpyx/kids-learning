@@ -135,6 +135,19 @@ const Family = (() => {
       name: input.name.trim().slice(0, 6),
       extra,
       goal,
+      syllabus: ["语文", "数学", "英语"].map((subject, i) => {
+        const item = (input.syllabus ??
+          (old.level === course ? old.syllabus : null))?.[i];
+        const pace = Number(item?.pace || 0);
+        return {
+          subject,
+          pace: [1, 2, 3].includes(pace) ? pace : 0,
+          clip:
+            course !== "preschool" && /^[a-z0-9]{1,15}$/.test(item?.clip || "")
+              ? item.clip
+              : "",
+        };
+      }),
       schedule: Number(input.schedule),
       hidden: input.hidden,
       review: input.review,
@@ -177,7 +190,8 @@ const Family = (() => {
         valid(x) &&
         x.day >= D.shift(day, -6) &&
         x.day <= day &&
-        !x.type.startsWith("chest-") && !["feed", "play"].includes(x.type),
+        !x.type.startsWith("chest-") &&
+        !["feed", "play"].includes(x.type),
     );
     const errors = C.entries(p),
       left = errors.filter((x) => !x.mastered);
@@ -195,6 +209,7 @@ const Family = (() => {
     ].slice(0, 3);
     return {
       id: p,
+      accuracy: C.accuracy?.(p, day) || "",
       studied: topics.length ? "近期学习 · " + topics.join("、") : "",
       name: plan(p, day).name || grades[grade(p, day)],
       grade: grades[grade(p, day)],

@@ -296,6 +296,18 @@ const Daily = (() => {
         .map((r) => r.day + "|" + (r.activity || r.english || r.eba || r.id)),
     ).size;
   }
+  function studySubject(r) {
+    if (r.english || r.eba) return "英语";
+    const id = r.courseId || "";
+    if (id.startsWith("clip-") || id.startsWith("buds-"))
+      return r.title.split(" · ")[0];
+    if (["math", "math5", "count", "read", "formula"].includes(id))
+      return "数学";
+    if (["english", "english5"].includes(id)) return "英语";
+    if (["chinese", "chinese5", "pinyin", "literacy"].includes(id))
+      return "语文";
+    return "";
+  }
   function courseRecord(profile, day, id, title, score) {
     return {
       ...record(profile, day, "study", title, 0, ""),
@@ -730,7 +742,18 @@ const Daily = (() => {
               r.title === name)),
       ),
     }));
-    const completed = studyCount(daily);
+    const plan = F.plan(profile, day);
+    const weekend = [0, 6].includes(d.getDay());
+    const targets = (plan.syllabus || [])
+      .filter((x) => x.pace === 1 || x.pace === (weekend ? 3 : 2))
+      .map((x) => ({
+        subject: x.subject,
+        done: daily.some((r) => F.valid(r) && studySubject(r) === x.subject),
+      }));
+    const actual = studyCount(daily),
+      goal = Math.max(plan.goal, targets.length);
+    const left = targets.filter((x) => !x.done).length;
+    const completed = targets.length ? Math.min(actual, goal - left) : actual;
     const listening = daily.some(
       (r) => F.valid(r) && (r.english === "study" || r.eba === "ear"),
     );
@@ -745,7 +768,9 @@ const Daily = (() => {
           (x) =>
             x.profile === profile && x.status === "returned" && x.day < day,
         )?.day || "",
-      goal: F.plan(profile, day).goal,
+      goal,
+      targets,
+      actual,
       tab,
       menus,
       lessons,

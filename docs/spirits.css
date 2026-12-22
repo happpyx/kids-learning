@@ -412,3 +412,5 @@
 .desk-links strong,.desk-links .desk-em{font-size:12px}
 @media(min-width:900px){.world-study .campus{grid-column:2;grid-row:1/3;padding-top:0}}
 @media(max-width:350px){.begin-course{padding:0 10px}.continue-card{padding:12px}.desk-item,.desk-links button{font-size:13px}}
+.study-flag{display:inline-block;vertical-align:middle;margin-left:5px;font-size:11px;line-height:19px;font-weight:600;padding:0 5px;color:var(--tone);background:var(--mist);border-radius:8px}
+.study-stats{margin:9px 0;font-size:12px;line-height:1.9;color:var(--sub);overflow-wrap:anywhere}

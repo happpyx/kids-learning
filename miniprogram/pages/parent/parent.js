@@ -32,6 +32,8 @@ Page({
     const data = F.dashboard(D, C, p, wx.getStorageSync(key) || []);
     this.setData({
       ...data,
+      paces: C.paces,
+      syllabus: C.planEditor(D.level(p), data.plan.syllabus),
       ...this.petInfo(p),
       locked: false,
       profile: p,
@@ -163,6 +165,19 @@ Page({
   },
   setGrade(e) {
     this.setData({ [e.currentTarget.dataset.field]: Number(e.detail.value) });
+    const level =
+      { 0: "preschool", 3: "grade3", 5: "grade5" }[this.data.gradeIndex] ||
+      (this.data.levelIndex ? "grade5" : "grade3");
+    this.setData({
+      syllabus: C.planEditor(
+        level,
+        this.data.plan.level === level ? this.data.plan.syllabus : [],
+      ),
+    });
+  },
+  setStudy(e) {
+    const { i, field } = e.currentTarget.dataset;
+    this.setData({ ["syllabus[" + i + "]." + field]: Number(e.detail.value) });
   },
   schedule(e) {
     this.setData({ "plan.schedule": Number(e.detail.value) });
@@ -173,6 +188,10 @@ Page({
       F.configure(this.data.profile, D.date(), {
         ...v,
         grade: this.data.gradeIndex,
+        syllabus: this.data.syllabus.map((x) => ({
+          pace: x.pace,
+          clip: x.clips[x.index],
+        })),
         level: this.data.levelIndex ? "grade5" : "grade3",
         schedule: this.data.plan.schedule,
         hidden: this.data.tasks

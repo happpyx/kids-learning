@@ -19,6 +19,7 @@ Page({
     this.last = Daily.date();
   },
   onShow() {
+    this.focusStudy = true;
     const app = getApp();
     if (this.data.buddy?.id !== Companion.look(this.data.profile).id)
       this.setData({ notice: "" });
@@ -35,6 +36,11 @@ Page({
           title.score,
         );
         wx.setStorageSync(key, [r, ...(wx.getStorageSync(key) || [])]);
+        Companion.clearActivity(
+          this.data.profile,
+          Daily.level(this.data.profile),
+          title.id,
+        );
         if (title.round)
           Companion.saveRound(this.data.profile, {
             activeSubject: title.id,
@@ -48,6 +54,7 @@ Page({
             title.watch,
             true,
           );
+        this.focusStudy = true;
         this.refresh();
         wx.showToast({ title: "学习已记录" });
       } catch (err) {
@@ -153,6 +160,10 @@ Page({
     try {
       const records = wx.getStorageSync(key) || [];
       const m = Daily.summary(selected, profile, records, this.data.tab);
+      if (m.tab === "study" && this.focusStudy) {
+        Companion.focusPlan(m);
+        this.focusStudy = false;
+      }
       const quest = m.tab === "daily" ? Daily.quest(m, records) : null;
       const buddy = Companion.evolve(Companion.look(profile), m.pet);
       const icon = (id) =>
@@ -251,6 +262,7 @@ Page({
     this.edit(item.type, null, item);
   },
   child(e) {
+    this.focusStudy = true;
     const profile = e.currentTarget.dataset.id;
     this.setData({ profile, notice: "" });
     this.refresh();
@@ -310,6 +322,7 @@ Page({
     this.setData({ book: Daily.taskBook(this.data, { ...book, page }, 7) });
   },
   menu(e) {
+    this.focusStudy = true;
     this.setData({ tab: e.currentTarget.dataset.id, notice: "" });
     this.today();
     wx.pageScrollTo({ scrollTop: 0, duration: 0 });
