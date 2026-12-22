@@ -1221,3 +1221,10 @@ body:has(.assignment),#sheet:has(.assignment){background:linear-gradient(var(--m
 #sheet .assignment .work-actions label:focus-within{outline:2px solid var(--tone)}
 #sheet .assignment .preview{max-height:42vh;background:#f7f7f7}
 #sheet .assignment .primary{margin:0}
+.world-daily .contents:empty,.world-daily .contents:not(:has(*)){display:none}
+.camera-tools video{width:100%;max-height:54vh;background:#222;border-radius:12px}
+.paper.large{grid-column:1/-1}
+.paper.large img{object-fit:contain;height:auto}
+#sheet .assignment .primary{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:1}
+#sheet .assignment .primary:disabled{background:#e3e0df;color:#716967;opacity:1}
+#sheet .assignment .work-actions .album{font-weight:600;color:var(--tone)}

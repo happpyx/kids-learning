@@ -186,7 +186,7 @@ const Daily = (() => {
               : needed
                 ? "待提交"
                 : "选填";
-        return { name, status, needed };
+        return { name, status, needed, suffix: "", photos: [] };
       });
     const first =
       subjects.find((s) => s.status === "待提交") ||
@@ -198,6 +198,9 @@ const Daily = (() => {
     const suffix = previous?.title?.startsWith(subject)
       ? previous.title.slice(subject.length).trim()
       : previous?.title || "";
+    const current = subjects.find((s) => s.name === subject);
+    current.suffix = suffix;
+    if (previous?.photo) current.photos.push(previous.photo);
     return {
       subjects,
       subject,
@@ -205,6 +208,31 @@ const Daily = (() => {
       count: pages.length,
       required: required.join("、"),
     };
+  }
+  // Keep the existing per-page format for parent review, rewards and backups.
+  function schoolBatch(profile, day, work, previous = null) {
+    const entries = [];
+    for (const group of work.subjects) {
+      const { name, photos, suffix } = group;
+      for (const [i, photo] of photos.entries()) {
+        const correction =
+          previous && name === work.subject && i === 0 ? previous : null;
+        const label = [
+          name,
+          suffix.trim().slice(0, 40),
+          photos.length > 1 ? "第" + (i + 1) + "页" : "",
+        ]
+          .filter(Boolean)
+          .join(" ");
+        entries.push(
+          record(profile, day, "homework", label, 0, photo, "", "", correction),
+        );
+      }
+    }
+    if (previous && !entries.some((r) => r.id === previous.id))
+      throw Error("请为退回的" + work.subject + "作业补上照片");
+    if (!entries.length) throw Error("请先拍照或从相册添加作业");
+    return entries;
   }
   function studyCount(rows) {
     return new Set(
@@ -479,6 +507,10 @@ const Daily = (() => {
       (r) => F.valid(r) && (r.english === "study" || r.eba === "ear"),
     );
     const pet = wallet(all, profile);
+    pet.todayEarned = pet.ledger.reduce(
+      (n, x) => (x.day === date() ? n + Math.max(0, Number(x.delta)) : n),
+      0,
+    );
     return {
       revisit:
         all.find(
@@ -599,6 +631,7 @@ const Daily = (() => {
     choices,
     homework,
     schoolwork,
+    schoolBatch,
     manual,
     courseRecord,
     studyCount,

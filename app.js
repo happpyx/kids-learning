@@ -130,6 +130,30 @@ async function storage(op) {
         }
         c.continue();
       };
+    } else if (op.batch) {
+      const write = () => {
+        try {
+          for (const entry of op.batch) {
+            if (entry.id === op.revision) store.put(entry);
+            else store.add(entry);
+          }
+        } catch (err) {
+          tx.abort();
+          reject(err);
+        }
+      };
+      if (op.revision) {
+        const request = store.get(op.revision);
+        request.onsuccess = () => {
+          if (
+            request.result?.status !== "returned" ||
+            request.result.profile !== child
+          ) {
+            reject(Error("记录已变化，请刷新后重试"));
+            tx.abort();
+          } else write();
+        };
+      } else write();
     } else if (op.remove) {
       const q = store.get(op.remove.id);
       q.onsuccess = () => {
@@ -221,16 +245,13 @@ function showBook(m) {
           .map((t) => {
             const revise = t.revise >= 0;
             return `<button class="square-entry is-${t.state} kind-${t.kind} ${revise ? "needs-edit" : ""}" data-do="${revise ? "revise" : t.id === "dictation" ? "dictation" : "new"}" data-id="${escapeHTML(String(revise ? t.revise : t.id))}" ${m.today || revise ? "" : "disabled"} aria-label="${escapeHTML(t.name + " " + t.mark + " " + t.detail)}">
- <span class="square-icon">${icon(t.id)}</span>
+ <span class="square-icon">${icon(t.id)}<span class="status-dot" aria-hidden="true" title="${escapeHTML(t.mark)}"></span></span>
  <span class="square-copy">${escapeHTML(t.title)}</span>
- <span class="task-note">${escapeHTML(t.mark)}</span></button>`;
+ </button>`;
           })
           .join("")}</div>`
       : `<div class="task-empty">${b.empty}</div>`
   }${b.pageCount > 1 ? `<div class="book-pager"><button data-do="bookPage" data-id="-1" ${!b.page ? "disabled" : ""}>上一页</button><span>${b.page + 1} / ${b.pageCount}</span><button data-do="bookPage" data-id="1" ${b.page + 1 >= b.pageCount ? "disabled" : ""}>下一页</button></div>` : ""}</div>`;
-}
-function bookProgress(b, m) {
-  return `<div class="book-progress ${b.finished ? "full" : ""}"><div class="book-track" role="progressbar" aria-label="打卡进度" aria-valuenow="${b.percent}"><div class="book-fill" style="width:${b.percent}%"></div></div><span class="chest" aria-hidden="true"><span class="latch"></span>${b.gain ? `<span class="book-gain">+${b.gain}</span>` : ""}</span><span class="day-earned" aria-live="polite">${m.today ? "今日" : "当日"} +${b.earned} 分</span></div>`;
 }
 function deck(m) {
   const p = m.pet,
@@ -254,21 +275,17 @@ function deck(m) {
     <small>每花 1 积分增加 1 点成长值，满 30 点升级。</small>
   </div>
   </section></div>
-  <h2>积分明细</h2>
+  <h2>积分明细 <small>今日 +${p.todayEarned} 分</small></h2>
   <div class="list ledger">
     <div class="totals"><b>获得 ${p.earned}</b><b>已用 ${p.spent}</b><b>结余 ${Math.max(0, p.balance)}</b></div>
     <p>每天每类任务首次完成 +10，需审核的通过后发放，学习首次记录 +10。删除最后一条会扣回奖励。${p.balance < 0 ? "待补回 " + -p.balance + " 分。" : ""}</p>
     ${p.ledger.map((r) => `<article><div>${escapeHTML(r.name)}<small>${r.day}</small></div><b>${r.delta}</b></article>`).join("") || `<p>完成第一项任务，就能给${buddy.name}换颗灵果。</p>`}</div>`;
   return `<div class="expanse">${scene}
     <section class="contents">
-    <div class="headline"><h2>${study ? "昆仑书院" : m.today ? buddy.realm + "历练" : "打卡回顾"}</h2>
-      ${!m.today ? '<button data-do="today">回到今天</button>' : study ? `<small>今日学习 ${m.completed} / ${m.goal} 次</small>` : `<div class="meter"><b>已完成 ${m.count} / ${m.total}</b></div>`}
-    </div>
-    ${!study ? bookProgress(bookState, m) : ""}
-    <p class="hint">${study ? "同项每天计一次，自主学习需家长审核" : m.total === 0 ? "今天没有安排打卡" : m.count === m.total ? "任务全部完成，" + buddy.name + "为你喝彩！" : m.today ? "每项首次完成 +10 分，需审核的任务通过后计分" : "当天已完成 " + m.count + " / " + m.total + " 项"}</p>
+    ${study || !m.today ? `<div class="headline"><h2>${study ? "昆仑书院" : "打卡回顾"}</h2>${m.today ? `<small>今日学习 ${m.completed} / ${m.goal} 次</small>` : '<button data-do="today">回到今天</button>'}</div>` : ""}
+    ${study ? '<p class="hint">同项每天计一次，自主学习需家长审核</p>' : ""}
     ${m.today && !study && m.revisit ? `<button class="daily-guide" data-do="revisit" data-id="${m.revisit}">${m.revisit} 有打卡待修改<span>去查看 ›</span></button>` : ""}
-    ${m.today && Companion.due(profile, day) ? `<button class="daily-guide" data-do="shelf" data-id="errors">错题回顾 · 今天复习 ${Companion.due(profile, day)} 题<span>去订正 ›</span></button>` : ""}
-    ${!study && m.today ? `<button class="daily-guide study-link" data-do="lesson" data-id="${m.featured.id}">${icon("books")}<strong>每日学习</strong><small class="study-brief">${m.featured.name} · ${m.completed}/${m.goal}</small><span>${m.completed >= m.goal ? "已达标" : "去学习"} ›</span></button>` : ""}
+    ${study && m.today && Companion.due(profile, day) ? `<button class="daily-guide" data-do="shelf" data-id="errors">错题回顾 · 今天复习 ${Companion.due(profile, day)} 题<span>去订正 ›</span></button>` : ""}
     ${study ? studyTools(m, school) : ""}
     ${
       !study
@@ -291,7 +308,7 @@ function deck(m) {
     </section>
     ${!study ? `<div id="task-book" class="book-paper">${book}</div>` : ""}
   </div>
-  <h2>${study ? "学习" : "打卡"}记录 <small>${records.length} 条</small><button data-do="date">查看历史 ›</button></h2>
+  <h2>${study ? "学习" : "打卡"}记录 <small>${study ? records.length + " 条" : "已完成 " + m.count + " / " + m.total}</small><button data-do="date">查看历史 ›</button></h2>
   <div class="list">${records.map((r, i) => `<article>${r.photo ? `<button data-do="photo" data-id="${i}"><img class="thumb" alt="查看作业" src="${r.photo}"></button>` : icon(r.type)}<div><b>${escapeHTML(r.title)}${r.minutes ? " · " + r.minutes + " 分钟" : ""}</b><small>${escapeHTML(r.taskName ? "家长任务" : task(r.type).name)} · ${r.time} ${r.score || ""} ${Family.label(r)} ${escapeHTML(r.note || "")}</small>${r.body || r.source ? `<details><summary>展开全文</summary><div class="written">${escapeHTML(r.body)}${r.source ? " — " + escapeHTML(r.source) : ""}</div></details>` : ""}</div>${r.status === "returned" ? `<button data-do="revise" data-id="${i}">修改</button>` : ""}<button data-do="delete" aria-label="${r.status === "pending" ? "撤回" : "删除"}${escapeHTML(r.title)}" data-id="${i}">${r.status === "pending" ? "撤回" : "删除"}</button></article>`).join("") || "<p>还没有记录</p>"}</div>`;
 }
 async function home() {
@@ -386,6 +403,8 @@ function openPage(title, body) {
   sheet.querySelector("button").focus({ preventScroll: true });
 }
 function leavePage() {
+  sheet.cleanup?.();
+  sheet.cleanup = null;
   sheet.open = false;
   sheet.hidden = true;
   sheet.replaceChildren();
@@ -458,10 +477,7 @@ async function compress(file) {
 }
 function editor(type, finished, previous = null) {
   const t = task(type);
-  const hw =
-    type === "homework"
-      ? Daily.schoolwork(profile, previous?.day || day, records, previous)
-      : null;
+  if (type === "homework") return schoolPage(previous);
   const fixed = type === "system" || Family.kind(type) === "extra";
   const preset =
     previous?.title ||
@@ -477,33 +493,12 @@ function editor(type, finished, previous = null) {
   openPage(
     escapeHTML(t.name),
     `
- <form class="check-form ${hw ? "assignment" : ""}">${previous ? "<p>修改建议 · " + escapeHTML(previous.note) + "</p>" : ""}${
-   hw
-     ? `
- <section class="work-block">
- <div class="work-heading"><b>选择科目</b><span>已提交 ${hw.count} 页</span></div>
- <div class="work-hint">${hw.required ? "必交科目 · " + escapeHTML(hw.required) : "按科目拍照，每次提交一页"}</div>
- <div class="work-subjects">${hw.subjects.map((x) => `<button type="button" data-subject="${x.name}" aria-pressed="${hw.subject === x.name}">${x.name}<span>${x.status}</span></button>`).join("")}</div>
- <label class="work-title">作业名称（选填）<input name="title" maxlength="54" value="${escapeHTML(hw.suffix)}" placeholder="例如：练习册第 12 页"></label>
- </section>
- <section class="work-block">
- <div class="work-heading"><b>作业照片</b><span class="photo-state">${previous?.photo ? "已添加" : "待添加"}</span></div>
- <div class="work-hint">拍全纸张四角，避开姓名和人脸</div>
- <img class="preview" ${previous?.photo ? `src="${escapeHTML(previous.photo)}"` : "hidden"} alt="本页作业照片">
- <div class="work-actions">
- <label class="snap"><img src="art/homework.svg" alt="">拍照<input class="photo-input" aria-label="拍照" type="file" accept="image/*" capture="environment"></label>
- <label class="album">从相册选择<input class="photo-input" aria-label="从相册选择" type="file" accept="image/*"></label>
- </div>
- <button type="button" class="clear-photo" ${previous?.photo ? "" : "hidden"}>移除照片</button>
- </section>`
-     : `<label>${t.writing ? "标题（选填）" : fixed ? "今日任务" : "记录内容"}<input name="title" maxlength="60" ${fixed ? "readonly" : ""} value="${escapeHTML(preset)}" ${t.writing ? "" : "required"}></label>
+ <form class="check-form">${previous ? "<p>修改建议 · " + escapeHTML(previous.note) + "</p>" : ""}<label>${t.writing ? "标题（选填）" : fixed ? "今日任务" : "记录内容"}<input name="title" maxlength="60" ${fixed ? "readonly" : ""} value="${escapeHTML(preset)}" ${t.writing ? "" : "required"}></label>
  ${t.writing ? `<label>${type === "quote" ? "摘抄原文" : "日记正文"}<textarea name="body" maxlength="3000" placeholder="${type === "quote" ? "哪一句话打动了你？" : "今天发生了什么？当时你有什么感受？"}">${escapeHTML(previous?.body || "")}</textarea></label>${type === "quote" ? `<label>出处（选填）<input name="source" maxlength="100" placeholder="书名、作者或页码" value="${escapeHTML(previous?.source || "")}"></label>` : ""}<small>可输入文字或上传手写照片，同一设备上的使用者可查看。</small>` : ""}
  <div class="options">${t.options.map((s) => `<button type="button" data-do="option" aria-pressed="${preset === s}">${escapeHTML(s)}</button>`).join("")}</div>
  ${type === "sport" ? '<label>运动时长（分钟）<input type="number" name="minutes" min="1" max="1440" value="${previous?.minutes||""}" required placeholder="实际运动了几分钟？"></label>' : ""}
  ${t.writing || Family.kind(type) === "extra" ? `<div class="options pick-photo"><label>拍照<input class="photo-input" type="file" accept="image/*" capture="environment"></label><label>从相册选择<input class="photo-input" type="file" accept="image/*"></label></div><img ${previous?.photo ? `src="${previous.photo}"` : "hidden"} class="preview" alt="作业预览"><small>每条记录一张照片，请避开姓名和人脸。</small>` : ""}
-`
- }
- <p role="alert"></p><button class="primary">${review ? "提交家长审核" : hw ? "提交本页作业" : "确认打卡"}</button></form>`,
+ <p role="alert"></p><button class="primary">${review ? "提交家长审核" : "确认打卡"}</button></form>`,
   );
   const form = sheet.querySelector("form"),
     error = form.querySelector('[role="alert"]'),
@@ -518,23 +513,6 @@ function editor(type, finished, previous = null) {
   let photo = previous?.photo || "",
     version = 0;
 
-  if (hw) {
-    const subjects = form.querySelectorAll("[data-subject]");
-    for (const b of subjects)
-      b.onclick = () => {
-        hw.subject = b.dataset.subject;
-        subjects.forEach((x) => x.setAttribute("aria-pressed", x === b));
-      };
-    form.querySelector(".clear-photo").onclick = () => {
-      ++version;
-      photo = "";
-      form.querySelector(".preview").hidden = true;
-      form.querySelector(".clear-photo").hidden = true;
-      form.querySelector(".photo-state").textContent = "待添加";
-      error.textContent = "";
-      submit.disabled = false;
-    };
-  }
   form.onchange = async (e) => {
     if (!e.target.files?.length) return;
     const v = ++version;
@@ -549,10 +527,6 @@ function editor(type, finished, previous = null) {
       photo = url;
       preview.src = url;
       preview.hidden = false;
-      if (hw) {
-        form.querySelector(".clear-photo").hidden = false;
-        form.querySelector(".photo-state").textContent = "已添加";
-      }
       error.textContent = "";
     } catch {
       if (v === version)
@@ -570,11 +544,7 @@ function editor(type, finished, previous = null) {
         profile,
         previous?.day || day,
         type,
-        hw
-          ? [hw.subject, form.elements.title.value.trim()]
-              .filter(Boolean)
-              .join(" ")
-          : form.elements.title.value,
+        form.elements.title.value,
         form.elements.minutes?.value,
         photo,
         form.elements.body?.value,
