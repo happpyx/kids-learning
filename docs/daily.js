@@ -342,6 +342,15 @@ const Daily = (() => {
         continue;
       }
       const key = r.day + r.type;
+      if (/^chest-[012]$/.test(r.type)) {
+        if (!seen.has(key)) {
+          seen.add(key);
+          const value = loot[Number(r.type.slice(-1))];
+          earned += value;
+          ledger.push({ name: "每日宝箱", day: r.day, delta: "+" + value });
+        }
+        continue;
+      }
       const t =
         tasks.find((t) => t.id === r.type) ||
         (F.kind(r.type) === "extra" && { name: r.taskName || "家长任务" });
@@ -440,7 +449,170 @@ const Daily = (() => {
   }
 
   // Share status, ordering and progress rules between the web and WeChat clients.
-  function taskBook(m, view = {}) {
+  const loot = [3, 5, 10];
+  const routes = [
+    [
+      ["青丘山", "小狐狸在桃树下发现一幅卷轴，纸上印着你的第一个脚印。"],
+      ["桃花林", "桃花落在水面，拼成了一条小船。快跟我去找泉眼！"],
+      ["灵泉谷", "泉水里浮出一把玉钥匙，原来它能打开云端的门。"],
+      ["昆仑宫", "推开玉门，白鹤衔来一片金羽，指向山顶。"],
+      ["星藏宝阁", "金羽点亮了整片星空！我们一起找到了青丘的星图。"],
+    ],
+    [
+      ["招摇山", "一只白耳小兽递来一颗种子，它说山的另一头有一座花园。"],
+      ["扶桑林", "日光穿过树梢，种子伸出两片嫩叶。"],
+      ["瑶池", "一滴池水落在叶尖，变成一颗会唱歌的珍珠。"],
+      ["白玉楼", "楼里的风铃听见歌声，云雾散开了。"],
+      ["云上花园", "嫩叶开出一朵金色小花。这座花园又多了一位守护者！"],
+    ],
+  ];
+  function chest(m, rows) {
+    const thresholds = [0.5, 0.75, 1].map((x) => Math.ceil(m.total * x));
+    const tiers = thresholds.map((need, i) => ({
+      need,
+      value: loot[i],
+      type: "chest-" + i,
+      claimed: rows.some(
+        (r) =>
+          r.profile === m.profile && r.day === m.day && r.type === "chest-" + i,
+      ),
+      open: m.total > 0 && m.count >= need && m.day <= date(),
+    }));
+    const prize = tiers
+      .filter((t) => t.open && !t.claimed)
+      .reduce((n, t) => n + t.value, 0);
+    const next = tiers.find((t) => !t.claimed);
+    const hint = !m.total
+      ? "当天没有任务"
+      : prize
+        ? "轻点领取 " + prize + " 积分"
+        : next
+          ? "再完成 " +
+            (next.need - m.count) +
+            " 项，解锁 " +
+            next.value +
+            " 积分"
+          : "宝箱奖励已领完";
+    return {
+      tiers,
+      prize,
+      hint,
+      state: prize ? "ready" : !next ? "taken" : "locked",
+    };
+  }
+  function reward(prizes) {
+    return prizes.reduce((sum, r) => sum + loot[Number(r.type.slice(-1))], 0);
+  }
+  function claim(rows, profile, day) {
+    const m = summary(day, profile, rows);
+    return chest(m, rows)
+      .tiers.filter((t) => t.open && !t.claimed)
+      .map((t) => ({
+        id: "gift-" + profile + "-" + day + "-" + t.type,
+        day,
+        profile,
+        type: t.type,
+        title: "每日宝箱",
+        time: "",
+        minutes: 0,
+      }));
+  }
+  function quest(m, all) {
+    const { day, profile } = m,
+      now = date(),
+      start = week(day).start;
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const d = shift(start, i),
+        future = d > now;
+      const rows = all.filter((r) => r.profile === profile && r.day === d);
+      const stats = d === day ? m : summary(d, profile, rows);
+      const { count, total } = stats;
+      return {
+        day: d,
+        num: Number(d.slice(-2)),
+        label: "一二三四五六日"[i],
+        selected: d === day,
+        today: d === now,
+        future,
+        count: future ? 0 : count,
+        total,
+        mark: future
+          ? ""
+          : count && count === total
+            ? "flower"
+            : count
+              ? "bud"
+              : "",
+        gift: !!chest(stats, rows).prize,
+      };
+    });
+    const box = chest(m, all);
+    const steps = days.reduce((s, d) => s + d.count, 0);
+    const goal = Math.max(
+      1,
+      Math.ceil(days.reduce((s, d) => s + d.total, 0) * 0.7),
+    );
+    const route =
+      routes[
+        Math.abs(Math.floor(Date.parse(start) / 604800000)) % routes.length
+      ];
+    const nodes = route.map(([name, story], i) => {
+      const need = Math.ceil(goal * [0, 0.08, 0.33, 0.66, 1][i]);
+      return {
+        name,
+        need,
+        open: steps >= need,
+        story:
+          steps >= need
+            ? story
+            : "再完成 " + (need - steps) + " 项打卡，就能抵达" + name + "。",
+      };
+    });
+    const index = nodes.filter((n) => n.open).length - 1;
+    const next = nodes[index + 1];
+    const tip = next
+      ? "还差 " + (next.need - steps) + " 步到" + next.name
+      : "全程点亮，点地标重温故事";
+    const lines = [
+      new Date().getHours() >= 18
+        ? "晚上好，一起去找星星吧！"
+        : "一起出发，去山里寻宝吧！",
+      "又多一个脚印，真棒！",
+      "听，山里的风在为你加油！",
+      "跟紧我，往下一站出发！",
+    ];
+    const speech = !m.today
+      ? ""
+      : m.records.some((r) => r.status === "returned")
+        ? "有任务要改一下，我陪你。"
+        : box.prize
+          ? "宝箱亮啦，快去打开！"
+          : m.total && m.count === m.total
+            ? "今天的历练全部完成啦！"
+            : m.records.some((r) => r.comment)
+              ? "家长留了点评，去看看吧！"
+              : m.records.some((r) => r.status === "pending")
+                ? "已经交好啦，等家长审核哦。"
+                : m.count
+                  ? lines[1 + ((m.count - 1) % 3)]
+                  : lines[0];
+    const progress = next
+      ? 25 *
+        (index + (steps - nodes[index].need) / (next.need - nodes[index].need))
+      : 100;
+    return {
+      days,
+      box,
+      nodes,
+      index,
+      tip,
+      steps,
+      progress,
+      speech,
+      current: week(day).last,
+    };
+  }
+  function taskBook(m, view = {}, slots = 8) {
     const scope = m.profile + "/" + m.day;
     const prev = view.scope === scope ? view : {};
     const order = [
@@ -487,7 +659,7 @@ const Daily = (() => {
     const entries = order.flatMap((kind) =>
       rows.filter((t) => t.kind === kind),
     );
-    const pageCount = Math.max(1, Math.ceil(entries.length / 8));
+    const pageCount = Math.max(1, Math.ceil(entries.length / slots));
     const page = Math.min(prev.page || 0, pageCount - 1);
     const earned = m.pet.ledger.reduce(
       (sum, r) => (r.day === m.day ? sum + Math.max(0, Number(r.delta)) : sum),
@@ -499,7 +671,7 @@ const Daily = (() => {
       scope,
       page,
       pageCount,
-      entries: entries.slice(page * 8, page * 8 + 8),
+      entries: entries.slice(page * slots, page * slots + slots),
       earned,
       gain,
       percent: m.total ? Math.round((m.count * 100) / m.total) : 0,
@@ -514,6 +686,7 @@ const Daily = (() => {
       (r) =>
         r.profile === profile &&
         r.day === day &&
+        !r.type.startsWith("chest-") &&
         !care.some((a) => a.id === r.type),
     );
     const records = daily.filter((r) =>
@@ -709,6 +882,9 @@ const Daily = (() => {
     draftData,
     summary,
     taskBook,
+    quest,
+    claim,
+    reward,
     record,
   };
 })();

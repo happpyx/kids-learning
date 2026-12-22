@@ -177,7 +177,7 @@ const Family = (() => {
         valid(x) &&
         x.day >= D.shift(day, -6) &&
         x.day <= day &&
-        !["feed", "play"].includes(x.type),
+        !x.type.startsWith("chest-") && !["feed", "play"].includes(x.type),
     );
     const errors = C.entries(p),
       left = errors.filter((x) => !x.mastered);

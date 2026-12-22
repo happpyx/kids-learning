@@ -92,7 +92,9 @@ Page({
           });
           this.player.update(
             this.data.buddy,
-            this.data.reaction.action,
+            this.data.reaction.action === "talk"
+              ? ""
+              : this.data.reaction.action,
             undefined,
             this.data.reaction.before,
           );
@@ -114,12 +116,17 @@ Page({
     try {
       const records = wx.getStorageSync(key) || [];
       const m = Daily.summary(selected, profile, records, this.data.tab);
+      const quest = m.tab === "daily" ? Daily.quest(m, records) : null;
       const buddy = Companion.evolve(Companion.look(profile), m.pet);
       const icon = (id) =>
         ({ diary: "leaf", quote: "books", extra: "orb" })[F.kind(id)] || id;
       this.setData({
         ...m,
-        book: Daily.taskBook(m, this.data.book),
+        quest,
+        story: "",
+        giftText: "",
+        opening: false,
+        book: Daily.taskBook(m, this.data.book, 7),
         school: Companion.academy(m),
         rows: m.rows.map((t) => ({ ...t, icon: icon(t.id) })),
         records: m.records.map((r) => ({
@@ -137,8 +144,64 @@ Page({
         maxDay: today,
       });
       this.mountScene();
+      const speech = quest?.speech;
+      const token = profile + selected + speech + quest?.steps;
+      if (speech && token !== this.lastSpeech) {
+        this.setData({ "reaction.text": speech, "reaction.action": "talk" });
+        this.bubble = setTimeout(
+          () =>
+            this.setData({ "reaction.text": "摸摸我", "reaction.action": "" }),
+          3600,
+        );
+      }
+      this.lastSpeech = token;
     } catch {
       warn("本机记录读取失败");
+    }
+  },
+  weekday(e) {
+    const day = e.currentTarget.dataset.day;
+    if (day <= Daily.date()) {
+      this.setData({ day });
+      this.refresh();
+    }
+  },
+  node(e) {
+    const n = this.data.quest.nodes[e.currentTarget.dataset.index];
+    const story = n.name + " · " + n.story;
+    this.setData({ story: this.data.story === story ? "" : story });
+    if (this.data.story) wx.pageScrollTo({ selector: ".atlas", duration: 200 });
+  },
+  gift() {
+    const { profile, day, quest, giftText } = this.data;
+    if (!quest.box.prize) {
+      this.setData({
+        giftText: giftText
+          ? ""
+          : quest.box.tiers
+              .map(
+                (t) =>
+                  t.need +
+                  " 项 " +
+                  (t.claimed ? "已领" : "+" + t.value + " 分"),
+              )
+              .join("　"),
+      });
+      return;
+    }
+    try {
+      const all = wx.getStorageSync(key) || [];
+      const prizes = Daily.claim(all, profile, day);
+      if (prizes.length) wx.setStorageSync(key, [...prizes, ...all]);
+      this.refresh();
+      if (prizes.length)
+        this.setData({
+          opening: true,
+          giftText:
+            "✦ 已领取 " + Daily.reward(prizes) + " 积分，去给灵宠换颗灵果吧！",
+        });
+    } catch {
+      warn("领取失败，请重新进入");
     }
   },
   parent() {
@@ -179,7 +242,11 @@ Page({
     return this.open(e);
   },
   open(e) {
-    if (this.data.day === Daily.date() && e.currentTarget.dataset.id === "dictation") return this.english(e);
+    if (
+      this.data.day === Daily.date() &&
+      e.currentTarget.dataset.id === "dictation"
+    )
+      return this.english(e);
     this.edit(e.currentTarget.dataset.id);
   },
   edit(id, preset, previous = null) {
@@ -194,7 +261,7 @@ Page({
     const { book } = this.data;
     const page = book.page + Number(e.currentTarget.dataset.step);
     if (page < 0 || page >= book.pageCount) return;
-    this.setData({ book: Daily.taskBook(this.data, { ...book, page }) });
+    this.setData({ book: Daily.taskBook(this.data, { ...book, page }, 7) });
   },
   menu(e) {
     this.setData({ tab: e.currentTarget.dataset.id, notice: "" });

@@ -326,3 +326,71 @@
 .log-photo.expanded img{max-height:none}
 .math-check textarea,.feedback-form textarea{width:100%;background:#fff;box-sizing:border-box;padding:10px;border:1px solid #dedede;border-radius:12px;min-height:90px;margin:8px 0}
 .check-paper{background:#e4f2ee;color:#176650;width:100%;padding:10px 4px;font-size:13px;min-height:44px;font-weight:600}
+
+/* 山海周历与探索路线 */
+.world-daily .book-paper{margin-top:12px}
+.seven{display:flex;justify-content:space-between;gap:3px;margin-bottom:12px}
+.weekday{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px;color:var(--sub);line-height:17px;padding:5px 0;border-radius:18px}
+.weekday .date-num{font-size:16px;font-weight:650;line-height:21px;color:var(--ink)}
+.weekday:disabled,.weekday.ahead{opacity:.52}
+.weekday.nowday{color:var(--tone)}
+.weekday.picked{background:var(--tone);color:white;box-shadow:0 4px 8px #7832111a}
+.picked .date-num,.picked .seal{color:white}
+.seal{height:15px;line-height:15px;position:relative;font-size:17px}
+.seal.flower,.seal.bud{color:var(--tone)}
+.picked .seal.flower,.picked .seal.bud{color:#ffeb96}
+.seal.bud{font-size:11px}
+.seal.spark:after{content:"";position:absolute;width:6px;height:6px;background:#ffb020;border:1px solid white;border-radius:50%;right:-8px;top:-4px}
+.quest-head{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:32px;font-size:16px;font-weight:700}
+.quest-head .fraction{font-weight:600;font-size:13px;margin-left:9px;color:var(--tone)}
+.quest-head>span,.quest-head>.tip,.box-tip{font-size:12px;color:var(--sub);font-weight:500;text-align:right;padding:0}
+.quest-head .box-tip{color:var(--tone);line-height:32px}
+.world-daily .task-volume{padding:13px 0 18px}
+.world-daily .task-squares{row-gap:20px}
+.world-daily .square-icon{width:50px;height:50px;border-radius:17px}
+.world-daily .square-entry{gap:6px}
+.world-daily .square-icon .badge,.world-daily .square-icon .symbol{width:34px;height:34px}
+.world-daily .is-todo:not(.needs-edit) .status-dot{width:14px;height:14px;top:-3px;right:-3px;box-shadow:inset 0 0 0 1px #bac1c7}
+.treasure .square-icon{background:#ffedc9}
+.gift-art{width:39px;height:39px}
+.ready .square-icon{background:#ffdf89;box-shadow:0 0 0 3px #fffcde,0 0 18px #ffb11e99}
+.ready .gift-art{animation:chest-hop 1.9s infinite}
+.treasure .square-icon:after{position:absolute;right:-3px;top:-5px;color:white;font-size:12px;border:2px solid white;border-radius:50%;background:#ea852b;content:"✦";width:16px;height:16px;line-height:16px}
+.taken .square-icon:after{content:"✓";background:#16826c}
+.locked .square-icon:after{content:"";border-radius:3px;width:11px;height:9px;background:#a47847;top:1px;right:-2px}
+.locked .square-icon:before{content:"";position:absolute;width:6px;height:8px;top:-4px;right:1px;border:2px solid #a47847;border-radius:8px}
+.tale,.gift-detail{font-size:13px;line-height:21px;color:var(--tone);text-align:center}
+.tale:not(:empty),.gift-detail:not(:empty){padding:11px 4px 0}
+.atlas .quest-head{margin-bottom:6px}
+.valley{isolation:isolate;position:relative;display:flex;border-radius:18px;overflow:hidden;height:clamp(102px,30vw,153px);background:#fff5dd}
+.quest-land{position:absolute;width:100%;height:100%;top:0;left:0}
+.trail{position:absolute;top:62%;left:10%;right:10%;border-radius:10px;background:#fff8da;height:6px;box-shadow:0 1px 3px #79533680}
+.miles{background:#ffaf27;height:100%;border-radius:10px;box-shadow:0 0 4px #ffda3a}
+.stop{flex:1;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 0 2%;gap:5%;font-size:12px;font-weight:650;color:#345550;min-width:0}
+.stop .place{width:72%;height:auto;aspect-ratio:1;filter:drop-shadow(0 2px 1px #68472644);margin-bottom:2px}
+.stop.foggy .place{filter:saturate(.43);opacity:.86}
+.stop.here .place{animation:drift 2.4s ease-in-out infinite;filter:drop-shadow(0 0 4px #fff6ac)}
+.stop.here{color:#984408}
+.stop.here:before{content:"";width:0;height:0;border-top:8px solid #e96024;border-left:6px solid transparent;border-right:6px solid transparent;margin-bottom:1px;filter:drop-shadow(0 1px 2px white)}
+.stop:active .place{transform:scale(1.12)}
+.world-daily .whisper.talking{max-width:78%;animation:say-hi .3s ease-out}
+@keyframes drift{50%{transform:translateY(-4px)}}
+@keyframes chest-hop{12%,35%{transform:rotate(-8deg)}24%{transform:translateY(-5px) rotate(9deg)}48%{transform:none}}
+@keyframes say-hi{from{transform:translateY(6px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.stop.here .place,.ready .gift-art,.world-daily .whisper.talking{animation:none}}
+@media(max-width:350px){.stop,.quest-head>.tip,.quest-head>span,.quest-head .box-tip{font-size:11px}.quest-head{font-size:15px}}
+.atlas,.gift-detail{scroll-margin-bottom:calc(88px + env(safe-area-inset-bottom))}
+.world-daily .task-squares.size-5,.world-daily .task-squares.size-6{grid-template-columns:repeat(6,minmax(0,1fr));column-gap:0}
+.size-5 .square-entry,.size-6 .square-entry{grid-column:span 2}
+.size-5 .square-entry:nth-child(4){grid-column:2/span 2}
+.valley .stop .place{max-width:66px}
+.valley .stop{padding-bottom:0;justify-content:center;gap:0}
+.stop .place{position:absolute;bottom:33%}
+.stop.here:before{position:absolute;top:7%}
+.stop>span,.stop>text{position:absolute;bottom:4%}
+@media(min-width:900px){.atlas,.gift-detail{scroll-margin-bottom:12px}}
+.opening .gift-art{animation:open-gift .82s ease-out}
+.opening .square-icon:before{content:"✦";position:absolute;top:4px;color:#f99c12;opacity:0;animation:treasure-stars 1s ease-out;pointer-events:none;font-size:18px}
+@keyframes open-gift{20%{transform:scale(.85) rotate(-8deg)}48%{transform:translateY(-9px) scale(1.2) rotate(7deg)}75%{transform:translateY(1px)}}
+@keyframes treasure-stars{10%{opacity:1}65%{opacity:1;transform:translateY(-15px);text-shadow:20px 12px #ffab20,-23px 6px #ffcc31}100%{opacity:0;transform:translateY(-25px);text-shadow:32px 20px #ffab20,-32px 10px #ffcc31}}
+@media(prefers-reduced-motion:reduce){.opening .gift-art,.opening .square-icon:before{animation:none}}

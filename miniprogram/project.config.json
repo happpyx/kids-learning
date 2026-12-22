@@ -4,5 +4,17 @@
   "compileType": "miniprogram",
   "setting": {
     "es6": true
+  },
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "file",
+        "value": "art/morning.jpg"
+      },
+      {
+        "type": "file",
+        "value": "art/supper.jpg"
+      }
+    ]
   }
 }

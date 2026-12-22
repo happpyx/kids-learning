@@ -63,11 +63,21 @@
     <view class="daily-guide" wx:if="{{today && revisit && tab==='daily'}}" bindtap="revisit">{{revisit}} 有打卡待修改<text>去查看 ›</text></view>
     <view class="daily-guide" wx:if="{{tab==='study' && due && today}}" bindtap="shelf" data-id="errors">今日复习 · {{due}} 题<text>去订正 ›</text></view>
     <view class="book-paper" wx:if="{{tab==='daily'}}">
+      <view class="seven">
+        <view wx:for="{{quest.days}}" wx:key="day" class="weekday {{item.selected?'picked':''}} {{item.today?'nowday':''}} {{item.future?'ahead':''}}" data-day="{{item.day}}" bindtap="weekday" aria-role="button" aria-label="{{item.day}} {{item.count}}/{{item.total}}">
+          <text>{{item.label}}</text><text class="date-num">{{item.num}}</text>
+          <text class="seal {{item.mark}} {{item.gift?'spark':''}}">{{item.mark==='flower'?'✿':item.mark==='bud'?'♥':item.today?'✦':'·'}}</text>
+        </view>
+      </view>
+      <view class="quest-head"><view>{{today?'今日历练':'当日历练'}}<text class="fraction">{{count}} / {{total}}</text></view><text class="box-tip" bindtap="gift">{{quest.box.hint}} ›</text></view>
       <view class="task-volume">
-        <view class="task-squares">
+        <view class="task-squares size-{{book.entries.length+1}}">
             <view wx:for="{{book.entries}}" wx:key="id" class="square-entry is-{{item.state}} kind-{{item.kind}} {{item.revise>=0?'needs-edit':''}}" data-id="{{item.id}}" data-index="{{item.revise}}" aria-role="button" bindtap="bookEntry" aria-label="{{item.name}} {{item.mark}} {{item.detail}}">
               <view class="square-icon"><image class="symbol" src="/art/{{item.icon}}.png"/><view class="status-dot" aria-hidden="true"></view></view>
               <view class="square-copy">{{item.title}}</view>
+            </view>
+            <view wx:if="{{total}}" class="square-entry treasure {{quest.box.state}} {{opening?'opening':''}}" bindtap="gift" aria-role="button" aria-label="每日宝箱 {{quest.box.hint}}">
+              <view class="square-icon"><image class="gift-art" src="/art/quest/4.png"/></view><text>每日宝箱</text>
             </view>
           </view>
         <view class="book-pager" wx:if="{{book.pageCount>1}}">
@@ -76,6 +86,16 @@
           <button disabled="{{book.page+1>=book.pageCount}}" bindtap="bookPage" data-step="1">下一页</button>
         </view>
         <view wx:if="{{!book.entries.length}}" class="task-empty">{{book.empty}}</view>
+        <view wx:if="{{giftText}}" class="gift-detail">{{giftText}}</view>
+      </view>
+      <view class="atlas">
+        <view class="quest-head"><text>{{quest.current?'本周':'当周'}}奇遇</text><text class="tip">{{quest.steps}} 步 · {{quest.tip}}</text></view>
+        <view class="valley">
+          <image class="quest-land" src="/art/quest/land.png"/>
+          <view class="trail"><view class="miles" style="width:{{quest.progress}}%"></view></view>
+          <view wx:for="{{quest.nodes}}" wx:key="name" data-index="{{index}}" class="stop {{index===quest.index?'here':''}} {{item.open?'lit':'foggy'}}" bindtap="node" aria-role="button"><image class="place" mode="widthFix" src="/art/quest/{{index}}.png"/><text>{{item.name}}</text></view>
+        </view>
+        <view class="tale" wx:if="{{story}}">{{story}}</view>
       </view>
     </view>
     <block wx:else>
