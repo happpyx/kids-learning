@@ -348,13 +348,16 @@ const Daily = (() => {
         state,
         revise,
         note,
+        canCheck: m.today && state === "todo" && revise < 0,
         title:
           kind === "dictation"
             ? m.level === "preschool"
               ? "英语选图"
               : "英语听写"
-            : t.name,
-        description: kind === "system" ? t.hint : "",
+            : kind === "system"
+              ? t.hint
+              : t.name,
+        description: kind === "system" ? "每日小挑战" : "",
         mark:
           note || (state === "done" ? "已完成" : m.today ? "去打卡" : "未完成"),
       };
