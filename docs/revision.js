@@ -484,7 +484,7 @@ const Revision = (() => {
   }
   function session(C, D, p) {
     let v = plan(C, D, p),
-      n = v.day,
+      n = v.day || 1,
       s = "",
       round = null,
       key = "";
@@ -508,7 +508,8 @@ const Revision = (() => {
       }));
       const q = round?.questions[round.pos];
       return {
-        label: D.label(p),
+        childName: D.label(p),
+        selectedDate: v.days[n - 1].date,
         ...v,
         n,
         phase: v.days[n - 1].phase,
@@ -529,10 +530,7 @@ const Revision = (() => {
     }
     function start(subject) {
       check();
-      if (!v.settings.start) {
-        save(v.key + "-settings", { ...v.settings, start: v.today });
-        refresh();
-      }
+      if (v.upcoming) throw Error("复习将于 " + v.start + " 开始");
       s = subject;
       key = v.id + "-" + n + "-" + s;
       round = C.read(key, null) || build(C, D, p, v, n, s);

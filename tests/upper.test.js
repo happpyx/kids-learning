@@ -38,7 +38,8 @@ test("两版各年级上册三科十五天均可出题", () => {
     }
   }
 });
-test("摸底续答、错题间隔、学科记录和分档进度", () => {
+test("摸底续答、错题间隔、学科记录和分档进度", (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: new Date(2026, 11, 26, 12) });
   mem.clear();
   F.initBooks(false);
   const p = "grade3",
@@ -68,7 +69,8 @@ test("摸底续答、错题间隔、学科记录和分档进度", () => {
   }
   assert.throws(() => R.session(C, D, "preschool"));
 });
-test("微信端减量、数字题批改与学习记录", () => {
+test("微信端减量、数字题批改与学习记录", (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: new Date(2026, 11, 26, 12) });
   mem.clear();
   F.initBooks(false);
   const p = "grade5";
@@ -105,4 +107,35 @@ test("微信端减量、数字题批改与学习记录", () => {
   tap("finish");
   assert.equal(mem.get("daily-records-v1")[0].courseId, "upper-4-数学");
   assert.equal(page.data.v.days[3].count, 1);
+});
+test("周六统一开课，预览不创建进度，跨年按自然日推进", (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: new Date(2026, 11, 25, 12) });
+  mem.clear();
+  F.initBooks(false);
+  for (const p of ["grade3", "grade5"]) {
+    const v = P.plan(C, D, p);
+    C.save(v.key + "-settings", { start: "2026-12-22", light: true });
+    const before = new Map(mem);
+    const r = R.session(C, D, p);
+    assert.equal(r.state().day, 0);
+    assert.equal(r.state().todo, "");
+    r.choose(15);
+    assert.equal(r.state().selectedDate, "2027-01-09");
+    assert.throws(() => r.start("语文"), /2026-12-26/);
+    assert.deepEqual(mem, before);
+  }
+  for (const [date, expected] of [
+    ["2026-12-26", 1],
+    ["2027-01-01", 7],
+    ["2027-01-09", 15],
+    ["2027-01-10", 15],
+  ]) {
+    t.mock.timers.setTime(new Date(date + "T12:00:00").getTime());
+    for (const p of ["grade3", "grade5"]) {
+      const v = R.session(C, D, p).state();
+      assert.equal(v.day, expected);
+      assert.equal(v.ended, date > "2027-01-09");
+      assert.equal(v.settings.light, true);
+    }
+  }
 });

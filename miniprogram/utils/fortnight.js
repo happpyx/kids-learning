@@ -19,13 +19,18 @@ const Fortnight = (() => {
     const version = C.subjects.map((s) => +C.usesEdition(p, s)).join("");
     const id = key + "-" + version;
     const history = C.read(id, {});
-    const start = settings.start || today;
+    // The two upper-term groups share a school calendar, independent of first use.
+    const start = "2026-12-26";
+    const end = D.shift(start, 14);
+    const upcoming = today < start,
+      ended = today > end;
     const elapsed = Math.floor(
       (Date.parse(today) - Date.parse(start)) / 86400000,
     );
-    const day = Math.min(15, Math.max(1, elapsed + 1));
+    const day = Math.min(15, Math.max(0, elapsed + 1));
     const days = phases.map((phase, i) => ({
       n: i + 1,
+      date: D.shift(start, i),
       phase,
       count: C.subjects.filter((s) => history[i + 1]?.[s]).length,
     }));
@@ -63,23 +68,29 @@ const Fortnight = (() => {
           (focus ? "　多练 " + focus : ""),
       };
     });
-    const label = settings.start
-      ? "第 " +
-        day +
-        " 天 · " +
-        days[day - 1].phase +
-        " · " +
-        days[day - 1].count +
-        "/3"
-      : "三科摸底 · 开始复习";
+    const label = upcoming
+      ? "12 月 26 日开始"
+      : ended
+        ? "计划已结束 · 回顾"
+        : "第 " +
+          day +
+          " 天 · " +
+          days[day - 1].phase +
+          " · " +
+          days[day - 1].count +
+          "/3";
     const pending = C.subjects.filter((s) => !history[day]?.[s]);
-    const todo = settings.start
-      ? pending.length
-        ? "今日待练 · " + pending.join("、")
-        : "今天三科已完成"
-      : "";
+    const todo =
+      !upcoming && !ended
+        ? pending.length
+          ? "今日待练 · " + pending.join("、")
+          : "今天三科已完成"
+        : "";
     return {
       todo,
+      upcoming,
+      ended,
+      range: start + " 至 " + end,
       today,
       level,
       key,
@@ -91,8 +102,8 @@ const Fortnight = (() => {
       days,
       stats,
       label,
-      end: D.shift(start, 14),
-      left: Math.max(0, 14 - elapsed),
+      end,
+      left: Math.min(15, Math.max(0, 14 - elapsed)),
     };
   }
   return { plan };

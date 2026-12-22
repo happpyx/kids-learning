@@ -3,6 +3,7 @@ const C = require("../../utils/companion"),
   R = require("./revision");
 Page({
   onLoad({ profile }) {
+    this.profile = profile;
     this.run = R.session(C, D, profile);
     this.setData({
       skin: C.look(profile).style,
@@ -12,6 +13,12 @@ Page({
   },
   draw() {
     this.setData({ v: this.run.state(), number: "" });
+  },
+  onShow() {
+    if (this.data.v && !this.data.v.round && this.data.v.today !== D.date()) {
+      this.run = R.session(C, D, this.profile);
+      this.draw();
+    }
   },
   onHide() {
     this.audio?.destroy();
