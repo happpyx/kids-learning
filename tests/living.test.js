@@ -199,3 +199,61 @@ test("进化中途新旧形态共同绘制，前后只保留对应形态", () =>
     assert.deepEqual(at(3), [[target, 1, 1]]);
   }
 });
+
+test("跑步时前后足交替支撑，双翼在不同相位展开和折回", () => {
+  const R = require("../docs/portrait");
+  const stroke = (id, n, phase) => {
+    const p = R.motion(id, n, 1.8, "signature", 1.8);
+    return R.articulate(id, n, { ...p, stride: phase }, "signature");
+  };
+  for (const { id } of C.pets)
+    for (let n = 1; n <= 3; n++) {
+      const kind = R.route(id, n);
+      const start = stroke(id, n, 0),
+        end = stroke(id, n, Math.PI);
+      if (kind === "run" || kind === "hop") {
+        assert.equal(start.length, 4);
+        assert.equal(start.filter((l) => l.back).length, 2);
+        const delta = start.map((l, i) => l.angle - end[i].angle);
+        assert.ok(delta[0] * delta[1] < 0 && delta[2] * delta[3] < 0);
+        // A rabbit pushes off with both hind paws together.
+        if (kind === "hop") assert.ok(delta[0] * delta[2] > 0);
+        else assert.ok(delta[0] * delta[2] < 0);
+        for (let i = 0; i < 4; i++) {
+          assert.ok(Math.abs(delta[i]) > 0.4);
+          assert.ok(Number.isFinite(start[i].bend));
+        }
+      }
+      if (id === "phoenix" || (id === "tiger" && n === 3)) {
+        const up = stroke(id, n, Math.PI * 1.5),
+          down = stroke(id, n, Math.PI * 0.5);
+        assert.equal(up.length, 2);
+        assert.ok(up[0].angle - down[0].angle > 1);
+        assert.ok(down[1].angle - up[1].angle > 1);
+        assert.ok(Math.abs(up[0].bend - down[0].bend) > 0.2);
+      }
+    }
+});
+
+test("转向经过正面，灵果随三次咬合缩小，进食后恢复", () => {
+  const R = require("../docs/portrait");
+  for (const { id } of C.pets)
+    for (let n = 1; n <= 3; n++) {
+      const at = (a, t) => R.motion(id, n, t, a, t);
+      for (const t of [1.1, 3.3]) {
+        assert.ok(Math.abs(at("signature", t).heading) < 1e-6);
+        assert.ok(
+          at("signature", t - 0.15).heading *
+            at("signature", t + 0.15).heading <
+            0,
+        );
+      }
+      const eat = (t) => at("feed", t);
+      const sizes = [1.3, 1.54, 1.87, 2.12].map((t) =>
+        Math.round(eat(t).fruitSize * 100),
+      );
+      assert.deepEqual(sizes, [100, 66, 30, 0]);
+      assert.ok(eat(1.35).jaw > eat(1.5).jaw);
+      assert.equal(eat(3.3).jaw, 0);
+    }
+});
