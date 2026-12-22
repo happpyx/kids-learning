@@ -71,7 +71,8 @@ Page({
           label: F.label(r),
         })),
         due: Companion.due(profile, today),
-        buddy: Companion.pet(profile),
+        buddy: Companion.look(profile),
+        reaction: Companion.response(Companion.look(profile), ""),
         adopted: !!Companion.bound(profile),
         outstanding: Companion.entries(profile).filter((r) => !r.mastered)
           .length,
@@ -166,6 +167,27 @@ Page({
     this.today();
     wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
+  tryPet(e) {
+    Companion.preview(this.data.profile, e.currentTarget.dataset.id);
+    this.refresh();
+    wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+  },
+  greet(e) {
+    if (
+      e.currentTarget.dataset.scene &&
+      this.data.reaction.stars >= 0 &&
+      this.data.reaction.stars < 3
+    )
+      return;
+    this.react(e.currentTarget.dataset.id);
+  },
+  react(action) {
+    this.setData({
+      reaction: Companion.response(this.data.buddy, action, this.data.reaction),
+    });
+    if (["start", "feed", "play"].includes(action))
+      wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+  },
   adopt(e) {
     const profile = this.data.profile,
       id = e.currentTarget.dataset.id;
@@ -210,6 +232,7 @@ Page({
           .message.replace("小九", this.data.buddy.name),
       });
       this.refresh();
+      this.react(id);
     } catch (err) {
       warn(err.message || "保存失败");
     }

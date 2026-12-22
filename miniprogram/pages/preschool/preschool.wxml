@@ -1,3 +1,4 @@
+<view class="skin" style="{{skin}}">
 <view class="pre-page scroll-room">
   <view class="study-bar"><text>幼儿园 · 分龄练习</text><text>完成整组后记录</text></view>
 
@@ -97,4 +98,6 @@
       </view>
     </view>
   </block>
+</view>
+
 </view>

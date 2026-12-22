@@ -1,3 +1,4 @@
+<view class="skin" style="{{skin}}">
 <view class="shelf">
 <block wx:if="{{!q}}">
  <view wx:if="{{errors}}" class="filters"><view wx:for="{{statuses}}" wx:key="*this" class="pill-filter {{status===item?'selected':''}}" bindtap="filter" data-field="status" data-id="{{item}}">{{item}}</view></view>
@@ -34,4 +35,6 @@
  <view wx:else class="bookopt right" bindtap="save">{{watched?'记录本次学习':'请先看完微课（至少 90%）'}}</view>
  </block>
 </block>
+</view>
+
 </view>

@@ -1,3 +1,4 @@
+@import "../../spirits.wxss";
 page {
   padding: 0;
   background: #f6faf8;
@@ -361,3 +362,10 @@ page {
 .entry-form textarea{width:100%;box-sizing:border-box;padding:20rpx;background:#f3f8f6;margin:20rpx 0;border-radius:22rpx}
 .writing{white-space:pre-wrap;word-break:break-all;font-weight:400;line-height:1.7}
 .world .description{word-break:break-all}
+.world.world-daily,.world.world-study,.world.world-pet{background:linear-gradient(var(--mist),var(--sky) 850rpx)}
+.world .study-tools view,.world .dock .chosen,.world .book,.world .extra{background:var(--mist);color:var(--tone)}
+.world .dock .chosen{border-radius:15px}
+.world .care .paid[disabled]{opacity:.6}
+.world .habitat .greet{height:341rpx}
+.world .actor{top:0;bottom:0;left:0;right:0}
+.entry-form button{background:var(--tone);color:white}

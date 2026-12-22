@@ -3,6 +3,14 @@ const { S, SUBJECTS, LETTERS, handle } = require("../../utils/learning");
 Page({
   onLoad(options) {
     this.profile = options.profile || "grade3";
+    const spirit = require("../../utils/companion").look(this.profile);
+    this.setData({ skin: spirit.style });
+    wx.setNavigationBarColor?.({
+      frontColor: "#ffffff",
+      backgroundColor: spirit.tone,
+    });
+    wx.setBackgroundColor?.({ backgroundColor: spirit.sky });
+
     const name = Daily.label(this.profile);
     wx.setNavigationBarTitle({ title: name + "练习" });
     this.setData({

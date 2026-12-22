@@ -1,4 +1,4 @@
-<view wx:if="{{!task}}" class="world world-{{tab}}">
+<view wx:if="{{!task}}" class="world world-{{tab}}" style="{{buddy.style}}">
   <view class="line skyline">
     <view class="brand"><image src="/art/logo.png"/>山海成长记</view>
     <text bindtap="parent">家长中心</text><text class="coin" data-id="pet" bindtap="menu">✦ {{pet.balance>0?pet.balance:0}} 积分</text>
@@ -9,16 +9,35 @@
     </view>
     <picker wx:if="{{tab!=='pet'}}" mode="date" value="{{day}}" end="{{maxDay}}" bindchange="date">{{today?label:day}} ▾</picker>
   </view>
-  <image class="vista" mode="aspectFill" src="/art/{{tab==='daily'?'morning':tab==='study'?'library':buddy.id!=='evening'?buddy.id:pet.fed?'supper':'evening'}}.jpg" aria-label="{{tab==='daily'?'小九奔跑在青丘花海':tab==='study'?'小九在昆仑书院读书':buddy.id!=='evening'?buddy.alt:pet.fed?'小九在享用灵果':'小九在荷塘边追逐蝴蝶'}}"/>
+  <view class="habitat">
+    <view class="greet" data-scene="1" bindtap="greet" data-id="pat" aria-label="摸摸{{buddy.name}}">
+      <image class="vista" mode="aspectFill" src="/art/{{buddy.id!=='evening'?buddy.id:tab==='daily'?'morning':tab==='study'?'library':pet.fed?'supper':'evening'}}.jpg" aria-label="{{buddy.alt}}"/>
+      <view class="actor">
+        <view class="whisper {{reaction.action?'talking':''}}">{{reaction.text}}</view>
+        <view class="sprite {{buddy.id}} beat{{reaction.beat}}">
+          <view class="ear left"></view><view class="ear right"></view>
+          <view class="face"><view class="eyes"></view><view class="nose"></view></view>
+          <view class="paw left"></view><view class="paw right"></view>
+        </view>
+        <view wx:if="{{reaction.action}}" class="spark beat{{reaction.beat}}">{{reaction.action==='feed'?'🍎':reaction.action==='play'?'⚽':reaction.action==='pat'?'♥':buddy.symbol}}</view>
+      </view>
+    </view>
+    <view wx:if="{{reaction.stars>=0 && reaction.stars<3}}" class="star spot{{reaction.stars}}" bindtap="greet" data-id="star">★</view>
+  </view>
   <block wx:if="{{tab==='pet'}}">
     <view class="line headline"><view class="heading">{{buddy.name}} <text class="muted">{{buddy.kind}}</text></view><text class="level">Lv.{{pet.level}} · {{pet.mood}}</text></view>
-    <view class="line growth"><progress class="bar" stroke-width="8" border-radius="10" percent="{{pet.xp*100/30}}" backgroundColor="#e3e4f6" activeColor="#837cd2"/><text>{{pet.xp}} / 30</text></view>
-    <view class="guide" wx:if="{{adopted}}">已认领 · {{buddy.name}} 是你的专属灵宠</view><block wx:else><view class="pet-pick"><view wx:for="{{pets}}" wx:key="id" class="pet-item {{buddy.id===item.id?'chosen':''}}" data-id="{{item.id}}" bindtap="adopt"><image class="portrait" mode="aspectFill" src="/art/{{item.id}}.jpg"/><view>{{item.kind}}</view>认领{{item.name}}</view></view>
-    <text class="muted">上方为预览。确认认领后不能更换，保留等级和积分。</text></block>
+    <view class="line growth"><progress class="bar" stroke-width="8" border-radius="10" percent="{{pet.xp*100/30}}" backgroundColor="#e3e4f6" activeColor="{{buddy.tone}}"/><text>{{pet.xp}} / 30</text></view>
+    <view class="friends"><view class="touch" bindtap="greet" data-id="pat">摸摸头</view><view class="touch" bindtap="greet" data-id="start">✦ 摘星星</view></view>
+    <view class="guide" wx:if="{{adopted}}">已认领 · {{buddy.name}} 是你的专属灵宠</view>
+    <block wx:else>
+      <view class="adoption" bindtap="adopt" data-id="{{buddy.id}}">认领{{buddy.name}} · {{buddy.kind}}</view>
+      <text class="muted">点下方画像预览主题。每人限选一只，确认后不能更换。</text>
+      <view class="pet-pick"><view wx:for="{{pets}}" wx:key="id" class="pet-item {{buddy.id===item.id?'chosen':''}}" data-id="{{item.id}}" bindtap="tryPet"><image class="portrait" mode="aspectFill" src="/art/{{item.id}}.jpg"/>{{item.name}}<view class="species">{{item.kind}}</view></view></view>
+    </block>
     <view class="panel nest">
       <view class="notice">{{notice||'喂过 '+pet.feeds+' 次灵果，陪玩 '+pet.plays+' 次'}}</view>
       <view class="line care">
-        <button wx:for="{{pet.care}}" wx:key="id" bindtap="care" data-id="{{item.id}}" disabled="{{!adopted || pet.balance < item.cost}}">
+        <button wx:for="{{pet.care}}" wx:key="id" class="paid" bindtap="care" data-id="{{item.id}}" disabled="{{!adopted || pet.balance < item.cost}}">
           <image src="/art/{{item.id==='feed'?'apple':'orb'}}.png"/>
           <view>{{item.name}}<view class="cost">{{item.cost}} 积分</view></view>
         </button>
@@ -35,12 +54,12 @@
   </block>
   <block wx:else>
     <view class="line headline">
-      <text class="heading">{{tab==='study'?'昆仑书院':today?'青丘历练':'打卡回顾'}}</text>
+      <text class="heading">{{tab==='study'?'昆仑书院':today?buddy.realm+'历练':'打卡回顾'}}</text>
       <text class="link" wx:if="{{!today}}" bindtap="today">回到今天</text>
       <text class="muted" wx:elif="{{tab==='study'}}">学习 {{completed}} / {{goal}} 次</text>
       <view wx:else class="meter"><view wx:for="{{total>7?[]:rows}}" wx:key="id" class="{{index<count?'lit':''}}"></view>{{count}} / {{total}}</view>
     </view>
-    <view class="muted hint">{{tab==='study'?'同项每天计一次，自主学习需家长审核':total===0?'今天没有安排打卡':count===total?'任务全部完成，小九为你喝彩！':today?'每天每项首次完成 +10 分，需审核的通过后发放':'当天已完成 '+count+' / '+total+' 项'}}</view>
+    <view class="muted hint">{{tab==='study'?'同项每天计一次，自主学习需家长审核':total===0?'今天没有安排打卡':count===total?'任务全部完成，'+buddy.name+'为你喝彩！':today?'每天每项首次完成 +10 分，需审核的通过后发放':'当天已完成 '+count+' / '+total+' 项'}}</view>
     <view class="daily-guide" wx:if="{{today && revisit && tab==='daily'}}" bindtap="revisit">{{revisit}} 有打卡待修改<text>去查看 ›</text></view>
     <view class="daily-guide" wx:if="{{due && today}}" bindtap="shelf" data-id="errors">今日复习 · {{due}} 题<text>去订正 ›</text></view>
     <view class="daily-guide" wx:if="{{tab==='daily' && today}}" bindtap="practice" data-id="{{featured.id}}">学习 {{completed}}/{{goal}} · {{featured.name}}<text>去学习 ›</text></view>
@@ -90,11 +109,11 @@
   </view>
   <view class="center muted">照片和记录仅保存在本机，清除数据后将丢失</view>
 </view>
-<view wx:else class="panel entry-form">
+<view wx:else class="panel entry-form" style="{{buddy.style}}">
   <view class="line top"><text class="heading">{{task.name}}</text><text bindtap="close">取消</text></view>
 
   <view wx:if="{{note}}">修改建议 · {{note}}</view>
-  <view>{{task.writing?'标题（选填）':task.id==='system'?'小九布置的今日任务':'记录内容'}}</view>
+  <view>{{task.writing?'标题（选填）':task.id==='system'?buddy.name+'布置的今日任务':'记录内容'}}</view>
   <input disabled="{{task.extra||task.id==='system'}}" maxlength="60" value="{{title}}" data-field="title" bindinput="type" placeholder="填写打卡内容"/>
   <view class="choices">
     <text wx:for="{{task.options}}" wx:key="*this" data-value="{{item}}" bindtap="choose">{{item}}</text>

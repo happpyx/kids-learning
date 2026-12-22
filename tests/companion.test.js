@@ -76,9 +76,9 @@ test("错误答案才进错题本，答过的题不重复计错", () => {
   assert.equal(C.entries(other)[0].times, 1);
 });
 
-test("四只灵宠可选，确认凤凰后不可更换", () => {
+test("八只灵宠可选，确认凤凰后不可更换", () => {
   const p = "preschool";
-  assert.equal(new Set(C.pets.map((x) => x.id)).size, 4);
+  assert.equal(new Set(C.pets.map((x) => x.id)).size, 8);
   assert.ok(C.choose(p, "phoenix"));
   assert.equal(C.choose(p, "dragon"), false);
   assert.equal(C.bound(p).id, "phoenix");
@@ -120,4 +120,25 @@ test("语数上下册主题覆盖全部 159 讲，拓展课与其他版次单列
         }
       }
   assert.equal(count, 159);
+});
+test("八款主题可预览，互动不扣分，正式绑定后不能再预览更换", () => {
+  const p = "sample";
+  const before = cache.size;
+  for (const b of C.pets) {
+    C.preview(p, b.id);
+    assert.equal(C.look(p), b);
+    assert.match(b.style, /--tone:#[0-9a-f]{6}/);
+    assert.equal(C.response(b, "pat").text, b.hello);
+    let r = C.response(b, "start");
+    for (let i = 1; i <= 3; i++) {
+      r = C.response(b, "star", r);
+      assert.equal(r.stars, i);
+    }
+    assert.match(r.text, /集齐/);
+  }
+  assert.equal(cache.size, before);
+  assert.ok(C.choose(p, "tiger"));
+  C.preview(p, "rabbit");
+  assert.equal(C.look(p).id, "tiger");
+  assert.equal(C.choose(p, "lion"), false);
 });

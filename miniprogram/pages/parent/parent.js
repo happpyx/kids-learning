@@ -7,6 +7,14 @@ const warn = (e) =>
 Page({
   data: { locked: true },
   onLoad({ profile }) {
+    const spirit = require("../../utils/companion").look(profile);
+    this.setData({ skin: spirit.style });
+    wx.setNavigationBarColor?.({
+      frontColor: "#ffffff",
+      backgroundColor: spirit.tone,
+    });
+    wx.setBackgroundColor?.({ backgroundColor: spirit.sky });
+
     this.setData({ profile, setup: !F.read().pin });
     wx.setNavigationBarTitle({ title: "家长中心" });
   },

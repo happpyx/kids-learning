@@ -1,3 +1,4 @@
+<view class="skin" style="{{skin}}">
 <view class="g5-page scroll-room">
   <view class="study-bar"><text>五年级 · 分龄练习</text><text>完成整组后记录</text></view>
 
@@ -119,5 +120,7 @@
       </view>
     </block>
   </view>
+
+</view>
 
 </view>

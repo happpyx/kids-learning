@@ -4,6 +4,14 @@ const C = require("../../utils/companion");
 Page({
   data: { s: null },
   onLoad({ profile, mode, initial }) {
+    const spirit = require("../../utils/companion").look(profile);
+    this.setData({ skin: spirit.style });
+    wx.setNavigationBarColor?.({
+      frontColor: "#ffffff",
+      backgroundColor: spirit.tone,
+    });
+    wx.setBackgroundColor?.({ backgroundColor: spirit.sky });
+
     const day = Daily.date();
     wx.setNavigationBarTitle({
       title: mode === "ear" ? "英语磨耳朵" : "每日英语",

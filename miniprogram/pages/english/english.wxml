@@ -1,3 +1,4 @@
+<view class="skin" style="{{skin}}">
 <view class="english" wx:if="{{s}}">
  <view class="soundbox">
   <view class="soundlabel">{{s.mode==='ear'?'情景听力':s.mode==='read'?'单词跟读':s.mode==='summary'?(s.young?'选图完成':'听写完成'):s.young?'听音选图':'单词听写'}} · {{s.pos+1}} / {{s.total}}</view>
@@ -42,4 +43,6 @@
   <view wx:if="{{s.result}}" class="explain"><view class="guide-title">{{s.result.ok?'答对啦！':'你的答案是 '+s.result.choice+'，再听一次吧'}}</view>{{s.item.pic}} {{s.item.word}} · {{s.item.zh}}<view>{{s.result.spelling}} {{s.result.tip}}</view></view>
   <button wx:if="{{s.mode==='read'||s.result}}" class="eng-next" disabled="{{!s.heard}}" data-a="next" bindtap="run">{{s.last?s.mode==='test'?'查看结果':s.young?'开始听音选图':'开始听写':s.mode==='test'?'下一题':'我跟读了，下一词'}}</button>
  </block>
+</view>
+
 </view>

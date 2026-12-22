@@ -618,3 +618,6 @@ page .entry-form.panel {
 .pet-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .pet-item .portrait{height:76px}
 .books .book:last-child:nth-child(odd){width:100%}
+.skin{background:linear-gradient(var(--mist),var(--sky) 420px);min-height:100vh}
+.skin .study-bar,.skin .soundbox,.skin .guide,.skin .pill-filter{background:var(--mist);color:var(--tone)}
+.skin .filters .selected,.skin .sound-main{background:var(--tone);color:white}

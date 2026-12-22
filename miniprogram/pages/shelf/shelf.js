@@ -15,6 +15,14 @@ Page({
     search: "",
   },
   onLoad({ profile, mode }) {
+    const spirit = require("../../utils/companion").look(profile);
+    this.setData({ skin: spirit.style });
+    wx.setNavigationBarColor?.({
+      frontColor: "#ffffff",
+      backgroundColor: spirit.tone,
+    });
+    wx.setBackgroundColor?.({ backgroundColor: spirit.sky });
+
     this.setData({
       profile,
       mode: mode === "tutorial" ? "books" : mode,

@@ -3,6 +3,14 @@ const { S, SUBJECTS, LETTERS, handle } = require("../../utils/learning");
 Page({
   onLoad(options) {
     this.profile = options.profile || "grade5";
+    const spirit = require("../../utils/companion").look(this.profile);
+    this.setData({ skin: spirit.style });
+    wx.setNavigationBarColor?.({
+      frontColor: "#ffffff",
+      backgroundColor: spirit.tone,
+    });
+    wx.setBackgroundColor?.({ backgroundColor: spirit.sky });
+
     if (Daily.course(this.profile, options.course))
       Daily.start(this.profile, options.course, S, handle);
   },

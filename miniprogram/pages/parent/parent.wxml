@@ -1,3 +1,4 @@
+<view class="skin" style="{{skin}}">
 <form wx:if="{{locked}}" bindsubmit="unlock" class="box">
  <view>{{setup?'首次使用，请设置六位家长码':'输入六位家长码'}}</view>
  <input password type="number" maxlength="6" name="pin" placeholder="六位数字"/>
@@ -60,3 +61,5 @@
  <button type="primary" form-type="submit">保存计划</button>
  </form>
 </block>
+
+</view>

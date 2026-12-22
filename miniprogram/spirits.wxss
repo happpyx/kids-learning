@@ -1,0 +1,381 @@
+.habitat {
+  position: relative;
+  overflow: hidden;
+  border-radius: 23px;
+  isolation: isolate;
+}
+.habitat .greet {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: relative;
+  cursor: pointer;
+}
+.actor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sprite {
+  position: absolute;
+  width: 56px;
+  height: 48px;
+  right: 15px;
+  bottom: 7px;
+  animation: bobPet 3.1s ease-in-out infinite;
+  filter: drop-shadow(0 3px 3px #35182642);
+}
+.sprite .ear,
+.sprite .face,
+.sprite .paw {
+  background: var(--fur);
+  position: absolute;
+  border: 2px solid #fff8e8;
+}
+.sprite .ear {
+  width: 21px;
+  height: 27px;
+  border-radius: 5px 90% 0 70%;
+  top: -4px;
+  left: 1px;
+  box-shadow:
+    inset 0 0 0 4px var(--fur),
+    inset 0 0 0 10px #fa9886;
+}
+.sprite .ear.right {
+  left: auto;
+  right: 1px;
+  transform: scaleX(-1);
+}
+.sprite.rabbit .ear {
+  height: 36px;
+  top: -16px;
+  border-radius: 60%;
+}
+.sprite.tiger .ear,
+.sprite.lion .ear {
+  border-radius: 60%;
+  height: 21px;
+}
+.sprite.dragon .ear,
+.sprite.deer .ear {
+  height: 30px;
+  top: -10px;
+  background: #ffc15a;
+  box-shadow: none;
+  border-radius: 90% 10%;
+  width: 15px;
+  left: 9px;
+}
+.sprite.dragon .ear.right,
+.sprite.deer .ear.right {
+  left: auto;
+  right: 9px;
+}
+.sprite.turtle .ear {
+  top: 16px;
+  height: 17px;
+  border-radius: 50%;
+  box-shadow: none;
+  left: -5px;
+}
+.sprite.turtle .ear.right {
+  left: auto;
+  right: -5px;
+}
+.sprite.phoenix .ear {
+  left: 13px;
+  top: -10px;
+  background: #f46030;
+  box-shadow: none;
+}
+.sprite.phoenix .ear.right {
+  left: auto;
+  right: 13px;
+}
+.sprite .face {
+  width: 54px;
+  height: 39px;
+  top: 5px;
+  left: 1px;
+  border-radius: 48% 48% 42% 42%;
+  background:
+    radial-gradient(ellipse at 50% 95%, #fff3d9 32%, transparent 34%),
+    var(--fur);
+}
+.sprite.lion .face {
+  box-shadow: 0 0 0 6px #e45127;
+}
+.sprite.tiger .face:before,
+.sprite.rabbit .face:before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 22px;
+  width: 5px;
+  height: 9px;
+  background: #69534b;
+  border-radius: 0 0 50% 50%;
+}
+.sprite.rabbit .face:before {
+  background: #eaa432;
+  transform: rotate(45deg);
+  height: 6px;
+}
+.sprite .eyes {
+  position: absolute;
+  top: 13px;
+  left: 10px;
+  width: 7px;
+  height: 9px;
+  border-radius: 60%;
+  background: #392021;
+  box-shadow:
+    23px 0 #392021,
+    -4px 6px 2px #ff998e,
+    27px 6px 2px #ff998e;
+  animation: blinkPet 3.6s infinite;
+}
+.sprite .nose {
+  position: absolute;
+  width: 8px;
+  height: 5px;
+  top: 21px;
+  left: 21px;
+  background: #713e37;
+  border-radius: 3px 3px 90% 90%;
+}
+.sprite.phoenix .nose {
+  background: #ffa000;
+  height: 8px;
+}
+.sprite .paw {
+  bottom: 0;
+  left: 6px;
+  width: 16px;
+  height: 12px;
+  border-radius: 50%;
+}
+.sprite .paw.right {
+  left: auto;
+  right: 6px;
+  animation: wavePet 3s infinite;
+}
+.whisper {
+  position: absolute;
+  right: 9px;
+  bottom: 77px;
+  color: var(--tone);
+  background: #fffdf4f5;
+  box-shadow: 0 2px 10px #39202123;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  padding: 6px 11px;
+  border-radius: 16px 16px 3px 16px;
+}
+.spark,
+.habitat .star {
+  position: absolute;
+  color: #ffe359;
+  font-size: 32px;
+  line-height: 46px;
+  text-shadow:
+    0 2px 3px #9e4c00,
+    0 0 6px white;
+}
+.spark {
+  bottom: 17px;
+  right: 70px;
+  opacity: 0;
+  color: #ff5366;
+}
+.habitat .star {
+  background: #fff5cf8a;
+  border: 2px solid #fff9cc;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  left: 10%;
+  top: 19%;
+  text-align: center;
+  animation: glowPet 1.7s infinite;
+}
+.habitat .spot1 {
+  left: 43%;
+  top: 48%;
+}
+.habitat .spot2 {
+  left: 65%;
+  top: 5%;
+}
+.sprite.beat1,
+.sprite.beat2 {
+  animation:
+    jumpPet 0.74s ease-in-out,
+    bobPet 3.1s 0.74s infinite;
+}
+.spark.beat1,
+.spark.beat2 {
+  animation: risePet 1.1s ease-out both;
+}
+.sprite.beat2 {
+  animation-name: flipPet, bobPet;
+}
+.spark.beat2 {
+  animation-name: driftPet;
+}
+@keyframes blinkPet {
+  0%,
+  45%,
+  51%,
+  100% {
+    transform: scaleY(1);
+  }
+  48% {
+    transform: scaleY(0.06);
+  }
+}
+@keyframes bobPet {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes wavePet {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  75%,
+  90% {
+    transform: translate(4px, -10px) rotate(35deg);
+  }
+}
+@keyframes jumpPet {
+  35% {
+    transform: translate(-9px, -23px) rotate(-14deg);
+  }
+  75% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes flipPet {
+  40% {
+    transform: translateY(-19px) rotate(18deg);
+  }
+  70% {
+    transform: rotate(-10deg);
+  }
+}
+@keyframes risePet {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-40px, -69px) rotate(24deg);
+  }
+}
+@keyframes driftPet {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-59px, -50px) rotate(-18deg);
+  }
+}
+.friends {
+  display: flex;
+  gap: 10px;
+  margin: 14px 0;
+}
+.friends .touch,
+.world .adoption {
+  color: var(--tone);
+  background: var(--mist);
+  flex: 1;
+  font-weight: 700;
+  text-align: center;
+  border-radius: 16px;
+  line-height: 44px;
+  font-size: 15px;
+}
+.world .adoption {
+  display: block;
+  width: 100%;
+  background: var(--tone);
+  color: white;
+  margin-bottom: 8px;
+}
+.world .pet-pick {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.world .pet-item {
+  padding: 3px 2px 6px;
+  border-radius: 13px;
+  color: var(--tone);
+}
+.world .pet-item .portrait {
+  height: 54px;
+}
+.world .pet-item .species {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+}
+.world .pet-item.chosen {
+  border-color: var(--tone);
+  background: var(--mist);
+}
+.world.world-pet,
+.world.world-study,
+.world.world-daily {
+  --accent: var(--tone);
+  --fog: var(--mist);
+  --ink: #302b32;
+  background: transparent;
+}
+.world .daily-guide,
+.world .books .gate,
+.world .ear-entry,
+.world .fields,
+.world .study-tools .tool,
+.world .coin,
+.world .gate .badge,
+.world .guide {
+  background: var(--mist);
+  color: var(--tone);
+}
+.world .fields .current,
+.world .care .paid {
+  background: var(--tone);
+  color: white;
+}
+@media (prefers-reduced-motion: reduce) {
+  .habitat .sprite,
+  .sprite .eyes,
+  .sprite .paw.right,
+  .habitat .star,
+  .actor .spark {
+    animation: none;
+  }
+}
+@keyframes glowPet {
+  50% {
+    box-shadow: 0 0 18px 8px #ffe973;
+  }
+}
+.whisper.talking {
+  bottom: auto;
+  top: 10px;
+  right: auto;
+  left: 10px;
+  border-radius: 16px 16px 16px 3px;
+}
