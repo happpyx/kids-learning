@@ -945,7 +945,7 @@ document.addEventListener("click", async (e) => {
         openPage("打卡记录", "");
         return mountWeek(sheet, action, day);
       }
-      return openEnglish(action === "ear" ? "ear" : "read");
+      return openEnglish(action === "ear" ? "ear" : "course");
     case "model":
       if (shelf.q?.subject !== "英语" || !shelf.q.clip) return;
       root.querySelector("video")?.pause();

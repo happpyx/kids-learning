@@ -653,3 +653,39 @@
   padding: 14px;
   border-radius: 14px;
 }
+.uf-pair {
+  display: flex;
+  gap: 10px;
+}
+.uf-pair .uf-btn {
+  flex: 1;
+  margin-top: 0;
+}
+.uf-pair small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+.uf-map {
+  border-top: 1px solid #f2e9dc;
+  padding: 11px 0;
+  font-size: 15px;
+  color: var(--tone);
+}
+.uf-map summary {
+  cursor: pointer;
+}
+.uf-point {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #554f4c;
+  font-size: 14px;
+  margin-top: 10px;
+}
+.uf-point b,
+.uf-point .point-state {
+  flex-shrink: 0;
+  color: var(--tone);
+  font-weight: 500;
+}

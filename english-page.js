@@ -64,9 +64,9 @@ function drawEnglish(s) {
   const speed = btn("speed", s.rate === 1 ? "常速 1×" : "慢速 0.75×");
   let body = `<header>${btn("leave", "‹ 返回")}<b>${ear ? "英语磨耳朵" : "每日英语"}</b><small>${escapeHTML(Daily.label(s.profile))}</small></header>
  <section class="soundbox"><div class="soundlabel">${ear ? "情景听力" : test ? (s.young ? "听音选图" : "单词听写") : summary ? (s.young ? "选图完成" : "听写完成") : "单词跟读"}　·　${s.pos + 1} / ${s.total}</div><h2>${ear ? "听一听，说一说" : read ? "听音模仿" : test ? "听音挑战" : s.topic.title}</h2>
- <progress max="${s.total}" value="${s.progress}"></progress>`;
+ ${s.memory ? `<div class="soundlabel">${escapeHTML(s.memory)}${read || summary ? "<br>" + s.rule : ""}</div>` : ""}<progress max="${s.total}" value="${s.progress}"></progress>`;
   if (read || ear)
-    body += `<label class="theme-select">换主题<select id="audio-topic">${s.titles.map((title, i) => `<option value="${i}" ${s.index === i ? "selected" : ""}>${i + 1} · ${title}</option>`).join("")}</select></label>`;
+    body += `<label class="theme-select">${s.course ? "换一课" : "换主题"}<select id="audio-topic">${s.titles.map((title, i) => `<option value="${i}" ${(s.picker ?? s.index) === i ? "selected" : ""}>${i + 1} · ${title}</option>`).join("")}</select></label>`;
   if (ear) {
     body += `<div class="soundline">${s.mask ? "♫  ♪  ♫" : s.line.en}</div><p>${s.translate && !s.mask ? s.line.zh : "听一听，跟着读"}</p>
   <div class="soundbar">${btn("track", "‹ 上一组", -1)}${play}${btn("track", "下一组 ›", 1)}</div></section>
@@ -128,7 +128,7 @@ function drawEnglish(s) {
   if (select)
     select.onchange = () => {
       resetTake();
-      englishRoom.act("track", Number(select.value) - s.index);
+      englishRoom.act("track", Number(select.value) - (s.picker ?? s.index));
     };
 }
 function closeEnglish() {
@@ -165,10 +165,10 @@ root.addEventListener("click", async (e) => {
   } else if (take.rec || take.wait) return;
   else take.player?.pause();
   if (a === "save") {
-    const rec = englishRoom.record();
-    if (!rec) return;
     busy = true;
     try {
+      const rec = englishRoom.record();
+      if (!rec) return;
       await storage(Daily.englishRecord(profile, day, rec));
       englishRoom.commit();
       focusStudy = true;

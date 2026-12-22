@@ -131,6 +131,10 @@ const Han = (() => {
       level,
       rows[0].revised ? "2026" : "legacy",
     ].join("-");
+    const memory =
+      typeof module === "undefined" ? Recall : require("../../utils/recall");
+    const schedule = memory.create(C, D, p, subject, day),
+      sprint = memory.active(C, D, p);
     const saved = C.read(key, {});
     const term = C.lessonTerm(p, level, subject, day);
     const recent = C.bookmark(p, level, subject);
@@ -150,6 +154,15 @@ const Han = (() => {
       preferred.map((id) => rows.find((x) => x.clip === id)).find(Boolean) ||
       pool[offset % pool.length] ||
       rows[0];
+    const ids = rows.map((x) => x.clip);
+    if (!saved.clip) {
+      const candidates = sprint ? rows.filter((x) => x.term === "上册") : rows;
+      const chosen = schedule.suggest(
+        candidates.map((x) => x.clip),
+        sprint ? candidates[0].clip : q.clip,
+      );
+      q = rows.find((x) => x.clip === chosen) || q;
+    }
     let s,
       heard = false;
     function save() {
@@ -195,7 +208,13 @@ const Han = (() => {
         missed = s.results.filter((x) => !x.ok).map((x) => x.w);
       return {
         index: rows.indexOf(q),
-        titles: rows.map((x) => x.term + " · " + x.topic),
+        memory: schedule.summary(q.clip).text,
+        rule: memory.rule,
+        titles: schedule
+          .labels(ids)
+          .map(
+            (mark, i) => rows[i].term + " · " + rows[i].topic + " · " + mark,
+          ),
         title: q.term + " · " + q.topic,
         edition: q.edition,
         i,
@@ -240,7 +259,8 @@ const Han = (() => {
       const { done, missed, focus } = state();
       if (action === "select") return select(+value);
       if (done) {
-        if (action === "submitted") {
+        if (action === "submitted" && !s.retry && !s.submitted) {
+          schedule.complete(q.clip, missed.length);
           s.submitted = true;
           save();
         }
