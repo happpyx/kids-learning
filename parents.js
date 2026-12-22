@@ -1,6 +1,6 @@
 function parentGate() {
   const setup = !Family.read().pin;
-  popup(
+  openPage(
     "家长中心",
     `<form><label>${setup ? "首次使用，请设置六位家长码" : "输入六位家长码"}<input name="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" required></label>
  ${setup ? '<label>再次输入<input name="repeat" type="password" inputmode="numeric" maxlength="6" autocomplete="off" required></label><small>开启后，学校作业、家务和自定义任务默认需家长审核。请记好家长码，仅用于本机防误操作，无法找回。</small>' : ""}
@@ -37,7 +37,7 @@ function parentPanel(child, rows) {
           `<label><input type="checkbox" name="${n}" value="${t.id}" ${t.on ? "checked" : ""}>${t.name}</label>`,
       )
       .join("");
-  popup(
+  openPage(
     "家长中心",
     `<section class="family">
  <button type="button" class="daily-guide backup">家庭备份与换机<span>加密文件 ›</span></button>
@@ -110,14 +110,14 @@ function parentPanel(child, rows) {
       trigger.textContent = options.hidden ? "更换灵宠" : "收起";
       if (!options.hidden) manager.scrollIntoView({ block: "nearest" });
     };
-    options.onclick = (e) => {
+    options.onclick = async (e) => {
       const button = e.target.closest("[data-pet]");
       if (!button || !manager.isConnected || !sheet.open) return;
       const next = Companion.pets.find((b) => b.id === button.dataset.pet);
       if (
-        !confirm(
+        !(await confirmPage(
           `把${name}的灵宠从${current.name}换成${next.name}（${next.kind}）？只保留新伙伴，等级、成长值和积分不变。`,
-        )
+        ))
       )
         return;
       if (!Companion.replacePet(child, current.id, next.id))
@@ -163,7 +163,7 @@ function parentPanel(child, rows) {
       sheet.querySelector(".dialog-title b").textContent =
         "计划已保存 · " + Daily.label(child);
     } catch (err) {
-      alert(err.message);
+      pageError(err.message);
     }
   };
   sheet.querySelectorAll(".audit").forEach(
@@ -187,7 +187,7 @@ function parentPanel(child, rows) {
           home();
           if (sheet.open && f.isConnected) parentPanel(child, rows);
         } catch (err) {
-          alert(err.message);
+          pageError(err.message);
         } finally {
           busy = false;
         }

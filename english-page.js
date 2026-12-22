@@ -1,5 +1,7 @@
 let englishRoom;
 function openEnglish(mode, initial) {
+  if (!history.state?.english)
+    history.pushState({ detail: true, english: true }, "", "#english");
   day = Daily.date();
   resetTake();
   voice?.pause();
@@ -122,6 +124,7 @@ function drawEnglish(s) {
     };
 }
 function closeEnglish() {
+  if (history.state?.english) history.back();
   resetTake();
   englishRoom?.destroy();
   englishRoom = null;
@@ -157,7 +160,7 @@ root.addEventListener("click", async (e) => {
       await storage(Daily.englishRecord(profile, day, rec));
       await closeEnglish();
     } catch (err) {
-      alert(err.message || "保存失败，请再试一次");
+      pageError(err.message || "保存失败，请再试一次");
     } finally {
       busy = false;
     }

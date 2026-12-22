@@ -230,7 +230,7 @@ const Companion = (() => {
       return true;
     } catch {
       const title = "本机保存失败，请检查存储空间";
-      if (typeof wx === "undefined") alert(title);
+      if (typeof wx === "undefined") pageError(title);
       else wx.showToast({ title, icon: "none" });
       return false;
     }

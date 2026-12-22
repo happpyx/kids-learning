@@ -37,7 +37,7 @@ async function restoreArchive(a) {
   });
 }
 function backupPage() {
-  popup(
+  openPage(
     "家庭备份与换机",
     `<p>包含三个孩子的任务、错题、打卡照片、积分和灵宠。文件只保存在你选择的位置，不包含家长码和临时录音。</p>
  <form id="export-data"><label>设置备份密码<input name="password" autocomplete="new-password" type="password" required minlength="10" placeholder="至少 10 位，遗忘后无法找回"></label>
@@ -79,9 +79,9 @@ function backupPage() {
           if (file.size > Archive.limit) throw Error("文件超过 100 MB");
           const a = await Archive.open(await file.arrayBuffer(), pass);
           if (
-            !confirm(
+            !(await confirmPage(
               "已验证备份，含 " + a.rows.length + " 条记录。确认恢复到本机？",
-            )
+            ))
           ) {
             message.textContent = "已取消";
             return;
