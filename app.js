@@ -222,22 +222,18 @@ function showBook(m, action, id) {
      .map(
        (g) => `
  <section class="volume-part part-${g.key}">
- <button class="part-heading" data-do="foldBook" data-id="${g.key}" aria-expanded="${!g.closed}"><span class="part-line"></span>${g.name}<span class="part-path" aria-hidden="true"></span><span class="part-score">${g.complete ? "✓ " : ""}${g.done} / ${g.total}</span><span class="part-arrow ${g.closed ? "shut" : ""}"></span></button>
- ${
-   g.closed
-     ? ""
-     : `<div class="task-squares cols-${g.columns}">${g.items
-         .map((t) => {
-           const revise = t.revise >= 0;
-           return `<button class="square-entry is-${t.state} kind-${t.kind} ${t.note ? "with-note" : ""} ${t.canCheck ? "can-check" : ""} ${revise ? "needs-edit" : ""}" data-do="${revise ? "revise" : t.id === "dictation" ? "dictation" : "new"}" data-id="${escapeHTML(String(revise ? t.revise : t.id))}" ${m.today || revise ? "" : "disabled"} aria-label="${escapeHTML(t.name + " " + t.mark + " " + t.detail)}">
+ <h3 class="part-heading">${g.name}</h3>
+ <div class="task-squares">${g.items
+   .map((t) => {
+     const revise = t.revise >= 0;
+     return `<button class="square-entry is-${t.state} kind-${t.kind} ${revise ? "needs-edit" : ""}" data-do="${revise ? "revise" : t.id === "dictation" ? "dictation" : "new"}" data-id="${escapeHTML(String(revise ? t.revise : t.id))}" ${m.today || revise ? "" : "disabled"} aria-label="${escapeHTML(t.name + " " + t.mark + " " + t.detail)}">
  <span class="square-icon">${icon(t.id)}${t.count ? '<span class="task-tick">✓</span>' : ""}</span>
- <span class="square-copy">${escapeHTML(t.title)}${t.description ? `<span class="task-desc">${escapeHTML(t.description)}</span>` : ""}</span>
- ${t.note || g.key === "challenge" ? `<span class="task-note">${escapeHTML(t.mark)}</span>` : ""}</button>`;
-         })
-         .join(
-           "",
-         )}</div>${g.homeworkNote ? `<div class="homework-note">学校作业 · ${escapeHTML(g.homeworkNote)}</div>` : ""}`
- }
+ <span class="square-copy">${escapeHTML(t.title)}</span>
+ ${t.note ? `<span class="task-note">${escapeHTML(t.mark)}</span>` : ""}</button>`;
+   })
+   .join(
+     "",
+   )}</div>${g.homeworkNote ? `<div class="homework-note">学校作业 · ${escapeHTML(g.homeworkNote)}</div>` : ""}
  </section>`,
      )
      .join("") || `<div class="task-empty">${b.empty}</div>`
@@ -542,14 +538,9 @@ document.addEventListener("click", async (e) => {
     return;
   }
   switch (action) {
-    case "filterBook":
-    case "foldBook": {
+    case "filterBook": {
       const area = root.querySelector("#task-book");
-      area.innerHTML = showBook(
-        dayModel,
-        action === "filterBook" ? "filter" : "fold",
-        id,
-      );
+      area.innerHTML = showBook(dayModel, "filter", id);
       area
         .querySelector(`[data-do="${action}"][data-id="${id}"]`)
         ?.focus({ preventScroll: true });
