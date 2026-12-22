@@ -11,7 +11,8 @@
   </view>
   <view class="habitat">
     <view class="greet" data-scene="1" bindtap="greet" data-id="pat" aria-label="摸摸{{buddy.name}}">
-      <image class="vista" mode="aspectFill" src="/art/realm-{{buddy.id}}.jpg" aria-label="{{buddy.name}} · {{buddy.form.name}}"/>
+      <image class="vista" mode="aspectFill" src="/art/{{buddy.form.image}}.jpg" aria-label="{{buddy.name}} · {{buddy.form.name}}"/>
+      <canvas id="portrait" type="webgl" class="living"></canvas>
       <canvas id="living" type="2d" class="living"></canvas>
       <view class="whisper {{reaction.action?'talking':''}}">{{reaction.action==='evolve'?'进化时刻':reaction.text}}</view>
     </view>

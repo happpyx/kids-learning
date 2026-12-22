@@ -18,6 +18,7 @@ save(
   read("data").split("function chapter(")[0] + "module.exports=mixOptions;\n",
 );
 save("daily", read("daily"));
+save("portrait",read("portrait"));
 save("living", read("living"));
 save("family", read("family"));
 save("archive", read("archive"));

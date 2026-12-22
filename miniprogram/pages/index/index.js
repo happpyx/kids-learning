@@ -72,12 +72,22 @@ Page({
         .in(this)
         .select("#living")
         .fields({ node: true })
+        .select("#portrait")
+        .fields({ node: true })
         .exec((res) => {
           const canvas = res?.[0]?.node;
           if (!canvas || ticket !== this.renderTicket) return;
+          const surface = res?.[1]?.node;
+          if (surface) {
+            surface.width = 900;
+            surface.height = 450;
+          }
           canvas.width = 900;
           canvas.height = 450;
           this.player = Living.mount(canvas, {
+            surface,
+            image: () => surface?.createImage?.() || canvas.createImage(),
+            path: "/art/",
             gone: () => false,
             hidden: () => false,
             reduced: () => false,
