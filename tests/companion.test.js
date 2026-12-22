@@ -167,3 +167,44 @@ test("家长更换只替换一个档案的当前灵宠，拒绝失效确认和�
   assert.deepEqual(cache, before);
   assert.deepEqual(D.wallet(records, p), old);
 });
+
+test("八只灵宠的形态、动作与双端图片完整，升级和换宠沿用原账本", () => {
+  const fs = require("node:fs"),
+    path = require("node:path"),
+    D = require("../miniprogram/utils/daily");
+  const names = new Set(),
+    moves = new Set();
+  for (const b of C.pets) {
+    for (const [spent, stage, remaining] of [
+      [0, 1, 60],
+      [55, 1, 5],
+      [60, 2, 90],
+      [145, 2, 5],
+      [150, 3, 0],
+      [310, 3, 0],
+    ]) {
+      const ledger = Array.from({ length: spent / 5 }, () => ({
+        type: "play",
+        profile: "grade3",
+        day: "2026-01-01",
+      }));
+      const w = D.wallet(ledger, "grade3");
+      const pet = C.evolve(b, w);
+      assert.equal(pet.form.stage, stage);
+      assert.equal(pet.remaining, remaining);
+      assert.equal(pet.forms.filter((f) => f.unlocked).length, stage);
+      assert.ok(C.response(pet, "signature").text.includes(pet.form.move));
+      assert.ok(C.response(pet, "evolve").text.includes(pet.form.name));
+      names.add(pet.form.name);
+      moves.add(pet.form.move);
+      for (const dir of ["docs", "miniprogram"])
+        assert.ok(
+          fs.existsSync(
+            path.join(__dirname, "..", dir, "art", pet.form.image + ".jpg"),
+          ),
+        );
+    }
+  }
+  assert.equal(names.size, 24);
+  assert.equal(moves.size, 24);
+});

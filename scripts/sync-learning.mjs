@@ -25,3 +25,9 @@ save(
   "companion",
   read("chapters") + "\n" + read("catalog") + "\n" + read("companion"),
 );
+
+// The animated avatar uses the same keyframes in both clients.
+writeFileSync(
+  new URL("../miniprogram/spirits.wxss", import.meta.url),
+  readFileSync(new URL("../docs/spirits.css", import.meta.url)),
+);

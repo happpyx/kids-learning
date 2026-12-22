@@ -760,6 +760,40 @@ const Companion = (() => {
   function look(p) {
     return bound(p) || pets.find((b) => b.id === previews.get(p)) || pet(p);
   }
+  const paths = {
+    evening: ["桃花幼狐 三尾灵狐 九尾天狐", "摇尾撒花 旋舞飞花 九尾花雨", "✿"],
+    dragon: ["溪水幼龙 金角蛟龙 破云苍龙", "潜水探头 腾浪入云 御雷巡天", "ϟ"],
+    deer: ["星斑鹿 花枝灵鹿 星河神鹿", "轻轻点头 鹿角开花 踏星许愿", "✧"],
+    phoenix: ["丹穴雏凤 朝霞火凤 烈日神凰", "扑翅 起舞迎霞 浴火展翼", "🔥"],
+    tiger: ["竹林虎崽 翠玉白虎 飞翼神虎", "伸爪试探 飞扑竹叶 振翼出击", "🐾"],
+    rabbit: ["软耳玉兔 捣药灵兔 月华仙兔", "蹦蹦跳 玉杵捣药 跃月飞天", "☾"],
+    turtle: ["浅海幼龟 珊瑚灵龟 负山神龟", "吐泡泡 潜游珊瑚 驮山逐浪", "○"],
+    lion: ["赤枫幼狮 绣球瑞狮 金甲神狮", "摇鬃毛 翻滚戏球 醒狮贺岁", "❂"],
+  };
+  function evolve(b, wallet) {
+    const [names, moves, mark] = paths[b.id];
+    const forms = [1, 3, 6].map((level, i) => ({
+      level,
+      stage: i + 1,
+      name: names.split(" ")[i],
+      move: moves.split(" ")[i],
+      image: b.id + (i ? "-" + (i + 1) : ""),
+      unlocked: wallet.level >= level,
+    }));
+    const form = forms.filter((f) => f.unlocked).pop(),
+      next = forms[form.stage];
+    const remaining = next ? (next.level - wallet.level) * 30 - wallet.xp : 0;
+    return {
+      ...b,
+      forms,
+      form,
+      mark,
+      remaining,
+      goal: next
+        ? "再获 " + remaining + " 点成长值，进化为" + next.name
+        : "已解锁全部形态，仍可继续升级",
+    };
+  }
   function response(b, action, previous = {}) {
     const taps = (previous.taps || 0) + (action === "pat" ? 1 : 0);
     const stars =
@@ -768,21 +802,39 @@ const Companion = (() => {
         : action === "start"
           ? 0
           : -1;
+    const special =
+      !!b.form &&
+      (action === "signature" ||
+        action === "evolve" ||
+        action === "play" ||
+        action === "pat" ||
+        stars === 3);
     const text =
-      action === "pat"
-        ? [b.hello, "再摸摸我的小脑袋！", "最喜欢和你一起学习啦！"][
-            (taps - 1) % 3
-          ]
-        : action === "feed"
-          ? "啊呜，灵果真甜！"
-          : action === "play"
-            ? "接住啦！再来一圈！"
-            : stars === 3
-              ? "三颗星集齐啦！送给你！"
-              : stars >= 0
-                ? "点亮星星　" + stars + " / 3"
-                : "点点我";
-    return { taps, stars, text, action, beat: previous.beat === 1 ? 2 : 1 };
+      action === "evolve"
+        ? "进化啦！" + b.form.name
+        : action === "signature"
+          ? b.name + "使出了" + b.form.move + "！"
+          : action === "pat"
+            ? [b.hello, "再摸摸我的小脑袋！", "最喜欢和你一起学习啦！"][
+                (taps - 1) % 3
+              ]
+            : action === "feed"
+              ? "啊呜，灵果真甜！"
+              : action === "play"
+                ? "接住啦！再来一圈！"
+                : stars === 3
+                  ? "三颗星集齐啦！送给你！"
+                  : stars >= 0
+                    ? "点亮星星　" + stars + " / 3"
+                    : "点点我";
+    return {
+      taps,
+      stars,
+      text,
+      action,
+      special,
+      beat: previous.beat === 1 ? 2 : 1,
+    };
   }
 
   const platform = "https://basic.smartedu.cn/syncClassroom";
@@ -1113,6 +1165,7 @@ const Companion = (() => {
     selectField,
     preview,
     look,
+    evolve,
     response,
     pets,
     pet,

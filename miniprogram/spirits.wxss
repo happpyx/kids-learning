@@ -379,3 +379,484 @@
   left: 10px;
   border-radius: 16px 16px 16px 3px;
 }
+.evo-line {
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--tone);
+  font-size: 16px;
+  font-weight: 700;
+  min-height: 36px;
+}
+.evo-line button {
+  padding: 9px 0;
+  font-size: 14px;
+}
+.evo-book .evo-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+  line-height: 1.6;
+  padding: 8px;
+  background: var(--sky);
+  border: 2px solid transparent;
+  border-radius: 16px;
+}
+.evo-book .evo-card.now {
+  border-color: var(--tone);
+  background: var(--mist);
+}
+.evo-book img,
+.evo-art {
+  width: 43%;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.evo-book small {
+  display: block;
+  font-size: 13px;
+}
+.evo-book {
+  font-size: 15px;
+}
+.habitat .crest {
+  position: absolute;
+  top: -17px;
+  left: 16px;
+  width: 24px;
+  line-height: 24px;
+  text-align: center;
+  font-size: 23px;
+  color: #ffda47;
+  text-shadow:
+    0 1px 3px #ad4700,
+    0 0 6px #fff;
+  z-index: 2;
+}
+.sprite.phase2 {
+  filter: drop-shadow(0 0 5px #fffbd0);
+}
+.sprite.phase3 {
+  filter: drop-shadow(0 0 7px #ffdc53);
+}
+.sprite.phase3 .face {
+  border-color: #ffe28b;
+  box-shadow:
+    0 0 0 3px #ffb420,
+    0 0 14px white;
+}
+.sprite.phase3 .ear {
+  border-color: #ffe28b;
+}
+.actor .mote {
+  position: absolute;
+  bottom: 24px;
+  right: 36px;
+  color: #fff5ab;
+  font-size: 23px;
+  text-shadow: 0 0 5px #e77313;
+  opacity: 0;
+  animation: scatter 1.4s ease-out both;
+}
+.actor .mote.beat2 {
+  animation-name: scatterAgain;
+}
+.actor .m0 {
+  --dx: -30px;
+  --dy: -83px;
+}
+.actor .m1 {
+  --dx: -120px;
+  --dy: -17px;
+  animation-delay: 0.15s;
+}
+.actor .m2 {
+  --dx: -86px;
+  --dy: -68px;
+  animation-delay: 0.3s;
+}
+.actor .m3 {
+  --dx: -167px;
+  --dy: -49px;
+  animation-delay: 0.45s;
+}
+.actor .m4 {
+  --dx: -195px;
+  --dy: -3px;
+  animation-delay: 0.6s;
+}
+@keyframes scatter {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(-40deg);
+    opacity: 0;
+  }
+}
+@keyframes scatterAgain {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(40deg);
+    opacity: 0;
+  }
+}
+.sprite.perform {
+  animation-duration: 1.55s, 3.1s;
+  animation-delay: 0s, 1.55s;
+}
+.sprite.perform.beat2 {
+  animation-duration: 0.01s, 1.55s, 3.1s;
+  animation-delay: 0s, 0s, 1.55s;
+}
+.sprite.evening.perform {
+  --trick: foxDance;
+}
+.sprite.dragon.perform {
+  --trick: dragonDive;
+}
+.sprite.deer.perform {
+  --trick: deerBow;
+}
+.sprite.phoenix.perform {
+  --trick: fireFlight;
+}
+.sprite.tiger.perform {
+  --trick: tigerPounce;
+}
+.sprite.rabbit.perform {
+  --trick: moonHop;
+}
+.sprite.turtle.perform {
+  --trick: swimWave;
+}
+.sprite.lion.perform {
+  --trick: lionRoll;
+}
+.habitat .sprite.perform.beat1 {
+  animation-name: var(--trick), bobPet;
+}
+.habitat .sprite.perform.beat2 {
+  animation-name: blinkPet, var(--trick), bobPet;
+}
+@keyframes foxDance {
+  20%,
+  65% {
+    transform: translate(-28px, -8px) rotate(-28deg);
+  }
+  43%,
+  85% {
+    transform: translate(-5px, -10px) rotate(23deg);
+  }
+}
+@keyframes dragonDive {
+  20% {
+    transform: translate(-30px, 18px) rotate(-24deg);
+  }
+  50% {
+    transform: translate(-100px, -57px) rotate(18deg);
+  }
+  75% {
+    transform: translate(-50px, -16px) rotate(25deg);
+  }
+}
+@keyframes deerBow {
+  18%,
+  65% {
+    transform: translateY(-18px);
+  }
+  36%,
+  80% {
+    transform: translateY(6px) rotate(-26deg);
+  }
+}
+@keyframes fireFlight {
+  25% {
+    transform: translate(-18px, -40px) rotate(-14deg);
+  }
+  45% {
+    transform: translate(-48px, -30px);
+  }
+  70% {
+    transform: translate(-88px, -56px) rotate(16deg);
+  }
+}
+@keyframes tigerPounce {
+  20% {
+    transform: translateY(7px) scaleY(0.8);
+  }
+  45% {
+    transform: translate(-112px, -36px) rotate(-16deg);
+  }
+  58% {
+    transform: translate(-114px, 2px);
+  }
+  78% {
+    transform: translate(-55px, -12px);
+  }
+}
+@keyframes moonHop {
+  16% {
+    transform: translate(-26px, -26px);
+  }
+  33% {
+    transform: translate(-48px, 0);
+  }
+  50% {
+    transform: translate(-67px, -52px);
+  }
+  66% {
+    transform: translate(-88px, 0);
+  }
+  84% {
+    transform: translate(-44px, -18px);
+  }
+}
+@keyframes swimWave {
+  25% {
+    transform: translate(-48px, -18px) rotate(-15deg);
+  }
+  50% {
+    transform: translate(-108px, -9px) rotate(6deg);
+  }
+  75% {
+    transform: translate(-63px, -32px) rotate(15deg);
+  }
+}
+@keyframes lionRoll {
+  25% {
+    transform: translate(-26px, -9px) rotate(-20deg);
+  }
+  65% {
+    transform: translate(-68px, -22px) rotate(-360deg);
+  }
+  100% {
+    transform: rotate(-360deg);
+  }
+}
+.habitat .phoenix.perform .paw,
+.habitat .turtle.perform .paw {
+  animation: flapWing 0.35s 4;
+}
+@keyframes flapWing {
+  50% {
+    transform: translateY(-18px) scale(1.5) rotate(25deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .habitat .sprite.perform,
+  .habitat .sprite.perform .paw,
+  .actor .mote {
+    animation: none;
+  }
+}
+.sprite.perform.phase1.evening {
+  --trick: tailSway;
+}
+.sprite.perform.phase2.evening {
+  --trick: flowerSpin;
+}
+.sprite.perform.phase1.dragon {
+  --trick: peekWater;
+}
+.sprite.perform.phase2.dragon {
+  --trick: waveLeap;
+}
+.sprite.perform.phase1.deer {
+  --trick: fawnNod;
+}
+.sprite.perform.phase2.deer {
+  --trick: branchBloom;
+}
+.sprite.perform.phase1.phoenix {
+  --trick: chickFlap;
+}
+.sprite.perform.phase2.phoenix {
+  --trick: sunDance;
+}
+.sprite.perform.phase1.tiger {
+  --trick: pawTest;
+}
+.sprite.perform.phase2.tiger {
+  --trick: leafPounce;
+}
+.sprite.perform.phase1.rabbit {
+  --trick: bunnyHop;
+}
+.sprite.perform.phase2.rabbit {
+  --trick: pestleBeat;
+}
+.sprite.perform.phase1.turtle {
+  --trick: bubbleFloat;
+}
+.sprite.perform.phase2.turtle {
+  --trick: reefDive;
+}
+.sprite.perform.phase1.lion {
+  --trick: maneShake;
+}
+.sprite.perform.phase2.lion {
+  --trick: ballChase;
+}
+@keyframes tailSway {
+  20%,
+  60% {
+    transform: rotate(-17deg);
+  }
+  40%,
+  80% {
+    transform: rotate(17deg);
+  }
+}
+@keyframes flowerSpin {
+  50% {
+    transform: translate(-46px, -28px) rotate(-180deg);
+  }
+  100% {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes peekWater {
+  28%,
+  78% {
+    transform: translateY(22px);
+  }
+  52% {
+    transform: translateY(-22px) rotate(12deg);
+  }
+}
+@keyframes waveLeap {
+  25% {
+    transform: translate(-19px, -26px) rotate(-18deg);
+  }
+  50% {
+    transform: translate(-53px, 4px);
+  }
+  75% {
+    transform: translate(-24px, -42px) rotate(25deg);
+  }
+}
+@keyframes fawnNod {
+  30%,
+  72% {
+    transform: translateY(5px) rotate(-10deg);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes branchBloom {
+  30% {
+    transform: translateY(7px);
+  }
+  65% {
+    transform: translateY(-29px) scale(1.13);
+  }
+}
+@keyframes chickFlap {
+  25%,
+  75% {
+    transform: translateY(-16px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes sunDance {
+  30% {
+    transform: translate(-49px, -22px) rotate(-32deg);
+  }
+  68% {
+    transform: translate(-25px, -41px) rotate(23deg);
+  }
+}
+@keyframes pawTest {
+  30%,
+  76% {
+    transform: translateX(-19px) rotate(-12deg);
+  }
+  52% {
+    transform: translateX(-6px);
+  }
+}
+@keyframes leafPounce {
+  23% {
+    transform: translateY(6px);
+  }
+  46% {
+    transform: translate(-42px, -19px);
+  }
+  68% {
+    transform: translate(-65px, 3px) rotate(-8deg);
+  }
+}
+@keyframes bunnyHop {
+  25%,
+  75% {
+    transform: translateY(-25px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+@keyframes pestleBeat {
+  18%,
+  48%,
+  78% {
+    transform: translate(-15px, -28px) rotate(-9deg);
+  }
+  30%,
+  60%,
+  90% {
+    transform: translate(-17px, 4px) scaleY(0.86);
+  }
+}
+@keyframes bubbleFloat {
+  35% {
+    transform: translate(-12px, -24px) rotate(10deg);
+  }
+  70% {
+    transform: translate(-17px, -12px) rotate(-7deg);
+  }
+}
+@keyframes reefDive {
+  26% {
+    transform: translate(-33px, 12px) rotate(-18deg);
+  }
+  65% {
+    transform: translate(-56px, -20px) rotate(21deg);
+  }
+}
+@keyframes maneShake {
+  15%,
+  45%,
+  75% {
+    transform: rotate(-16deg);
+  }
+  30%,
+  60%,
+  90% {
+    transform: rotate(16deg);
+  }
+}
+@keyframes ballChase {
+  33% {
+    transform: translate(-38px, -23px) rotate(-42deg);
+  }
+  65% {
+    transform: translate(-65px, -3px) rotate(13deg);
+  }
+}

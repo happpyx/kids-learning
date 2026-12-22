@@ -61,6 +61,7 @@ Page({
     try {
       const records = wx.getStorageSync(key) || [];
       const m = Daily.summary(selected, profile, records, this.data.tab);
+      const buddy = Companion.evolve(Companion.look(profile), m.pet);
       const icon = (id) =>
         ({ diary: "leaf", quote: "books", extra: "orb" })[F.kind(id)] || id;
       this.setData({
@@ -73,8 +74,9 @@ Page({
           label: F.label(r),
         })),
         due: Companion.due(profile, today),
-        buddy: Companion.look(profile),
-        reaction: Companion.response(Companion.look(profile), ""),
+        buddy,
+        showForms: false,
+        reaction: Companion.response(buddy, ""),
         adopted: !!Companion.bound(profile),
         outstanding: Companion.entries(profile).filter((r) => !r.mastered)
           .length,
@@ -174,6 +176,9 @@ Page({
     this.refresh();
     wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
+  forms() {
+    this.setData({ showForms: !this.data.showForms });
+  },
   greet(e) {
     if (
       e.currentTarget.dataset.scene &&
@@ -187,7 +192,7 @@ Page({
     this.setData({
       reaction: Companion.response(this.data.buddy, action, this.data.reaction),
     });
-    if (["start", "feed", "play"].includes(action))
+    if (["start", "feed", "play", "signature", "evolve"].includes(action))
       wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
   adopt(e) {
@@ -229,13 +234,10 @@ Page({
       const all = wx.getStorageSync(key) || [];
       const entry = Daily.spend(all, this.data.profile, id);
       wx.setStorageSync(key, [entry, ...all]);
-      this.setData({
-        notice: this.data.pet.care
-          .find((a) => a.id === id)
-          .message.replace("小九", this.data.buddy.name),
-      });
+      this.setData({ notice: "" });
+      const before = this.data.buddy.form.stage;
       this.refresh();
-      this.react(id);
+      this.react(this.data.buddy.form.stage > before ? "evolve" : id);
     } catch (err) {
       warn(err.message || "保存失败");
     }
