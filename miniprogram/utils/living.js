@@ -45,8 +45,7 @@ const Living = (() => {
       pulse = u === 1 ? 0 : sin(pi * u),
       pat = action === "pat" ? pulse : 0,
       eat = action === "feed" && age < 3.2;
-    const active =
-      ["signature", "play", "star", "start"].includes(action) || scene;
+    const active = ["play", "star", "start"].includes(action) || scene;
     const power = scene ? sin((pi * age) / 4) : active ? pulse : 0,
       beat = scene ? age * 5 : u * tau * (stage === 2 ? 1.5 : 1);
 
@@ -548,11 +547,6 @@ const Living = (() => {
       stop,
     };
   }
-  function routeLabel(buddy) {
-    return { swim: "游一圈", fly: "飞一圈", hop: "跳一圈", run: "跑一圈" }[
-      Rig.route(buddy.id, buddy.form.stage)
-    ];
-  }
-  return { frame, mount, routeLabel };
+  return { frame, mount };
 })();
 if (typeof module !== "undefined") module.exports = Living;

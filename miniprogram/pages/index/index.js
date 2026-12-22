@@ -132,7 +132,6 @@ Page({
         })),
         due: Companion.due(profile, today),
         buddy,
-        routeLabel: Living.routeLabel(buddy),
         showForms: false,
         reaction: Companion.response(buddy, ""),
         adopted: !!Companion.bound(profile),
@@ -261,7 +260,7 @@ Page({
         before,
       },
     });
-    if (["start", "feed", "play", "signature", "evolve"].includes(action))
+    if (["start", "feed", "play", "evolve"].includes(action))
       wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
   adopt(e) {

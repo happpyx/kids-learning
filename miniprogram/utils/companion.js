@@ -804,15 +804,14 @@ const Companion = (() => {
           : -1;
     const special =
       !!b.form &&
-      (action === "signature" ||
-        action === "evolve" ||
+      (action === "evolve" ||
         action === "play" ||
         action === "pat" ||
         stars === 3);
     const text =
       action === "evolve"
         ? "进化啦！" + b.form.name
-        : action === "signature"
+        : action === "play" && b.form
           ? b.name + "使出了" + b.form.move + "！"
           : action === "pat"
             ? [b.hello, "再摸摸我的小脑袋！", "最喜欢和你一起学习啦！"][
@@ -821,7 +820,7 @@ const Companion = (() => {
             : action === "feed"
               ? "啊呜，灵果真甜！"
               : action === "play"
-                ? "接住啦！再来一圈！"
+                ? "接住啦！真开心！"
                 : stars === 3
                   ? "三颗星集齐啦！送给你！"
                   : stars >= 0

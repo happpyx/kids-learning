@@ -428,29 +428,7 @@ lion:[
       drive = 0,
       bite = 0,
       fruit = null;
-    if ((action === "signature" || action === "play") && age < 4.4) {
-      const u = age / 4.4,
-        a = 2 * PI * u;
-      drive = ease(0, 0.16, u) * (1 - ease(0.84, 1, u));
-      const depth = 0.5 - 0.5 * cos(a);
-      s *= 1 - drive * (0.3 + 0.105 * depth);
-      ground -= drive * depth * 41;
-      x += sin(a) * Math.min(111, 205 - w * s * 0.47);
-      heading = cos(PI * (ease(0.18, 0.32, u) - ease(0.68, 0.82, u)));
-
-      // Use distance travelled so the feet slow into both turns.
-      const distance = u < 0.25 ? sin(a) : u < 0.75 ? 2 - sin(a) : 4 + sin(a);
-      stride = air ? a * (swim ? 5 : 9) : PI * (distance * 3.2 + u * 1.2);
-      const jump = 1 - Math.pow(2 * ((stride / (2 * PI)) % 1) - 1, 2);
-      y = air
-        ? 100 - drive * ((swim ? 28 : 38) * sin(a * 2 - 0.75) + 5 * sin(stride))
-        : floor -
-          (h * s) / 2 -
-          drive *
-            (depth * 41 +
-              (id === "rabbit" ? jump * 32 : 5 * Math.abs(cos(stride))));
-      roll = drive * (air ? -0.18 * cos(a * 2 - 0.75) : 0.044 * sin(stride));
-    } else if (action === "feed" && age < 3.2) {
+    if (action === "feed" && age < 3.2) {
       const near = ease(0.32, 1.3, age) - ease(2.16, 3.2, age);
       const size = base * 0.72;
       const dest = Math.min(395 - (w * size) / 2, 343 - (mouth[0] - cx) * size);
@@ -876,9 +854,7 @@ void main(){
         envelope = sin(u * PI);
       const pat = action === "pat" ? envelope : 0,
         feed = p.bite;
-      const performing = ["play", "signature", "star", "start"].includes(
-        action,
-      );
+      const performing = ["play", "star", "start"].includes(action);
       const rise = action === "evolve" && age < 4 ? sin((age * PI) / 4) : 0;
       const power = performing ? envelope : rise;
       const phase = age * PI * (stage + 1),

@@ -58,7 +58,7 @@ test("八种灵宠双端场景完整，互动与进化的每一帧坐标有效�
       for (const point of pose) assert.ok(point.every(Number.isFinite));
     }
     for (let stage = 1; stage <= 3; stage++) {
-      for (const action of ["", "pat", "feed", "play", "signature", "star"]) {
+      for (const action of ["", "pat", "feed", "play", "star"]) {
         positions = [];
         Living.frame(ctx, 900, 450, b.id, stage, 1, action, 0.45);
         assert.ok(positions.every((pair) => pair.every(Number.isFinite)));
@@ -156,15 +156,18 @@ test("进化回放只读取原图，切换到新形态后恢复当前灵宠，�
   player.stop();
 });
 
-test("全部原画均可往返场景、靠近固定的果子并在吃完后回到原位", () => {
+test("陪玩留在原位，喂食时主动靠近灵果并归位", () => {
   const rig = require("../docs/portrait");
   for (const { id } of C.pets)
     for (let stage = 1; stage <= 3; stage++) {
       const at = (mode, time) => rig.motion(id, stage, time, mode, time);
       const rest = at("", 0);
       assert.ok(rest.paths[0].length > 20);
-      assert.ok(at("signature", 1.1).x - at("signature", 3.3).x > 200);
-      for (const action of ["signature", "play", "feed", "evolve"]) {
+      for (const t of [0.4, 1.1, 2.2, 3.3, 4.4]) {
+        const play = at("play", t);
+        assert.deepEqual([play.x, play.y, play.heading], [rest.x, rest.y, 1]);
+      }
+      for (const action of ["play", "feed", "evolve"]) {
         const end = at(action, 4.5);
         assert.deepEqual(
           [end.x, end.y, end.s, end.roll],
@@ -203,8 +206,8 @@ test("进化中途新旧形态共同绘制，前后只保留对应形态", () =>
 test("跑步时前后足交替支撑，双翼在不同相位展开和折回", () => {
   const R = require("../docs/portrait");
   const stroke = (id, n, phase) => {
-    const p = R.motion(id, n, 1.8, "signature", 1.8);
-    return R.articulate(id, n, { ...p, stride: phase }, "signature");
+    const p = R.motion(id, n, 0.81, "feed", 0.81);
+    return R.articulate(id, n, { ...p, stride: phase }, "feed");
   };
   for (const { id } of C.pets)
     for (let n = 1; n <= 3; n++) {
@@ -240,12 +243,10 @@ test("转向经过正面，灵果随三次咬合缩小，进食后恢复", () =>
   for (const { id } of C.pets)
     for (let n = 1; n <= 3; n++) {
       const at = (a, t) => R.motion(id, n, t, a, t);
-      for (const t of [1.1, 3.3]) {
-        assert.ok(Math.abs(at("signature", t).heading) < 1e-6);
+      for (const t of [2.305, 3.035]) {
+        assert.ok(Math.abs(at("feed", t).heading) < 1e-6);
         assert.ok(
-          at("signature", t - 0.15).heading *
-            at("signature", t + 0.15).heading <
-            0,
+          at("feed", t - 0.15).heading * at("feed", t + 0.15).heading < 0,
         );
       }
       const eat = (t) => at("feed", t);

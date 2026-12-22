@@ -193,7 +193,7 @@ test("八只灵宠的形态、动作与双端图片完整，升级和换宠沿�
       assert.equal(pet.form.stage, stage);
       assert.equal(pet.remaining, remaining);
       assert.equal(pet.forms.filter((f) => f.unlocked).length, stage);
-      assert.ok(C.response(pet, "signature").text.includes(pet.form.move));
+      assert.ok(C.response(pet, "play").text.includes(pet.form.move));
       assert.ok(C.response(pet, "evolve").text.includes(pet.form.name));
       names.add(pet.form.name);
       moves.add(pet.form.move);

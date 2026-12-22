@@ -225,7 +225,7 @@ function deck(m) {
   <div class="growth"><progress max="30" value="${p.xp}" aria-label="成长值"></progress><small>${p.xp} / 30</small></div>
   <div class="evo-line"><b>${buddy.form.name}</b><button data-do="forms">进化图鉴 ›</button></div>
   <small class="evo-goal">${buddy.goal}</small>
-  <div class="friends"><button class="touch" data-do="signature">${Living.routeLabel(buddy)}</button><button class="touch" data-do="pat">摸摸头</button><button class="touch" data-do="start">✦ 摘星星</button></div>
+  <div class="friends"><button class="touch" data-do="pat">摸摸头</button><button class="touch" data-do="start">✦ 摘星星</button></div>
   ${Companion.bound(profile) ? `<p class="guide">已认领 · ${buddy.name} 是你的专属灵宠。家长可在家长中心更换。</p>` : `<button class="adoption" data-do="adopt" data-id="${buddy.id}">认领${buddy.name} · ${buddy.kind}</button><small>点下方画像预览主题。每人限选一只，认领后仅家长可更换。</small><div class="pet-pick">${Companion.pets.map((b) => `<button class="pet-item ${b.id === buddy.id ? "chosen" : ""}" aria-pressed="${b.id === buddy.id}" data-do="preview" data-id="${b.id}"><img class="portrait" alt="" src="art/${b.id}.jpg">${b.name}<small>${b.kind}</small></button>`).join("")}</div>`}
   <div class="nest">
     <p aria-live="polite">${notice || "喂过 " + p.feeds + " 次灵果，陪玩 " + p.plays + " 次"}</p>
@@ -517,7 +517,6 @@ document.addEventListener("click", async (e) => {
       sheet.scrollTop = 0;
       return;
     }
-    case "signature":
     case "start":
     case "star":
     case "pat":
