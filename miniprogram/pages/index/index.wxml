@@ -1,4 +1,4 @@
-<view class="world world-{{tab}}" style="{{buddy.style}}">
+<view class="world world-{{tab}} {{tab==='study'?'world-daily':''}}" style="{{buddy.style}}">
   <view class="line skyline">
     <view class="brand"><image src="/art/logo.png"/>山海成长记</view>
     <text class="parent-entry" aria-role="button" bindtap="parent">家长中心</text><text class="coin" data-id="pet" bindtap="menu"><text class="balance-chip">✦ {{pet.balance>0?pet.balance:0}} 积分</text></text>
@@ -7,7 +7,7 @@
     <view class="tabs">
       <view wx:for="{{profiles}}" wx:key="id" class="{{profile===item.id?'active':''}}" data-id="{{item.id}}" bindtap="child">{{item.name}}</view>
     </view>
-    <picker wx:if="{{tab!=='pet'}}" mode="date" value="{{day}}" end="{{maxDay}}" bindchange="date"><view class="when"><view wx:if="{{tab==='daily'}}" class="calendar-mark"></view>{{today?label:day}} ▾</view></picker>
+    <picker wx:if="{{tab!=='pet'}}" mode="date" value="{{day}}" end="{{maxDay}}" bindchange="date"><view class="when"><view class="calendar-mark"></view>{{today?label:day}} ▾</view></picker>
   </view>
   <view class="habitat">
     <view class="greet" data-scene="1" bindtap="greet" data-id="pat" aria-label="摸摸{{buddy.name}}">
@@ -54,14 +54,8 @@
     </view>
   </block>
   <block wx:else>
-    <view class="line headline" wx:if="{{tab==='study'||!today}}">
-      <text class="heading">{{tab==='study'?'昆仑书院':'打卡回顾'}}</text>
-      <text class="link" wx:if="{{!today}}" bindtap="today">回到今天</text>
-      <text class="muted" wx:else>今日学习 {{completed}} / {{goal}} 次</text>
-    </view>
-    <view class="muted hint" wx:if="{{tab==='study'}}">同项每天计一次，自主学习需家长审核</view>
+    <view class="line headline" wx:if="{{tab==='daily'&&!today}}"><text class="heading">打卡回顾</text><text class="link" bindtap="today">回到今天</text></view>
     <view class="daily-guide" wx:if="{{today && revisit && tab==='daily'}}" bindtap="revisit">{{revisit}} 有打卡待修改<text>去查看 ›</text></view>
-    <view class="daily-guide" wx:if="{{tab==='study' && due && today}}" bindtap="shelf" data-id="errors">今日复习 · {{due}} 题<text>去订正 ›</text></view>
     <view class="book-paper" wx:if="{{tab==='daily'}}">
       <view class="seven">
         <view wx:for="{{quest.days}}" wx:key="day" class="weekday {{item.selected?'picked':''}} {{item.today?'nowday':''}} {{item.future?'ahead':''}}" data-day="{{item.day}}" bindtap="weekday" aria-role="button" aria-label="{{item.day}} {{item.count}}/{{item.total}}">
@@ -98,44 +92,30 @@
         <view class="tale" wx:if="{{story}}">{{story}}</view>
       </view>
     </view>
-    <block wx:else>
-      <view class="fields"><view wx:for="{{school.subjects}}" wx:key="*this" class="field {{school.active===item?'current':''}}" data-id="{{item}}" bindtap="field">{{item}}</view></view>
-      <block wx:if="{{today}}">
-        <view class="field-tip">{{school.tip}}</view>
-        <block wx:if="{{school.active==='英语'}}">
-          <view class="ear-entry" data-id="ear" bindtap="english">♫　英语磨耳朵<text>{{listening?'已听完 ✓':'情景连听　›'}}</text></view>
-          <view class="study-tools"><view data-id="read" bindtap="english">单词跟读 · 听写</view><view wx:if="{{level!=='preschool'}}" data-id="tutorial" bindtap="shelf">英语微课 ›</view></view>
-        </block>
-        <view wx:elif="{{level!=='preschool'}}" class="daily-guide" bindtap="shelf" data-id="books">{{school.active}}课本讲解<text>{{school.active==='语文'?'按主题读课文':'按知识点学习'}} ›</text></view>
-      </block>
-      <view class="books">
-        <view class="journey book volume-{{index}}" wx:for="{{school.items}}" wx:key="id" data-id="{{item.id}}" bindtap="practice">
-          <view class="line"><image class="badge" src="/art/{{index===0?'leaf':index===1?'books':index===2?'apple':'orb'}}.png"/><text class="muted">{{item.done?today?'再练':'已记录':today?'↗':'未完成'}}</text></view>
-          <view class="description">{{item.name}}<view class="muted">{{item.hint}}</view></view>
+    <view wx:else class="campus">
+      <view class="desk-row"><text class="desk-title">昆仑书院</text><text>{{today?'今日学习':'当日学习'}}　<text class="desk-em">{{completed}} / {{goal}}</text></text></view>
+      <view class="study-fields"><view wx:for="{{school.subjects}}" wx:key="*this" class="field-tab {{school.active===item?'current':''}}" data-id="{{item}}" bindtap="field">{{item}}</view></view>
+      <view wx:if="{{today && school.next}}" class="continue-card" data-action="{{school.next.action}}" data-id="{{school.next.id}}" bindtap="studyGo" aria-role="button">
+        <view class="course-info"><text class="course-meta">{{school.next.meta}}</text><text class="course-name">{{school.next.title}}</text>
+          <view wx:if="{{school.next.percent}}" class="watch-track"><view class="watch-fill" style="width:{{school.next.percent}}%"></view></view>
+        </view><text class="begin-course">{{school.next.cta}} ›</text>
+      </view>
+      <view class="task-squares">
+        <view wx:for="{{school.links}}" wx:key="id" class="square-entry kind-{{item.kind}} {{item.done?'is-done':''}}" data-id="{{item.id}}" data-action="{{item.action}}" bindtap="studyGo" aria-role="button">
+          <view class="square-icon"><image class="symbol" src="/art/{{item.icon}}.png"/><view wx:if="{{item.done}}" class="status-dot"></view></view>{{item.name}}
         </view>
       </view>
-      <view class="study-tools" wx:if="{{today}}"><view bindtap="shelf" data-id="errors">错题本 · {{outstanding}} 题　›</view><view wx:if="{{level==='grade5'}}" bindtap="practice" data-id="rotate">本周安排　›</view></view>
-      <button class="extra" wx:if="{{today}}" data-id="study" bindtap="open">＋ 记录阅读或自主学习</button>
-    </block>
-    <block wx:if="{{tab==='study'}}">
-    <view class="line section">
-      <view class="heading">{{tab==='study'?'学习':'打卡'}}记录 <text class="muted">{{tab==='study'?records.length+' 条':'已完成 '+count+' / '+total}}</text></view>
-      <picker class="link" mode="date" value="{{day}}" end="{{maxDay}}" bindchange="date">查看历史 ›</picker>
-    </view>
-    <view class="panel">
-      <view wx:if="{{!records.length}}" class="muted center">还没有记录</view>
-      <view class="line entry" wx:for="{{records}}" wx:key="id">
-        <image wx:if="{{item.photo}}" src="{{item.photo}}" data-path="{{item.photo}}" mode="aspectFill" bindtap="preview"/>
-        <image wx:else src="/art/{{item.icon}}.png"/>
-        <view class="description">{{item.title}} {{item.minutes?item.minutes+' 分钟':''}}<view class="muted">{{item.time}} {{item.score}} {{item.label}} {{item.note}}</view><view class="writing" user-select>{{item.body}} {{item.source}}</view></view>
-        <text wx:if="{{item.status==='returned'}}" bindtap="revise" data-index="{{index}}">修改　</text>
-        <text class="muted remove-entry" bindtap="remove" data-index="{{index}}">{{item.status==='pending'?'撤回':'删除'}}</text>
+      <view class="desk-row"><text class="desk-title">学习足迹</text><text class="desk-log" bindtap="studyLog">学习记录　›</text></view>
+      <view class="desk-links" wx:if="{{today}}">
+        <view class="desk-item" bindtap="shelf" data-id="errors">错题本 <text wx:if="{{school.pending}}" class="desk-em">复习 {{school.pending}} 题</text></view>
+        <text class="desk-item" wx:if="{{level==='grade5'}}" bindtap="practice" data-id="rotate">本周安排</text>
+        <text class="desk-item" bindtap="open" data-id="study">自主学习</text>
       </view>
+      <view class="desk-links" wx:else><text class="desk-item" bindtap="today">回到今天 ›</text></view>
     </view>
-    </block>
   </block>
   <view class="dock">
     <view wx:for="{{menus}}" wx:key="id" class="{{item.id===tab?'chosen':''}}" bindtap="menu" data-id="{{item.id}}"><image src="/art/{{item.id}}.png" mode="aspectFit"/>{{item.name}}</view>
   </view>
-  <view class="center muted">照片和记录仅保存在本机，清除数据后将丢失</view>
+  <view wx:if="{{tab!=='study'}}" class="center muted">照片和记录仅保存在本机，清除数据后将丢失</view>
 </view>

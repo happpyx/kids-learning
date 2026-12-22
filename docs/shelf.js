@@ -7,15 +7,17 @@ const shelf = {
   q: null,
   pick: -1,
 };
-function studyTools(m, { subjects, active, tip }) {
-  const primary = m.level !== "preschool";
-  return `<div class="fields">${subjects.map((v) => `<button data-do="field" data-id="${v}" aria-pressed="${active === v}">${v}</button>`).join("")}</div>
-${
-  m.today
-    ? `<p class="field-tip">${tip}</p>
-${active === "英语" ? `<button class="ear-entry" data-do="ear">♫　英语磨耳朵<span>${m.listening ? "已听完 ✓" : "情景连听　›"}</span></button><div class="study-tools"><button data-do="follow">单词跟读 · 听写</button>${primary ? '<button data-do="tutorial">英语微课　›</button>' : ""}</div>` : primary ? `<button class="daily-guide" data-do="shelf" data-id="books">${active}课本讲解<span>${active === "语文" ? "按主题读课文" : "按知识点学习"} ›</span></button>` : ""}`
-    : ""
-}`;
+function studyTools(m, school) {
+  const { active, next, links, pending } = school;
+  const attrs = (t) =>
+    `data-do="${t.action}" ${t.action === "follow" ? "" : 'data-id="' + t.id + '"'}`;
+  return `<section class="campus">
+ <div class="desk-row"><b>昆仑书院</b><span>${m.today ? "今日学习" : "当日学习"}　<strong>${m.completed} / ${m.goal}</strong></span></div>
+ <div class="study-fields">${school.subjects.map((v) => `<button class="field-tab ${v === active ? "current" : ""}" data-do="field" data-id="${v}" aria-pressed="${v === active}">${v}</button>`).join("")}</div>
+ ${m.today && next ? `<button class="continue-card" ${attrs(next)}><span class="course-info"><span class="course-meta">${escapeHTML(next.meta)}</span><b class="course-name">${escapeHTML(next.title)}</b>${next.percent ? `<span class="watch-track" aria-label="进度 ${Math.round(next.percent)}%"><span class="watch-fill" style="width:${next.percent}%"></span></span>` : ""}</span><span class="begin-course">${next.cta} ›</span></button>` : ""}
+ <div class="task-squares">${links.map((t) => `<button class="square-entry kind-${t.kind} ${t.done ? "is-done" : ""}" ${attrs(t)} ${m.today ? "" : "disabled"} aria-label="${t.name}${t.done ? "，已完成" : ""}"><span class="square-icon">${icon(t.icon)}${t.done ? '<span class="status-dot"></span>' : ""}</span>${t.name}</button>`).join("")}</div>
+ <div class="desk-row"><b>学习足迹</b><button data-do="studyLog">学习记录　›</button></div>
+ <div class="desk-links">${m.today ? `<button data-do="shelf" data-id="errors">错题本${pending ? ` <strong>复习 ${pending} 题</strong>` : ""}</button>${m.level === "grade5" ? '<button data-do="lesson" data-id="rotate">本周安排</button>' : ""}<button data-do="new" data-id="study">自主学习</button>` : '<button data-do="today">回到今天 ›</button>'}</div></section>`;
 }
 function showShelf() {
   practice = true;
@@ -86,10 +88,26 @@ function showShelf() {
   if (playing && root.querySelector("video.micro"))
     root.querySelector("video.micro").replaceWith(playing);
   const movie = root.querySelector("video.micro");
+  if (movie && !playing && shelf.watch.position > 0) {
+    const at = shelf.watch.position;
+    movie.onloadedmetadata = () => {
+      if (at < movie.duration - 0.4) movie.currentTime = at;
+    };
+  }
   if (movie)
     movie.ontimeupdate = () => {
-      if (shelf.q !== q || shelf.watched) return;
-      if (Companion.watch(shelf.watch, movie.currentTime, movie.duration)) {
+      if (shelf.q !== q || !movie.isConnected) return;
+      if (
+        Companion.tickClip(
+          profile,
+          Daily.level(profile),
+          q,
+          shelf.watch,
+          movie.currentTime,
+          movie.duration,
+        ) &&
+        !shelf.watched
+      ) {
         shelf.watched = true;
         const save = root.querySelector('[data-do="save-book"]');
         if (save) {
@@ -109,9 +127,16 @@ function shelfAction(action, id) {
   const s = shelf;
   voice?.pause();
   switch (action) {
+    case "resume":
     case "shelf":
       Object.assign(s, {
-        mode: id,
+        mode: action === "resume" ? "books" : id,
+        term:
+          Companion.bookmark(
+            profile,
+            Daily.level(profile),
+            Companion.activeField(profile),
+          )?.term || "上册",
         theme: "全部",
         subject: Companion.activeField(profile),
         search: "",
@@ -119,6 +144,16 @@ function shelfAction(action, id) {
         q: null,
         pick: -1,
       });
+      if (action === "resume") {
+        const index = Companion.list(
+          profile,
+          "books",
+          s.term,
+          s.subject,
+          false,
+        ).findIndex((q) => q.clip === id);
+        if (index >= 0) return shelfAction("chapter", String(index));
+      }
       break;
     case "shelf-back":
       if (!s.q) return home();
@@ -142,8 +177,11 @@ function shelfAction(action, id) {
           Number(id)
         ],
       );
-      s.watch = {};
-      s.watched = false;
+      s.watch =
+        s.mode === "errors"
+          ? {}
+          : Companion.openClip(profile, Daily.level(profile), s.q);
+      s.watched = !!s.watch.watched;
       s.pick = -1;
       break;
     case "attempt":

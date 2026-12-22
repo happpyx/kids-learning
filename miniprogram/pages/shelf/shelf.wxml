@@ -19,7 +19,7 @@
  <block wx:if="{{!errors}}">
  <view class="booknote">{{q.edition}} · {{q.subject}}{{q.term}}</view>
  <view class="guide-title">{{q.topic}}</view>
- <video class="micro" id="micro" controls src="https://happpyx.github.io/kids-learning/clips/{{q.clip}}.mp4" bindtimeupdate="time" bindplay="onHide" binderror="videoError"/>
+ <video initial-time="{{position}}" class="micro" id="micro" controls src="https://happpyx.github.io/kids-learning/clips/{{q.clip}}.mp4" bindtimeupdate="time" bindplay="onHide" binderror="videoError"/>
  <view class="booknote">原创配音微课 · 配合手边课本阅读</view>
  <view class="source" bindtap="copyClip" wx:if="{{failed}}">播放失败，复制视频链接到浏览器打开</view>
  <view class="guide"><view class="guide-title">抓住重点</view>{{q.guide}}</view>

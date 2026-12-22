@@ -509,6 +509,170 @@ const Companion = (() => {
         })),
     };
   }
+  const bookmarkKey = (p, level, subject) =>
+    "academy-book-v1-" + p + "-" + level + "-" + subject;
+  function bookmark(profile, level, subject) {
+    const b = read(bookmarkKey(profile, level, subject), null);
+    return b && typeof b.clip === "string" && Array.isArray(b.seen) ? b : null;
+  }
+  function openClip(profile, level, q) {
+    const b = bookmark(profile, level, q.subject);
+    const prev = b?.clip === q.clip && !b.done ? b : null;
+    const state = {
+      seen: new Set(prev?.seen || []),
+      last: prev?.position || 0,
+      position: prev?.position || 0,
+      duration: prev?.duration || 0,
+      watched: !!prev?.watched,
+    };
+    markClip(profile, level, q, state);
+    return state;
+  }
+  function markClip(profile, level, q, state, done = false) {
+    save(bookmarkKey(profile, level, q.subject), {
+      term: q.term,
+      clip: q.clip,
+      done,
+      seen: [...state.seen],
+      position: state.position || 0,
+      duration: state.duration || 0,
+      watched: !!state.watched,
+    });
+  }
+  function tickClip(profile, level, q, state, time, duration) {
+    if (!(duration > 0 && Number.isFinite(duration) && Number.isFinite(time)))
+      return false;
+    state.duration = duration;
+    state.position = time;
+    if (!state.watched) state.watched = Companion.watch(state, time, duration);
+    const slot = Math.floor(time);
+    if (slot !== state.saved || state.watched !== state.savedWatch) {
+      markClip(profile, level, q, state);
+      state.saved = slot;
+      state.savedWatch = state.watched;
+    }
+    return state.watched;
+  }
+  function desk(m) {
+    const a = academy(m),
+      { profile, level, day } = m,
+      subject = a.active;
+    const young = level === "preschool",
+      english = subject === "英语";
+    const links = [];
+    if (!young)
+      links.push({
+        action: "shelf",
+        id: "books",
+        name: english ? "英语微课" : "课本讲解",
+        icon: "books",
+        kind: "quote",
+      });
+    if (english)
+      links.push(
+        {
+          action: "ear",
+          id: "ear",
+          name: "磨耳朵",
+          kind: "house",
+          icon: "dictation",
+          done: m.listening,
+        },
+        {
+          action: "follow",
+          id: "follow",
+          name: young ? "跟读选图" : "跟读听写",
+          kind: "homework",
+          icon: "orb",
+          done: !!m.rows.find((t) => t.id === "dictation")?.count,
+        },
+      );
+    for (const item of a.items) {
+      const [icon, kind] = {
+        formula: ["apple", "house"],
+        read: ["leaf", "homework"],
+        pinyin: ["leaf", "system"],
+        literacy: ["books", "quote"],
+        count: ["apple", "house"],
+      }[item.id] || ["system", "system"];
+      links.push({
+        id: item.id,
+        action: "lesson",
+        icon,
+        kind,
+        name: item.id === "english" && young ? "看图选词" : item.name,
+        done: item.done,
+      });
+    }
+    const pending = due(profile, day);
+    let next;
+    if (young) {
+      const pool = links.filter(
+        (l) => l.action === "lesson" || l.action === "ear",
+      );
+      const item = pool.find((l) => !l.done) || pool[0];
+      next = {
+        ...item,
+        title: item.name,
+        meta: "幼儿园 · " + subject,
+        cta: item.done ? "再练一次" : "开始学习",
+        percent: (100 * pool.filter((l) => l.done).length) / pool.length,
+      };
+    } else {
+      const b = bookmark(profile, level, subject);
+      const term = b?.term === "下册" ? "下册" : "上册";
+      const rows = list(profile, "books", term, subject, false);
+      const last = rows.findIndex((q) => q.clip === b?.clip);
+      const i =
+        last < 0 ? 0 : Math.min(rows.length - 1, last + (b.done ? 1 : 0));
+      const q = rows[i];
+      if (q) {
+        const resume = last === i && !b.done;
+        next = {
+          action: "resume",
+          id: q.clip,
+          title: q.topic,
+          term,
+          index: i,
+          meta:
+            (resume ? "接着学" : last < 0 ? "推荐" : "下一课") +
+            " · " +
+            (level === "grade3" ? "三" : "五") +
+            "年级" +
+            term,
+          cta: resume ? "继续学习" : "开始学习",
+          percent:
+            resume && b.duration
+              ? Math.min(100, Math.floor((b.seen.length * 25) / b.duration))
+              : 0,
+        };
+        if (last === i && b.done)
+          Object.assign(next, {
+            meta: "本册最后一课",
+            cta: "再看一次",
+            percent: 100,
+          });
+        links[0].done = m.records.some(
+          (r) => r.courseId?.startsWith("clip-") && r.title.startsWith(subject),
+        );
+      }
+    }
+    return {
+      ...a,
+      links,
+      next,
+      pending,
+      speech: !m.today
+        ? ""
+        : next?.cta === "继续学习"
+          ? "上次的微课，接着看吧！"
+          : pending
+            ? "今天有 " + pending + " 道错题，一起复习吧！"
+            : m.completed >= m.goal
+              ? "今天的学习目标完成啦！"
+              : "一起学" + subject + "吧！",
+    };
+  }
   function selectField(profile, subject) {
     if (subjects.includes(subject)) save("academy-" + profile, subject);
   }
@@ -533,6 +697,11 @@ const Companion = (() => {
     theme,
     field,
     academy,
+    desk,
+    openClip,
+    tickClip,
+    markClip,
+    bookmark,
     activeField,
     selectField,
     preview,

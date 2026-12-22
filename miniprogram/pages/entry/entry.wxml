@@ -65,5 +65,6 @@
   <button type="primary" bindtap="save" disabled="{{busy}}">{{review?'提交家长审核':'确认打卡'}}</button>
   </block>
   </block>
-  <week-log wx:if="{{task.id!=='study'}}" child="{{profile}}" kind="{{task.id}}" anchor="{{day}}" bind:edit="editRecord"/>
+  <view class="course-meta" wx:if="{{onlyHistory && task.id==='study'}}">同一学习项目每天计一次，自主学习需家长审核。</view>
+  <week-log wx:if="{{task.id!=='study'||onlyHistory}}" child="{{profile}}" kind="{{task.id}}" anchor="{{day}}" bind:edit="editRecord"/>
 </view>

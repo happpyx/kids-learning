@@ -64,7 +64,10 @@ Component({
           this.data;
         const rows = wx.getStorageSync(key) || [],
           r = rows.find(
-            (r) => r.id === active && r.profile === child && r.type === kind,
+            (r) =>
+              r.id === active &&
+              r.profile === child &&
+              (r.type === kind || (kind === "study" && (r.english || r.eba))),
           );
         if (
           !r ||

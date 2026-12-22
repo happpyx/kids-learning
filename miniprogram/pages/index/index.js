@@ -4,8 +4,8 @@ const Living = require("../../utils/living");
 const F = require("../../utils/family");
 const Companion = require("../../utils/companion");
 const Daily = require("../../utils/daily");
-const key = "daily-records-v1";
 const fs = wx.getFileSystemManager();
+const key = "daily-records-v1";
 const warn = (msg) => wx.showToast({ title: msg, icon: "none" });
 Page({
   data: {
@@ -35,6 +35,14 @@ Page({
           title.score,
         );
         wx.setStorageSync(key, [r, ...(wx.getStorageSync(key) || [])]);
+        if (title.clip)
+          Companion.markClip(
+            this.data.profile,
+            Daily.level(this.data.profile),
+            title.clip,
+            title.watch,
+            true,
+          );
         this.refresh();
         wx.showToast({ title: "学习已记录" });
       } catch (err) {
@@ -152,24 +160,21 @@ Page({
         giftText: "",
         opening: false,
         book: Daily.taskBook(m, this.data.book, 7),
-        school: Companion.academy(m),
+        school: m.tab === "study" ? Companion.desk(m) : null,
         rows: m.rows.map((t) => ({ ...t, icon: icon(t.id) })),
         records: m.records.map((r) => ({
           ...r,
           icon: icon(r.type),
           label: F.label(r),
         })),
-        due: Companion.due(profile, today),
         buddy,
         showForms: false,
         reaction: Companion.response(buddy, ""),
         adopted: !!Companion.bound(profile),
-        outstanding: Companion.entries(profile).filter((r) => !r.mastered)
-          .length,
         maxDay: today,
       });
       this.mountScene();
-      const speech = quest?.speech;
+      const speech = quest?.speech || this.data.school?.speech;
       const token = profile + selected + speech + quest?.steps;
       if (speech && token !== this.lastSpeech) {
         this.setData({ "reaction.text": speech, "reaction.action": "talk" });
@@ -278,12 +283,19 @@ Page({
       return this.english(e);
     this.edit(e.currentTarget.dataset.id);
   },
-  edit(id, preset, previous = null) {
+  edit(id, preset, previous = null, historyOnly = false) {
     const { profile, day } = this.data;
     wx.navigateTo({
       url: "/pages/entry/entry",
       success: ({ eventChannel }) =>
-        eventChannel.emit("start", { profile, day, id, preset, previous }),
+        eventChannel.emit("start", {
+          profile,
+          day,
+          id,
+          preset,
+          previous,
+          historyOnly,
+        }),
     });
   },
   bookPage(e) {
@@ -348,6 +360,24 @@ Page({
         }
       },
     });
+  },
+  studyLog() {
+    this.edit("study", null, null, true);
+  },
+  studyGo(e) {
+    if (!this.data.today) return this.studyLog();
+    const { action, id } = e.currentTarget.dataset;
+    if (action === "lesson") return this.practice(e);
+    if (action === "shelf") return this.shelf(e);
+    if (action === "resume")
+      return wx.navigateTo({
+        url:
+          "/pages/shelf/shelf?mode=books&profile=" +
+          this.data.profile +
+          "&clip=" +
+          id,
+      });
+    this.english(e);
   },
   field(e) {
     Companion.selectField(this.data.profile, e.currentTarget.dataset.id);

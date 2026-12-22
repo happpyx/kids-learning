@@ -9,16 +9,20 @@ Page({
   onLoad() {
     this.getOpenerEventChannel().on(
       "start",
-      ({ profile, day, id, preset, previous }) => {
+      ({ profile, day, id, preset, previous, historyOnly }) => {
         this.setData({
           profile,
           day,
           buddy: Companion.look(profile),
-          onlyHistory: !previous && day !== Daily.date() && id !== "study",
+          onlyHistory:
+            historyOnly ||
+            (!previous && day !== Daily.date() && id !== "study"),
           rows: Daily.choices(profile, day),
         });
         this.edit(id, preset, previous);
-        wx.setNavigationBarTitle({ title: this.data.task.name });
+        wx.setNavigationBarTitle({
+          title: historyOnly ? "学习记录" : this.data.task.name,
+        });
       },
     );
   },

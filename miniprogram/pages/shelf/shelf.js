@@ -14,7 +14,7 @@ Page({
     rows: [],
     search: "",
   },
-  onLoad({ profile, mode }) {
+  onLoad({ profile, mode, clip }) {
     const spirit = require("../../utils/companion").look(profile);
     this.setData({ skin: spirit.style });
     wx.setNavigationBarColor?.({
@@ -35,7 +35,13 @@ Page({
         " · " +
         (mode === "errors" ? "错题本" : "课本讲解"),
     });
+    const last = C.bookmark(profile, Daily.level(profile), this.data.subject);
+    if (last?.term === "下册") this.setData({ term: last.term });
     this.list();
+    if (clip && !this.data.errors) {
+      const index = this.data.rows.findIndex((x) => x.clip === clip);
+      if (index >= 0) this.open({ currentTarget: { dataset: { id: index } } });
+    }
   },
   find(e) {
     this.setData({ search: e.detail.value });
@@ -111,21 +117,37 @@ Page({
     });
   },
   time(e) {
+    const { profile, q, errors } = this.data;
+    if (!q || errors || !this.watch) return;
     if (
-      !this.data.watched &&
-      this.watch &&
-      C.watch(this.watch, e.detail.currentTime, e.detail.duration)
+      C.tickClip(
+        profile,
+        Daily.level(profile),
+        q,
+        this.watch,
+        e.detail.currentTime,
+        e.detail.duration,
+      ) &&
+      !this.data.watched
     )
       this.setData({ watched: true });
   },
   open(e) {
-    this.watch = {};
+    const { profile, errors, rows } = this.data;
+    this.watch = errors
+      ? {}
+      : C.openClip(
+          profile,
+          Daily.level(profile),
+          rows[e.currentTarget.dataset.id],
+        );
     this.setData({
       failed: false,
       related: require("../../utils/english").related(
         this.data.rows[e.currentTarget.dataset.id],
       ),
-      watched: false,
+      watched: !!this.watch.watched,
+      position: this.watch.position || 0,
       q: C.shuffle(this.data.rows[e.currentTarget.dataset.id]),
       pick: -1,
     });
@@ -159,6 +181,8 @@ Page({
     if (!this.data.watched || this.data.pick < 0) return;
     getApp().finishStudy = {
       id: "clip-" + q.clip,
+      clip: q,
+      watch: this.watch,
       course: q.subject + " · " + q.topic,
     };
     wx.navigateBack();

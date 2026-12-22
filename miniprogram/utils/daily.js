@@ -80,7 +80,7 @@ const Daily = (() => {
       .filter(
         (r) =>
           r.profile === child &&
-          r.type === type &&
+          (r.type === type || (type === "study" && (r.english || r.eba))) &&
           r.day >= range.start &&
           r.day <= range.end,
       )

@@ -222,8 +222,8 @@ function icon(id) {
 }
 let tab = "daily",
   notice = "";
-function scenery(b, study) {
-  return `<section data-stage="${b.form.stage}" class="land habitat ${study ? "academy" : tab === "pet" ? "companion" : "mission"}">
+function scenery(b) {
+  return `<section data-stage="${b.form.stage}" class="land habitat ${tab === "pet" ? "companion" : "mission"}">
  <button class="greet" data-do="pat" aria-label="摸摸${b.name}"><img class="vista" alt="" src="art/realm-${b.id}.jpg"><canvas class="living model" aria-hidden="true"></canvas><canvas class="living effects" aria-label="${b.form.name}"></canvas><span class="whisper" aria-live="polite">摸摸我</span></button>
  <button class="star" data-do="star" aria-label="摘一颗星星" hidden>★</button>
  </section>`;
@@ -336,8 +336,8 @@ function deck(m) {
     buddy = m.buddy;
   document.body.style.cssText = buddy.style;
   const study = tab === "study";
-  const school = study && Companion.academy(m);
-  const scene = scenery(buddy, study);
+
+  const scene = scenery(buddy);
   const book = tab === "daily" ? showBook(m) : "";
   if (tab === "pet")
     return `<div class="expanse">${scene}<section class="contents">
@@ -358,40 +358,14 @@ function deck(m) {
     <div class="totals"><b>获得 ${p.earned}</b><b>已用 ${p.spent}</b><b>结余 ${Math.max(0, p.balance)}</b></div>
     <p>每天每类任务首次完成 +10，需审核的通过后发放，学习首次记录 +10。删除最后一条会扣回奖励。${p.balance < 0 ? "待补回 " + -p.balance + " 分。" : ""}</p>
     ${p.ledger.map((r) => `<article><div>${escapeHTML(r.name)}<small>${r.day}</small></div><b>${r.delta}</b></article>`).join("") || `<p>完成第一项任务，就能给${buddy.name}换颗灵果。</p>`}</div>`;
+  if (study)
+    return `<div class="expanse">${scene}${studyTools(m, m.school)}</div>`;
   return `<div class="expanse">${scene}
     <section class="contents">
-    ${study || !m.today ? `<div class="headline"><h2>${study ? "昆仑书院" : "打卡回顾"}</h2>${m.today ? `<small>今日学习 ${m.completed} / ${m.goal} 次</small>` : '<button data-do="today">回到今天</button>'}</div>` : ""}
-    ${study ? '<p class="hint">同项每天计一次，自主学习需家长审核</p>' : ""}
-    ${m.today && !study && m.revisit ? `<button class="daily-guide" data-do="revisit" data-id="${m.revisit}">${m.revisit} 有打卡待修改<span>去查看 ›</span></button>` : ""}
-    ${study && m.today && Companion.due(profile, day) ? `<button class="daily-guide" data-do="shelf" data-id="errors">错题回顾 · 今天复习 ${Companion.due(profile, day)} 题<span>去订正 ›</span></button>` : ""}
-    ${study ? studyTools(m, school) : ""}
-    ${
-      !study
-        ? ""
-        : `<div class="journey books">
-    ${school.items
-      .map(
-        (
-          t,
-          i,
-        ) => `<button class="gate ${t.done ? "sealed" : ""}" data-do="lesson" data-id="${t.id}" ${m.today ? "" : "disabled"}>
-    ${icon(["leaf", "books", "apple", "orb"][i % 4])}
-    <div><b>${escapeHTML(t.name)}</b><small>${escapeHTML(t.hint)}</small></div>
-    <em class="${t.done ? "checked" : ""}">${t.done ? (m.today ? "再练" : "已记录") : !m.today ? "未完成" : "↗"}</em></button>`,
-      )
-      .join("")}</div>`
-    }
-    ${study && m.today ? `<div class="study-tools"><button data-do="shelf" data-id="errors">错题本 · ${Companion.entries(profile).filter((t) => !t.mastered).length} 题　›</button>${m.level === "grade5" ? '<button data-do="lesson" data-id="rotate">本周安排　›</button>' : ""}</div>` : ""}
-    ${study && m.today ? '<button class="lesson extra" data-do="new" data-id="study">＋ 记录阅读或自主学习</button>' : ""}
+    ${!m.today ? '<div class="headline"><h2>打卡回顾</h2><button data-do="today">回到今天</button></div>' : ""}
+    ${m.today && m.revisit ? `<button class="daily-guide" data-do="revisit" data-id="${m.revisit}">${m.revisit} 有打卡待修改<span>去查看 ›</span></button>` : ""}
     </section>
-    ${!study ? `<div id="task-book" class="book-paper">${book}</div>` : ""}
-  </div>
-${
-  study
-    ? `<h2>学习记录 <small>${records.length} 条</small><button data-do="date">查看历史 ›</button></h2>
-  <div class="list">${records.map((r, i) => `<article>${r.photo ? `<button data-do="photo" data-id="${i}"><img class="thumb" alt="查看作业" src="${r.photo}"></button>` : icon(r.type)}<div><b>${escapeHTML(r.title)}${r.minutes ? " · " + r.minutes + " 分钟" : ""}</b><small>${escapeHTML(r.taskName ? "家长任务" : task(r.type).name)} · ${r.time} ${r.score || ""} ${Family.label(r)} ${escapeHTML(r.note || "")}</small>${r.body || r.source ? `<details><summary>展开全文</summary><div class="written">${escapeHTML(r.body)}${r.source ? " — " + escapeHTML(r.source) : ""}</div></details>` : ""}</div>${r.status === "returned" ? `<button data-do="revise" data-id="${i}">修改</button>` : ""}<button data-do="delete" aria-label="${r.status === "pending" ? "撤回" : "删除"}${escapeHTML(r.title)}" data-id="${i}">${r.status === "pending" ? "撤回" : "删除"}</button></article>`).join("") || "<p>还没有记录</p>"}</div>`
-    : ""
-}`;
+    <div id="task-book" class="book-paper">${book}</div></div>`;
 }
 async function home() {
   practice = false;
@@ -403,14 +377,15 @@ async function home() {
     quest = tab === "daily" ? Daily.quest(m, data) : null;
     const previous = root.querySelector(".habitat");
     m.buddy = Companion.evolve(Companion.look(profile), m.pet);
+    if (tab === "study") m.school = Companion.desk(m);
     records = m.records;
     root.innerHTML = `
- <div class="world world-${tab}"><header class="skyline"><b>${icon("logo")}山海成长记</b><button class="parent-entry" data-do="parent">家长中心</button><button class="coin" data-do="tab" data-id="pet"><span class="balance-chip">✦ ${Math.max(0, m.pet.balance)} 积分</span></button></header>
+ <div class="world world-${tab} ${tab === "study" ? "world-daily" : ""}"><header class="skyline"><b>${icon("logo")}山海成长记</b><button class="parent-entry" data-do="parent">家长中心</button><button class="coin" data-do="tab" data-id="pet"><span class="balance-chip">✦ ${Math.max(0, m.pet.balance)} 积分</span></button></header>
  <div class="switcher ${m.profiles.some((p) => p.name.length > 4) ? "long-profiles" : ""}"><nav class="profiles" aria-label="切换孩子">${m.profiles.map((p) => `<button data-do="child" data-id="${p.id}" aria-pressed="${p.id === profile}">${escapeHTML(p.name)}</button>`).join("")}</nav>
- ${tab === "pet" ? "" : `<button class="when" data-do="date">${tab === "daily" ? '<span class="calendar-mark" aria-hidden="true"></span>' : ""}${m.today ? m.label : day} ▾</button>`}
+ ${tab === "pet" ? "" : `<button class="when" data-do="date"><span class="calendar-mark" aria-hidden="true"></span>${m.today ? m.label : day} ▾</button>`}
  </div>
  ${deck(m)}
- <footer>照片和记录仅保存在本机，清除数据后将丢失</footer>
+ ${tab === "study" ? "" : "<footer>照片和记录仅保存在本机，清除数据后将丢失</footer>"}
  <div class="dock" role="navigation" aria-label="主导航">${m.menus.map((t) => `<button data-do="tab" data-id="${t.id}" aria-pressed="${tab === t.id}">${icon(t.id)}${t.name}</button>`).join("")}</div></div>`;
     const habitat = root.querySelector(".habitat"),
       canvas = habitat.querySelector(".effects"),
@@ -418,6 +393,8 @@ async function home() {
     habitat.buddy = m.buddy;
     drawTrail(m.buddy);
     if (quest) speak(habitat, quest);
+    else if (m.school)
+      speak(habitat, { speech: m.school.speech, steps: m.school.active });
     else lastSpeech = "";
     // Keep the active painting on screen while a care transaction commits.
     if (previous?.buddy?.id === m.buddy.id && previous.player) {
@@ -813,6 +790,14 @@ document.addEventListener("click", async (e) => {
       Companion.choose(profile, id);
       notice = "";
       break;
+    case "studyLog":
+      openPage(
+        "学习记录",
+        "<p class='course-meta'>同一学习项目每天计一次，自主学习需家长审核。</p>",
+      );
+      return mountWeek(sheet, "study", day);
+    case "resume":
+      return shelfAction("resume", id);
     case "field":
       Companion.selectField(profile, id);
       break;
@@ -935,55 +920,6 @@ document.addEventListener("click", async (e) => {
     case "home":
       day = Daily.date();
       break;
-    case "photo":
-      return openPage(
-        "作业照片",
-        '<img class="full" alt="作业照片" src="' + records[id].photo + '">',
-      );
-    case "delete": {
-      const item = records[id];
-      if (!item) return;
-      if (item.status === "approved") {
-        openPage(
-          "删除已审核记录",
-          '<form><label>需要家长确认，积分会重新计算<input name="pin" type="password" maxlength="6" inputmode="numeric" required></label><p role="alert"></p><button class="primary">确认删除</button></form>',
-        );
-        const f = sheet.querySelector("form");
-        f.onsubmit = async (e) => {
-          e.preventDefault();
-          if (busy) return;
-          busy = true;
-          try {
-            Family.verify(f.elements.pin.value);
-            await storage({ remove: item, confirmed: true });
-            sheet.close();
-            await home();
-          } catch (err) {
-            f.querySelector("p").textContent = err.message;
-          } finally {
-            busy = false;
-          }
-        };
-        return;
-      }
-      if (
-        !(await confirmPage(
-          item.status === "pending"
-            ? "撤回本次提交和所附照片？"
-            : "删除这条记录及所附照片？",
-        ))
-      )
-        return;
-      busy = true;
-      try {
-        await storage({ remove: item });
-      } catch (err) {
-        pageError(err.message);
-      } finally {
-        busy = false;
-      }
-      break;
-    }
   }
   home();
 });
@@ -993,6 +929,14 @@ async function saveCourse(id, title) {
   try {
     day = Daily.date();
     await storage(Daily.courseRecord(profile, day, id, title));
+    if (shelf.q?.clip && id === "clip-" + shelf.q.clip)
+      Companion.markClip(
+        profile,
+        Daily.level(profile),
+        shelf.q,
+        shelf.watch,
+        true,
+      );
     await home();
     window.scrollTo(0, 0);
   } catch (err) {
