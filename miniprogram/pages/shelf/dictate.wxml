@@ -1,6 +1,6 @@
 <view wx:if="{{v}}" class="skin han-page" style="{{skin}}">
  <view class="han-label">{{v.edition}} · 随课精选词</view>
- <picker range="{{v.titles}}" value="{{v.index}}" bindchange="choose"><view class="han-pick">⌄　{{v.title}}</view></picker>
+ <view class="han-sub">{{v.memory}}<view>{{v.rule}}</view></view><picker range="{{v.titles}}" value="{{v.index}}" bindchange="choose"><view class="han-pick">⌄　{{v.title}}</view></picker>
  <view class="han">
   <block wx:if="{{v.done}}">
    <view class="han-score">{{v.retry?'订正完成':v.submitted?'已打卡':'听写完成'}} · {{v.correct}} / {{v.total}}</view>

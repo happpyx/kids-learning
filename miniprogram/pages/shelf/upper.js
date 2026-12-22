@@ -18,7 +18,7 @@ Page({
     if (this.data.v && !this.data.v.round && this.data.v.today !== D.date()) {
       this.run = R.session(C, D, this.profile);
       this.draw();
-    }
+    } else if (this.run && !this.data.v?.round) this.draw();
   },
   onHide() {
     this.audio?.destroy();
@@ -36,7 +36,16 @@ Page({
     this.onHide();
     try {
       if (act === "day") this.run.choose(id);
-      if (act === "start") this.run.start(id);
+      if (act === "map")
+        return this.setData({ expanded: this.data.expanded === id ? "" : id });
+      if (act === "spell")
+        return wx.navigateTo({
+          url:
+            id === "hanzi"
+              ? "/pages/shelf/dictate?profile=" + this.profile
+              : "/pages/english/english?mode=course&profile=" + this.profile,
+        });
+      if (act === "start" || act === "due") this.run.start(id, act === "due");
       if (act === "sound") {
         if (!/^[a-z0-9-]+$/i.test(v.q.sound)) throw Error("音频不可用");
         this.audio = wx.createInnerAudioContext();

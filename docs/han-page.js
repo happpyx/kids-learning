@@ -85,7 +85,7 @@ function openHan() {
     const v = run.state(),
       w = v.focus;
     host.innerHTML = `<div class="han-label">${safe(v.edition)} · 随课精选词</div>
- <select class="han-pick" aria-label="选择课文">${v.titles.map((t, i) => `<option value="${i}" ${v.index === i ? "selected" : ""}>${safe(t)}</option>`).join("")}</select>
+ <div class="han-sub">${safe(v.memory)}<br>${v.rule}</div><select class="han-pick" aria-label="选择课文">${v.titles.map((t, i) => `<option value="${i}" ${v.index === i ? "selected" : ""}>${safe(t)}</option>`).join("")}</select>
  <div class="han">${
    v.done
      ? `<div class="han-score">${v.retry ? "订正完成" : v.submitted ? "已打卡" : "听写完成"} · ${v.correct} / ${v.total}</div>

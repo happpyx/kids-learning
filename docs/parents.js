@@ -52,7 +52,7 @@ function parentPanel(child, rows) {
      ? `<div class="report"><b>上册复习 · ${esc(Daily.label(child))}</b><small id="upper-status">${upper.label}　${upper.todo}</small>
  <label for="upper-date">复习开始日期</label>
  <div class="upper-dates"><input type="date" id="upper-date" min="${upper.today}" value="${upper.start}"><button type="button" id="upper-clear">暂不安排</button></div>
- <small id="upper-range" role="status">${upper.range} · 选定即保存，改期保留成绩</small>${upper.stats.map((x) => "<small>" + esc(x.line) + "</small>").join("")}<label><input type="checkbox" id="upper-light" ${upper.settings.light ? "checked" : ""}>轻量模式 · 新练习题量减半</label></div>`
+ <small id="upper-range" role="status">${upper.range} · 选定即保存，改期保留成绩</small>${upper.stats.map((x) => "<small>" + esc(x.line) + "</small>").join("")}<label><input type="checkbox" id="upper-light" ${upper.settings.light ? "checked" : ""}>轻量 · 平日每科 4～5 题</label><label><input type="checkbox" id="upper-boost" ${upper.settings.boost ? "checked" : ""}>加强 · 每科加 4 题，末日除外</label><small>均关闭为标准。只影响新开的练习。</small></div>`
      : ""
  }
  <h3>待审核 · ${pending.length}</h3>
@@ -89,6 +89,7 @@ function parentPanel(child, rows) {
     const date = sheet.querySelector("#upper-date"),
       light = sheet.querySelector("#upper-light"),
       range = sheet.querySelector("#upper-range");
+    const boost = sheet.querySelector("#upper-boost");
     let current = upper;
     function apply(patch) {
       try {
@@ -102,10 +103,12 @@ function parentPanel(child, rows) {
       }
       date.value = current.start;
       light.checked = !!current.settings.light;
+      boost.checked = !!current.settings.boost;
     }
     date.onchange = () => apply({ scheduled: date.value });
     sheet.querySelector("#upper-clear").onclick = () =>
       apply({ scheduled: "" });
+    boost.onchange = () => apply({ boost: boost.checked });
     light.onchange = () => apply({ light: light.checked });
   }
   sheet.scrollTop = 0;

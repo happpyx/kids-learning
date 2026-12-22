@@ -7,6 +7,9 @@ const warn = (e) =>
   wx.showToast({ title: e.message || "操作失败", icon: "none" });
 Page({
   data: { locked: true },
+  boost(e) {
+    this.updateUpper({ boost: e.detail.value });
+  },
   light(e) {
     this.updateUpper({ light: e.detail.value });
   },

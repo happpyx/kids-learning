@@ -15,7 +15,7 @@ const Revision = (() => {
   }
   function calculation(level, n) {
     const a = 12 + ((n * 17) % 81),
-      b = 2 + (n % 8),
+      b = 2 + (Math.floor(n / 4) % 8),
       five = level === "grade5";
     const [stem, value, why, topic] = (
       five
@@ -102,8 +102,8 @@ const Revision = (() => {
       ];
     else if (/混合/.test(t))
       data = [
-        a + " × (" + b + " + 6) ÷ 2",
-        (a * (b + 6)) / 2,
+        a + " × (" + 2 * b + " + 6) ÷ 2",
+        a * (b + 3),
         "先算括号，再从左往右乘除。",
       ];
     else if (/毫米|测量/.test(t))
@@ -138,7 +138,7 @@ const Revision = (() => {
         a * 4,
         "一个长方形有四个直角。",
       ];
-    else if (/分数/.test(t))
+    else if (/分数/.test(t) && seed % 2)
       data = [
         "把一条彩带平均分成 " +
           (a + b) +
@@ -230,6 +230,36 @@ const Revision = (() => {
         a * 100 - b * 10 - 7,
         "从个位减起，不够减时向高一位借一。",
       ];
+    else if (/面积/.test(t) && seed % 3 === 0)
+      data = [
+        "平行四边形底 " + a + " 米，高 " + b + " 米，面积是多少平方米？",
+        a * b,
+        "底乘对应的高。",
+      ];
+    else if (/面积/.test(t) && seed % 3 === 1)
+      data = [
+        "梯形上底 " +
+          a +
+          " 米，下底 " +
+          (a + 2) +
+          " 米，高 " +
+          b +
+          " 米，面积是多少平方米？",
+        (a + 1) * b,
+        "上底加下底，乘高，再除以 2。",
+      ];
+    else if (/分数/.test(t))
+      data = [
+        "一根彩带平均分成 " + (a + b) + " 份，用了 " + a + " 份，剩下几份？",
+        b,
+        "用总份数减去已用份数。",
+      ];
+    else if (/乘一位数/.test(t) && seed % 2)
+      data = [
+        a * 100 + b + " × " + b,
+        (a * 100 + b) * b,
+        "列竖式逐位乘，十位上的零也要参与运算。",
+      ];
     else if (/乘一位数|小数乘法|小数除法|面积/.test(t))
       return {
         ...calculation(
@@ -266,7 +296,11 @@ const Revision = (() => {
     for (const q of rows) {
       const i = q.revised
         ? "一二三四五六七八".indexOf(q.section[1])
-        : starts.filter((n) => n <= +q.clip.slice(3)).length - 1;
+        : q.variant
+          ? q.clip === "variant0"
+            ? 6
+            : 7
+          : starts.filter((n) => n <= +q.clip.slice(3)).length - 1;
       if (i >= 0) groups[i].push(q);
     }
     return groups.filter((a) => a.length);
@@ -285,8 +319,23 @@ const Revision = (() => {
         why,
         sound: sound || "",
       });
-    for (const t of q.reading ? G.get(q) : W.exercises(q))
-      if (t.options?.length) add(t.stem, t.options, t.answer, t.why, t.sound);
+    for (const t of q.reading ? G.get(q) : q.variant ? [q] : W.exercises(q))
+      if (t.options?.length) {
+        const context = {
+          数字编码:
+            "学号五位，第一位是年级，接下来两位是班级，最后两位是序号。",
+          观察简单组合体:
+            "把两个小正方体并排放好，第三个叠放在左边的小正方体上。",
+          曹冲称象的故事: "曹冲在大象上船后标出水线，让大象上岸，换装石头。",
+        };
+        add(
+          (context[topic] || "") + t.stem,
+          t.options,
+          t.answer,
+          t.why,
+          t.sound,
+        );
+      }
     if (subject === "语文") {
       const lesson = H.lesson(q);
       for (const w of lesson?.words || []) {
@@ -359,121 +408,232 @@ const Revision = (() => {
     }
     return items;
   }
-  function build(C, D, p, v, n, s) {
+  const RecallBook = native ? require("../../utils/recall") : Recall;
+  const FoundationBank = native ? require("./foundation") : Foundation;
+  function skillOf(q) {
+    if (q.skill) return q.skill;
+    if (q.stem.includes("对应哪个词")) return "拼音与字形";
+    if (q.stem.includes("，____")) return "诗句积累";
+    if (q.stem.includes("听句子选意思")) return "句子听辨";
+    if (q.stem.includes("的意思是？") || q.stem.includes("怎么说？"))
+      return "词义互译";
+    return q.topic;
+  }
+  function syllabus(C, p, v, s) {
     const groups = units(C, p, s, v.level);
-    const segment = n >= 2 && n <= 9;
-    const focus = segment
-      ? groups.filter((_, i) => Math.floor((i * 8) / groups.length) === n - 2)
-      : groups;
-    const picked = focus.length
-      ? focus
-      : [groups[Math.min(n - 2, groups.length - 1)]];
-    const title = segment
-      ? s === "语文"
-        ? "第 " + (n - 1) + " 单元"
-        : picked
-            .flat()
-            .map((q) => q.topic)
-            .join("、")
-      : v.days[n - 1].phase;
     const rows = groups.flat();
-    const ids = new Set(rows.map((q) => q.clip));
+    const extra = FoundationBank.list(v.level, s);
+    const assessments = C.list(p, "books", "上册", s, false).filter((q) =>
+      /^Assessment/.test(q.topic),
+    );
+    if (s === "英语")
+      [4, 7, 12].forEach((d, i) => {
+        if (assessments[i]) extra[d].clip = assessments[i].clip;
+      });
+    const goals = {};
+    for (const q of rows) goals[q.clip] = q.topic;
+    for (const q of extra) goals[q.clip || "basis-" + q.skill] = q.topic;
     const history = C.entries(p).filter(
       (q) =>
         q.subject === s &&
         !q.mastered &&
         q.options?.length &&
-        ((q.clip && ids.has(q.clip)) ||
+        (!q.editionKey || q.editionKey === v.id) &&
+        ((q.clip && goals[q.clip]) ||
           (!q.clip && q.term === "上册" && q.profile === v.level)),
     );
     const due = history
       .filter((q) => (q.next || q.day) <= v.today)
-      .sort((a, b) => (a.next || a.day).localeCompare(b.next || b.day));
+      .sort(
+        (a, b) =>
+          (a.next || a.day).localeCompare(b.next || b.day) || b.times - a.times,
+      );
+    return { groups, rows, extra, goals, history, due };
+  }
+  function build(C, D, p, v, n, s, review = false) {
+    const { groups, rows, extra, goals, history, due } = syllabus(C, p, v, s);
+    const english = s === "英语",
+      math = s === "数学",
+      five = v.level === "grade5";
+    const span = english ? 10 : 8,
+      segment = n >= 2 && n <= span + 1;
+    const focus = segment
+      ? groups.filter(
+          (_, i) => Math.floor((i * span) / groups.length) === n - 2,
+        )
+      : groups;
+    const picked = focus.length
+      ? focus
+      : [groups[Math.min(n - 2, groups.length - 1)]];
+    const title = review
+      ? "到期错题"
+      : segment
+        ? s === "语文"
+          ? "第 " + (n - 1) + " 单元"
+          : picked
+              .flat()
+              .map((q) => q.topic)
+              .join("、")
+        : v.days[n - 1].phase;
     const weak = new Set(history.map((q) => q.topic));
-    for (const t of v.stats) if (t.subject === s && t.focus) weak.add(t.focus);
+    const stats = v.stats.find((t) => t.subject === s);
+    if (stats?.focus) weak.add(stats.focus);
     const len =
-      n === 15
-        ? 5
+      n === 1
+        ? 6
         : n === 13
-          ? 12
-          : n === 1
-            ? 6
-            : v.level === "grade3"
-              ? 8
-              : 10;
-    const count = v.settings.light ? Math.ceil(len / 2) : len;
-    const questions = [];
-    function append(list, max = count) {
+          ? five
+            ? 18
+            : 16
+          : n === 15
+            ? 5
+            : (five ? 14 : 12) + (math ? 4 : 0);
+    const light =
+      n === 1 || n === 13 || n === 15 ? Math.ceil(len / 2) : five ? 5 : 4;
+    const count = review
+      ? Math.min(6, due.length)
+      : v.settings.light
+        ? light
+        : len + (v.settings.boost && n !== 15 ? 4 : 0);
+    const questions = [],
+      hits = {},
+      seen = v.tracking?.[s] || {};
+    const times = (q) => seen.stems?.[q.stem] || 0;
+    const fresh = (list) => mix(list).sort((a, b) => times(a) - times(b));
+    function append(list, limit = count, cap = Infinity) {
       for (const item of list) {
-        if (questions.length >= max) break;
-        if (questions.some((t) => t.stem === item.stem)) continue;
+        if (questions.length >= Math.min(limit, count)) break;
+        const skill = skillOf(item),
+          pattern = item.numeric ? item.stem.replace(/[0-9.]+/g, "#") : skill;
+        if (
+          (hits[pattern] || 0) >= cap ||
+          questions.some((x) => x.stem === item.stem)
+        )
+          continue;
         const options = [...new Set(item.options.map(String))];
-        // Workshop maps an incorrect typed answer to a non-answer index on review.
         if (item.numeric && options.length === 1)
           options.push(String(Number(options[0]) + 1));
         if (options.length < 2) continue;
         const shuffled = mix(options);
         questions.push({
           ...item,
+          skill,
           options: shuffled,
           answer: shuffled.indexOf(String(item.options[item.answer])),
           subject: s,
           term: "上册",
           profile: v.level,
           sprint: true,
+          editionKey: v.id,
         });
+        hits[pattern] = (hits[pattern] || 0) + 1;
       }
     }
-    if (n !== 13) append(due, Math.ceil(count / 3));
-    const pool = picked.flat().map((q) => bank(q));
+    const one = (list) => append(list, questions.length + 1);
+    if (review) append(due);
+    else {
+      const segmentRows = picked.flat();
+      const pool = segmentRows.map((q) => bank(q));
+      const broad = rows.map((q) => bank(q));
+      const all = broad.flat();
+      const focusPool = pool.flat();
+      const seed = Math.floor(Math.random() * 500);
+      // Fixed core slots survive light mode and a large overdue queue.
+      one([extra[n - 1]]);
+      if (n !== 13)
+        append(
+          due,
+          1 + Math.min(Math.floor(count / 3), Math.max(1, count - 3)),
+        );
+      if (math) {
+        const targets = segment
+          ? segmentRows
+          : rows.filter((q) => weak.has(q.topic));
+        const calc = Array.from({ length: 24 }, (_, i) =>
+          calculation(v.level, seed + i),
+        );
+        if (segment) one([variant(segmentRows[0], seed)]);
+        else one(calc);
+        for (const a of segment ? pool : mix(pool)) one(fresh(a));
+        if (!segment && n !== 13)
+          append(
+            fresh(all.filter((x) => weak.has(x.topic))),
+            Math.ceil(count * 0.65),
+          );
+        if (segment || targets.length)
+          append(
+            Array.from({ length: 6 }, (_, i) =>
+              variant(targets[i % targets.length], seed + i + 1),
+            ),
+            count,
+            2,
+          );
+        append(calc, count, 2);
+        append(fresh(extra.filter((_, i) => i < n - 1 || n === 13)), count, 2);
+        append(fresh(all), count, 2);
+      } else {
+        if (english)
+          one(fresh(focusPool.filter((q) => q.stem.includes("听句子选意思"))));
+        if (!english && (segment || n >= 10))
+          append(
+            fresh(focusPool.filter((q) => q.stem.includes("，____"))),
+            Math.min(count - 2, questions.length + (segment ? 3 : 1)),
+          );
+        if (n >= 10 && n !== 13)
+          append(
+            fresh(all.filter((q) => weak.has(q.topic))),
+            Math.ceil(count / 2),
+            2,
+          );
+        const byNeed = pool
+          .slice()
+          .sort(
+            (a, b) =>
+              (seen.points?.[a[0]?.clip]?.total || 0) -
+              (seen.points?.[b[0]?.clip]?.total || 0),
+          );
+        if (segment) for (const a of byNeed) one(fresh(a));
+        else
+          for (const a of mix(groups))
+            one(
+              fresh(a.flatMap(bank)).sort(
+                (x, y) =>
+                  (seen.points?.[x.clip]?.total || 0) -
+                  (seen.points?.[y.clip]?.total || 0),
+              ),
+            );
+        if (n === 13) append(fresh(extra.slice(0, 12)), questions.length + 2);
+        if (!english)
+          one(fresh(focusPool.filter((q) => q.stem.includes("对应哪个词"))));
+        append(fresh(focusPool), count, 4);
+        append(fresh(all), count, 6);
+      }
+      append(fresh(extra.concat(all)));
+    }
+    for (let i = 2; i < questions.length; i++) {
+      const skill = questions[i].skill;
+      if (questions[i - 1].skill !== skill || questions[i - 2].skill !== skill)
+        continue;
+      const j = questions.findIndex((q, k) => k > i && q.skill !== skill);
+      if (j > i) [questions[i], questions[j]] = [questions[j], questions[i]];
+    }
     let hint = "";
-    if (segment) {
+    if (segment && !review) {
       const first = picked[0][0];
-      if (s === "英语") {
+      if (english) {
         const u = (first.revised ? E.revised : E.library)[v.level][
           E.related(first).index
         ];
         hint = u.lines[0].en + "　" + u.lines[0].zh;
-      } else if (s === "数学")
+      } else if (math)
         hint = first.reading ? G.get(first)[0].guide : first.guide;
       else hint = H.lesson(first)?.tabs[0].blocks[0].body || first.guide;
     }
-    const broad = groups.map((a) => a.flatMap(bank));
-    if (n >= 10 && n !== 13)
-      append(
-        mix(broad.flat().filter((q) => weak.has(q.topic))),
-        Math.ceil(count / 2),
-      );
-    if (s === "数学") {
-      append(
-        mix(pool.flat()),
-        Math.min(
-          count - 2,
-          questions.length + (segment ? 2 : Math.floor(count / 2)),
-        ),
-      );
-      const targets = segment
-        ? picked.flat()
-        : rows.filter((q) => weak.has(q.topic));
-      const seed = Math.floor(Math.random() * 500);
-      if (targets.length && n !== 13)
-        append(
-          Array.from({ length: count }, (_, i) =>
-            variant(targets[i % targets.length], seed + i),
-          ),
-          count - 1,
-        );
-      append(
-        Array.from({ length: count }, (_, i) => calculation(v.level, seed + i)),
-      );
-    } else {
-      for (const a of mix(segment ? pool : broad)) append(mix(a).slice(0, 1));
-      append(mix(pool.flat()));
-    }
-    append(mix(broad.flat()));
     return {
       title,
       hint,
+      review,
+      paper: review ? "" : FoundationBank.paper(v.level, s, n),
       questions,
       pos: 0,
       pick: null,
@@ -504,18 +664,63 @@ const Revision = (() => {
     function refresh() {
       v = plan(C, D, p);
     }
+    function detail(subject) {
+      const { goals, due } = syllabus(C, p, v, subject);
+      const track = v.tracking?.[subject] || {};
+      const points = Object.entries(goals).map(([id, name]) => {
+        const r = track.points?.[id];
+        return {
+          id,
+          name,
+          status: !r
+            ? "待测"
+            : !r.lastOk
+              ? "待订正"
+              : r.streak >= 2
+                ? "已巩固"
+                : "待复测",
+        };
+      });
+      const draft = C.read(v.id + "-due-" + v.today + "-" + subject, null);
+      return {
+        subject,
+        points,
+        total: points.length,
+        covered: points.filter((x) => x.status !== "待测").length,
+        solid: points.filter((x) => x.status === "已巩固").length,
+        due: due.length,
+        resume: !!draft,
+      };
+    }
     function state() {
       const done = v.history[n] || {};
       const tasks = C.subjects.map((subject) => ({
         subject,
+        ...(!round ? detail(subject) : {}),
         score: done[subject],
         saved: !!C.read(v.id + "-" + n + "-" + subject, null),
       }));
       const q = round?.questions[round.pos];
       return {
         childName: D.label(p),
+        buddy: C.look(p).name,
+        exam: n === 13 && !round?.review,
         selectedDate: v.days[n - 1].date,
         ...v,
+        dictations: round
+          ? []
+          : [
+              ["语文", "hanzi", "生字词"],
+              ["英语", "dictation", "英语"],
+            ]
+              .filter(([, type]) =>
+                D.choices(p, v.today).some((x) => x.id === type),
+              )
+              .map(([sub, id, label]) => ({
+                id,
+                label,
+                status: RecallBook.create(C, D, p, sub, v.today).status(),
+              })),
         n,
         phase: v.days[n - 1].phase,
         tasks,
@@ -533,13 +738,17 @@ const Revision = (() => {
       s = "";
       refresh();
     }
-    function start(subject) {
+    function start(subject, review = false) {
       check();
       if (!v.start) throw Error(v.preview);
       if (v.upcoming) throw Error("复习将于 " + v.start + " 开始");
       s = subject;
-      key = v.id + "-" + n + "-" + s;
-      round = C.read(key, null) || build(C, D, p, v, n, s);
+      key = v.id + "-" + (review ? "due-" + v.today : n) + "-" + s;
+      round = C.read(key, null) || build(C, D, p, v, n, s, review);
+      if (!round.questions.length) {
+        round = null;
+        throw Error("今天的到期题已练完");
+      }
       save(key, round);
     }
     function answer(value) {
@@ -560,6 +769,7 @@ const Revision = (() => {
       round.correct = ok;
       round.answers.push({
         stem: q.stem,
+        point: q.clip || "basis-" + q.skill,
         ok,
         pick,
         right: q.options[q.answer],
@@ -589,16 +799,45 @@ const Revision = (() => {
         record: D.courseRecord(
           p,
           v.today,
-          "upper-" + n + "-" + s,
-          s + " · 上册第 " + n + " 天 · " + r.ok + "/" + r.total,
+          "upper-" + (round.review ? "due" : n) + "-" + s,
+          s +
+            (round.review ? " · 上册错题 · " : " · 上册第 " + n + " 天 · ") +
+            r.ok +
+            "/" +
+            r.total,
         ),
       };
     }
     function finish() {
       const { score } = result();
       refresh();
-      const d = v.history[n] || (v.history[n] = {});
-      if (!d[s] || score.ok / score.total >= d[s].ok / d[s].total) d[s] = score;
+      const tracking = v.history.tracking || (v.history.tracking = {});
+      const log =
+        tracking[s] ||
+        (tracking[s] = { points: {}, stems: {}, reviewed: 0, corrected: 0 });
+      log.goals = Object.keys(syllabus(C, p, v, s).goals);
+      const outcomes = {};
+      for (const a of round.answers) {
+        log.stems[a.stem] = (log.stems[a.stem] || 0) + 1;
+        if (a.point) outcomes[a.point] = (outcomes[a.point] ?? true) && a.ok;
+      }
+      for (const [id, ok] of Object.entries(outcomes)) {
+        const r = log.points[id] || (log.points[id] = { total: 0, streak: 0 });
+        r.total++;
+        r.streak = ok ? r.streak + Number(r.day !== v.today) : 0;
+        r.day = v.today;
+        r.lastOk = ok;
+      }
+      if (round.review) {
+        log.reviewed += score.total;
+        log.corrected += score.ok;
+      } else {
+        const d = v.history[n] || (v.history[n] = {});
+        const old = d[s],
+          best =
+            old && old.ok / old.total > score.ok / score.total ? old : score;
+        d[s] = { ...best, first: old?.first || old || score };
+      }
       save(v.id, v.history);
       save(key, null);
       choose(n);

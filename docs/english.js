@@ -208,11 +208,39 @@ const English = (() => {
     const stage = (
       typeof module === "undefined" ? Daily : require("./daily")
     ).level(profile, day);
+    const course = mode === "course" && stage !== "preschool";
+    if (mode === "course") mode = "read";
+    const D = typeof module === "undefined" ? Daily : require("./daily");
+    const memory = typeof module === "undefined" ? Recall : require("./recall");
     const current = journal?.usesEdition?.(profile, "英语", day);
     const topics = current ? revised[stage] : library[stage];
     if (stage !== "preschool" && journal && initial == null)
       initial = journal.unitIndex(profile, stage, day);
+    const schedule =
+      stage !== "preschool" && mode === "read" && journal?.usesEdition
+        ? memory.create(journal, D, profile, "英语", day)
+        : null;
+    const ids = topics.map((_, i) => i).filter((i) => i >= 14);
+    const selection = [
+      "dict-choice",
+      profile,
+      stage,
+      current ? "26" : "classic",
+    ].join("-");
+    if (course && !ids.includes(initial)) initial = ids[0];
+    if (course && schedule) {
+      const sprint = memory.active(journal, D, profile);
+      const choices = sprint
+        ? ids.filter((i) => topics[i].title.startsWith("上册"))
+        : ids;
+      const prev = journal.read(selection, null);
+      initial =
+        prev?.day === day && ids.includes(prev.index)
+          ? prev.index
+          : schedule.suggest(choices, sprint ? choices[0] : initial);
+    }
     const s = {
+      course,
       mode,
       profile,
       day,
@@ -244,6 +272,20 @@ const English = (() => {
     function setTopic(i) {
       s.index = i;
       s.topic = topics[i];
+      if (course) {
+        s.titles = (
+          schedule ? schedule.labels(ids) : ids.map(() => "新课")
+        ).map((m, j) => topics[ids[j]].title + " · " + m);
+        s.picker = ids.indexOf(i);
+        journal?.save(selection, { day, index: i });
+      }
+      s.memory = schedule && i >= 14 ? schedule.summary(i).text : "";
+      s.rule = s.memory ? memory.rule : "";
+      s.answers = [];
+      s.mistakes = [];
+      s.score = 0;
+      s.result = null;
+      s.typed = "";
       s.pos = 0;
       s.heardLines = [];
       s.heard = false;
@@ -288,7 +330,7 @@ const English = (() => {
       if (
         draft &&
         topics[draft.index] &&
-        (draft.day === day || initial != null)
+        (draft.day === day || (!course && initial != null))
       ) {
         const topic = topics[draft.index];
         const sorted = draft.order?.map((word) =>
@@ -465,7 +507,11 @@ const English = (() => {
       }
       if (a === "track" && s.mode === "read") {
         stop();
-        setTopic((s.index + Number(v) + topics.length) % topics.length);
+        setTopic(
+          course
+            ? ids[(s.picker + Number(v) + ids.length) % ids.length]
+            : (s.index + Number(v) + topics.length) % topics.length,
+        );
         if (stage !== "preschool") {
           journal?.chooseUnit(profile, stage, day, s.index);
           restore();
@@ -547,8 +593,20 @@ const English = (() => {
           ok,
           "首次",
         );
-        if (ok) s.score++;
-        else {
+        const stem =
+          schedule && s.index >= 14
+            ? s.topic.title + " · 听音复习 · " + w.zh
+            : "听音复习 · " + w.zh;
+        if (ok) {
+          s.score++;
+          if (schedule && s.index >= 14)
+            journal.retry(
+              profile,
+              { subject: "英语", stem, answer: 0 },
+              0,
+              day,
+            );
+        } else {
           s.mistakes.push(w);
           const options = shuffle([
             w,
@@ -559,7 +617,7 @@ const English = (() => {
               subject: "英语",
               topic: s.young ? "听音选图" : "单词听写",
               sound: w.sound,
-              stem: "听音复习 · " + w.zh,
+              stem,
               options: options.map((t) => (s.young ? t.pic : t.word)),
               answer: options.indexOf(w),
               why:
@@ -578,6 +636,8 @@ const English = (() => {
     }
     function record() {
       if (!s.done) return null;
+      if (schedule && day !== D.date())
+        throw Error("日期已变化，请回到今天重新听写");
       const ear = s.mode === "ear";
       return {
         type: ear ? "study" : "dictation",
@@ -597,6 +657,14 @@ const English = (() => {
       record,
       checkpoint,
       commit() {
+        if (
+          schedule &&
+          s.index >= 14 &&
+          s.mode === "summary" &&
+          s.done &&
+          s.answers.length === s.topic.words.length
+        )
+          schedule.complete(s.index, s.mistakes.length);
         committed = true;
         journal?.save(draftKey(), null);
       },

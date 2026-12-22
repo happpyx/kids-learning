@@ -3,7 +3,7 @@
  <view class="soundbox">
   <view class="soundlabel">{{s.mode==='ear'?'情景听力':s.mode==='read'?'单词跟读':s.mode==='summary'?(s.young?'选图完成':'听写完成'):s.young?'听音选图':'单词听写'}} · {{s.pos+1}} / {{s.total}}</view>
   <view class="eng-title">{{s.topic.title}}</view>
-  <picker wx:if="{{s.mode==='ear'||s.mode==='read'}}" class="theme-pick" value="{{s.index}}" range="{{s.titles}}" bindchange="track">切换主题 · {{s.index+1}} / {{s.titles.length}} ▾</picker>
+  <view class="soundlabel" wx:if="{{s.memory}}">{{s.memory}}<view wx:if="{{s.mode==='read'||s.mode==='summary'}}">{{s.rule}}</view></view><picker wx:if="{{s.mode==='ear'||s.mode==='read'}}" class="theme-pick" value="{{s.course?s.picker:s.index}}" range="{{s.titles}}" bindchange="track">{{s.course?'换一课':'切换主题'}} · {{(s.course?s.picker:s.index)+1}} / {{s.titles.length}} ▾</picker>
   <progress percent="{{100*s.progress/s.total}}" activeColor="#147466" stroke-width="5" border-radius="5"/>
   <block wx:if="{{s.mode==='ear'}}">
    <view class="soundline">{{s.mask?'♫ ♪ ♫':s.line.en}}</view>

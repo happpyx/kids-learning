@@ -26,6 +26,7 @@ writeFileSync(
   new URL("../miniprogram/pages/parent/archive.js", import.meta.url),
   read("archive"),
 );
+save("recall", read("recall"));
 save("english", read("english"));
 save(
   "companion",
@@ -54,6 +55,7 @@ for (const name of [
   "guides",
   "han-data",
   "han",
+  "foundation",
   "revision",
 ])
   writeFileSync(

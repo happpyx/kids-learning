@@ -111,7 +111,10 @@ Page({
   },
   track(e) {
     this.clearTake();
-    this.room.act("track", Number(e.detail.value) - this.room.s.index);
+    this.room.act(
+      "track",
+      Number(e.detail.value) - (this.room.s.picker ?? this.room.s.index),
+    );
   },
   run(e) {
     const { a, v } = e.currentTarget.dataset;
@@ -125,10 +128,10 @@ Page({
   },
   save() {
     if (this.saving) return;
-    const rec = this.room.record();
-    if (!rec) return;
-    const { profile, day } = this.room.s;
     try {
+      const rec = this.room.record();
+      if (!rec) return;
+      const { profile, day } = this.room.s;
       const key = "daily-records-v1";
       const entry = Daily.englishRecord(profile, day, rec);
       wx.setStorageSync(key, [entry, ...(wx.getStorageSync(key) || [])]);

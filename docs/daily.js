@@ -207,7 +207,7 @@ const Daily = (() => {
                 hint:
                   stage === "preschool"
                     ? "3 词 · 跟读和听音选图"
-                    : (stage === "grade3" ? 5 : 6) + " 词 · 跟读和听写",
+                    : "每次一课 · 跟读和听写",
               }
             : t,
       );

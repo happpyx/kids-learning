@@ -4,8 +4,8 @@ const Fortnight = (() => {
     "基础摸底",
     ...Array(4).fill("前半册巩固"),
     ...Array(4).fill("后半册巩固"),
-    "薄弱点突破",
-    "易错题强化",
+    "字词计算与英语巩固",
+    "阅读应用与英语巩固",
     "综合应用",
     "基础模拟",
     "查漏补缺",
@@ -35,7 +35,21 @@ const Fortnight = (() => {
       count: C.subjects.filter((s) => history[i + 1]?.[s]).length,
     }));
     const stats = C.subjects.map((s) => {
-      const rounds = days.map((x) => history[x.n]?.[s]).filter(Boolean);
+      const rounds = days
+        .map((x) => history[x.n]?.[s])
+        .filter(Boolean)
+        .map((r) => r.first || r);
+      const log = history.tracking?.[s];
+      const coverage = log?.goals
+        ? Object.keys(log.points).filter((id) => log.goals.includes(id)).length
+        : 0;
+      const backlog = C.entries(p).filter(
+        (q) =>
+          q.subject === s &&
+          !q.mastered &&
+          q.editionKey === id &&
+          q.next <= today,
+      ).length;
       const total = rounds.reduce((n, r) => n + r.total, 0),
         ok = rounds.reduce((n, r) => n + r.ok, 0);
       const rate = total ? Math.round((100 * ok) / total) : null;
@@ -54,7 +68,7 @@ const Fortnight = (() => {
             ? ok +
               "/" +
               total +
-              " 题正确 · " +
+              " 首轮答对 · " +
               rate +
               "% · " +
               (rate >= 90
@@ -65,6 +79,11 @@ const Fortnight = (() => {
                     ? "比较薄弱"
                     : "重点突破")
             : "待检测") +
+          (log?.goals ? " · 覆盖 " + coverage + "/" + log.goals.length : "") +
+          (log?.reviewed
+            ? " · 专项订正 " + log.corrected + "/" + log.reviewed
+            : "") +
+          (backlog ? " · 到期 " + backlog + " 题" : "") +
           (focus ? "　多练 " + focus : ""),
       };
     });
@@ -103,6 +122,7 @@ const Fortnight = (() => {
       id,
       settings,
       history,
+      tracking: history.tracking || {},
       start,
       day,
       days,
@@ -123,14 +143,25 @@ const Fortnight = (() => {
   function update(C, D, p, patch) {
     const v = plan(C, D, p);
     if (v.level === "preschool") throw Error("请先选择小学档案");
-    const next = { scheduled: v.start, light: !!v.settings.light };
+    const next = {
+      scheduled: v.start,
+      light: !!v.settings.light,
+      boost: !!v.settings.boost,
+    };
     if (patch.scheduled !== undefined) {
       const date = patch.scheduled;
       if (date !== "" && (!valid(D, date) || date < v.today))
         throw Error("请选择今天或之后的日期");
       next.scheduled = date;
     }
-    if (typeof patch.light === "boolean") next.light = patch.light;
+    if (typeof patch.light === "boolean") {
+      next.light = patch.light;
+      if (next.light) next.boost = false;
+    }
+    if (typeof patch.boost === "boolean") {
+      next.boost = patch.boost;
+      if (next.boost) next.light = false;
+    }
     if (!C.save(v.key + "-settings", next))
       throw Error("设置未保存，请检查存储空间");
     return plan(C, D, p);

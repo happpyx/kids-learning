@@ -293,7 +293,12 @@ Page({
   },
   english(e) {
     if (!this.data.today) return;
-    const mode = e.currentTarget.dataset.id === "ear" ? "ear" : "read";
+    const mode =
+      e.currentTarget.dataset.id === "ear"
+        ? "ear"
+        : e.currentTarget.dataset.id === "dictation"
+          ? "course"
+          : "read";
     wx.navigateTo({
       url:
         "/pages/english/english?profile=" + this.data.profile + "&mode=" + mode,

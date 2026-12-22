@@ -33,7 +33,7 @@
  </view>
  <view wx:if="{{upper}}" class="box">上册复习 · {{upper.label}}　{{upper.todo}}
  <view class="upper-dates"><picker mode="date" start="{{upper.today}}" value="{{upper.start||upper.today}}" bindchange="selectStart"><view>开始日期　{{upper.start||'请选择'}} ›</view></picker><button size="mini" bindtap="clearStart">暂不安排</button></view>
- <view class="hint">{{upper.range}} · 选定即保存，改期保留成绩</view><view class="hint" wx:for="{{upper.stats}}" wx:key="subject">{{item.line}}</view><switch checked="{{upper.settings.light}}" bindchange="light"/>轻量模式 · 新练习题量减半</view>
+ <view class="hint">{{upper.range}} · 选定即保存，改期保留成绩</view><view class="hint" wx:for="{{upper.stats}}" wx:key="subject">{{item.line}}</view><switch checked="{{upper.settings.light}}" bindchange="light"/>轻量 · 平日每科 4～5 题<view><switch checked="{{upper.settings.boost}}" bindchange="boost"/>加强 · 每科加 4 题，末日除外</view><view class="hint">均关闭为标准。只影响新开的练习。</view></view>
  <view>待审核 · {{pending.length}}</view>
  <form wx:for="{{pending}}" wx:key="id" class="box" data-id="{{item.id}}" bindsubmit="decide">
  <view>{{item.child}} · {{item.day}} · {{item.category}}</view>
