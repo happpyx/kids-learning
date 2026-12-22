@@ -1277,3 +1277,6 @@ body[style]:has(.g3-page){background:linear-gradient(var(--mist),var(--sky) 440p
 .volumes span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#675d63;font-size:12px;margin-top:4px}
 #sheet .family .all-books{width:100%;min-height:44px;border-radius:14px;margin:10px 0 0;color:var(--tone);font-weight:600;background:white}
 #sheet .family .all-books[hidden]{display:none}
+.upper-dates {display:flex;align-items:center;gap:8px}
+#sheet .upper-dates input{min-width:0;flex:1;margin:0;font-size:15px}
+.upper-dates button{border-radius:12px;padding:12px 10px;color:var(--tone);background:white;font-size:14px}
