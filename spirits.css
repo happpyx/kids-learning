@@ -267,12 +267,11 @@
 .world-daily .study-link .study-brief{font-size:13px;font-weight:500;min-width:0;color:var(--tone);overflow-wrap:anywhere}
 .study-link strong,.study-go{white-space:nowrap}
 .book-paper{margin-top:12px}
-.book-tabs{padding:0;gap:0;margin:0 0 20px}
-.book-tabs .book-choice,.book-tabs button{position:relative;flex:1;display:flex;justify-content:center;align-items:center;gap:5px;min-height:54px;box-sizing:border-box;line-height:22px;font-size:15px;white-space:nowrap;font-weight:500;color:var(--sub);padding:0 0 12px}
+.book-tabs{padding:0;gap:0;margin:0 0 12px}
+.book-tabs .book-choice,.book-tabs button{position:relative;flex:1;display:flex;justify-content:center;align-items:center;gap:5px;min-height:46px;box-sizing:border-box;line-height:22px;font-size:15px;white-space:nowrap;font-weight:500;color:var(--sub);padding:0}
 .book-tabs .selected,.book-tabs button[aria-pressed="true"]{color:var(--tone);font-weight:750}
-/* A paw beneath the selected label keeps the text baseline fixed, even with four filters. */
-.paw-trail{position:absolute;bottom:1px;left:50%;margin-left:-27px;width:54px;height:18px;pointer-events:none;animation:paw-land .32s ease-out}
-.paw-print{display:block;position:absolute;left:21px;bottom:1px;width:12px;height:9px;background:currentColor;border-radius:60% 60% 45% 45% / 80% 80% 40% 40%;transform:rotate(-12deg)}
+.paw-trail{position:relative;order:-1;flex:0 0 20px;height:18px;pointer-events:none;animation:paw-land .32s ease-out}
+.paw-print{display:block;position:absolute;left:4px;bottom:1px;width:12px;height:9px;background:currentColor;border-radius:60% 60% 45% 45% / 80% 80% 40% 40%;transform:rotate(-12deg)}
 .paw-print::before,.paw-print::after{content:"";position:absolute;width:4px;height:5px;background:currentColor;border-radius:50%}
 .paw-print::before{top:-6px;left:1px;box-shadow:6px 0 currentColor}
 .paw-print::after{left:-4px;top:-2px;box-shadow:16px 0 currentColor}
