@@ -268,8 +268,30 @@ function calendar(q) {
 }
 function landscape(q) {
   return `<section class="atlas"><div class="quest-head"><b>${Daily.week(day).last ? "本周" : "当周"}奇遇</b><span>${q.steps} 步 · ${q.tip}</span></div>
- <div class="valley"><img class="quest-land" src="art/quest/land.svg" alt=""><div class="trail"><div class="miles" style="width:${q.progress}%"></div></div>
- ${q.nodes.map((n, i) => `<button data-do="node" data-id="${i}" class="stop ${i === q.index ? "here" : ""} ${n.open ? "lit" : "foggy"}" aria-label="${n.name} ${n.open ? "已点亮" : "未解锁"}"><img class="place" alt="" src="art/quest/${i}.svg"><span>${n.name}</span></button>`).join("")}</div><div class="tale" aria-live="polite"></div></section>`;
+ <div class="valley"><img class="quest-land" src="art/quest/shanhai.jpg" alt=""><canvas class="traveller" aria-hidden="true"></canvas>
+ ${q.nodes.map((n, i) => `<button data-do="node" data-id="${i}" class="stop ${i === q.index ? "here" : ""} ${n.open ? "lit" : "foggy"}" aria-label="${n.name} ${n.open ? "已点亮，查看故事" : "未解锁"}"><span class="stop-name">${n.name}</span></button>`).join("")}</div><div class="tale" aria-live="polite"></div></section>`;
+}
+let traveller;
+function drawTrail(buddy) {
+  traveller?.stop();
+  if (!quest) return;
+  const map = root.querySelector(".atlas");
+  const q = quest,
+    child = profile;
+  traveller = Trail.mount(map.querySelector("canvas"), buddy, q, child, {
+    image: () => new Image(),
+    path: "art/",
+    request: (f) => requestAnimationFrame(f),
+    cancel: (n) => cancelAnimationFrame(n),
+    reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
+    arrive(i) {
+      if (!map.isConnected) return;
+      const button = map.querySelectorAll(".stop")[i];
+      button.classList.add("discovered");
+      map.querySelector(".tale").textContent =
+        "已抵达" + q.nodes[i].name + "，点亮地名，听听这里的故事吧！";
+    },
+  });
 }
 function speak(stage, q) {
   const message = rewardMessage || q.speech;
@@ -297,7 +319,7 @@ function showBook(m) {
             .map((t) => {
               const revise = t.revise >= 0;
               return `<button class="square-entry is-${t.state} kind-${t.kind} ${revise ? "needs-edit" : ""}" data-do="${revise ? "revise" : t.id === "dictation" ? "dictation" : "new"}" data-id="${escapeHTML(String(revise ? t.revise : t.id))}" aria-label="${escapeHTML(t.name + " " + t.mark + " " + t.detail)}">
- <span class="square-icon">${icon(t.id)}<span class="status-dot" aria-hidden="true" title="${escapeHTML(t.mark)}"></span></span>
+ <span class="square-icon">${icon(t.id)}${t.state !== "todo" || revise ? `<span class="status-dot" aria-hidden="true" title="${escapeHTML(t.mark)}"></span>` : ""}</span>
  <span class="square-copy">${escapeHTML(t.title)}</span>
  </button>`;
             })
@@ -394,6 +416,7 @@ async function home() {
       canvas = habitat.querySelector(".effects"),
       surface = habitat.querySelector(".model");
     habitat.buddy = m.buddy;
+    drawTrail(m.buddy);
     if (quest) speak(habitat, quest);
     else lastSpeech = "";
     // Keep the active painting on screen while a care transaction commits.
@@ -688,6 +711,8 @@ document.addEventListener("click", async (e) => {
     case "node": {
       const n = quest.nodes[Number(id)],
         t = root.querySelector(".tale");
+      traveller?.tap(Number(id));
+      el.classList.remove("discovered");
       t.textContent = t.dataset.active === id ? "" : n.name + " · " + n.story;
       t.dataset.active = t.textContent ? id : "";
       if (t.textContent)
