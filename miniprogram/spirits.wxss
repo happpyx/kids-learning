@@ -278,7 +278,7 @@
 .paw-print::after{left:-4px;top:-2px;box-shadow:16px 0 currentColor}
 @keyframes paw-land{0%{opacity:0;transform:translateY(-5px) scale(.6)}65%{opacity:1;transform:scale(1.14)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.paw-trail{animation:none}}
-.task-volume{padding-bottom:12px}
+.task-volume{background:#fff;border-radius:20px;padding:20px 16px 24px}
 .task-note{font-size:12px;line-height:18px}
 .task-squares .is-pending .task-note{background:#fff3d6;color:#834810}
 .task-squares .is-done .task-note{background:#e7f7f1;color:#10694f}
