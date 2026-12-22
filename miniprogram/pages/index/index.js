@@ -1,3 +1,4 @@
+const Living = require("../../utils/living");
 const F = require("../../utils/family");
 const Companion = require("../../utils/companion");
 const Daily = require("../../utils/daily");
@@ -48,10 +49,51 @@ Page({
     }, 10000);
   },
   onHide() {
+    this.stopScene();
     clearInterval(this.timer);
   },
   onUnload() {
+    this.stopScene();
     clearInterval(this.timer);
+  },
+  stopScene() {
+    clearTimeout(this.bubble);
+    this.renderTicket = (this.renderTicket || 0) + 1;
+    this.player?.stop();
+    this.player = null;
+  },
+  mountScene() {
+    this.stopScene();
+    if (this.data.task || !wx.createSelectorQuery) return;
+    const ticket = this.renderTicket;
+    wx.nextTick(() =>
+      wx
+        .createSelectorQuery()
+        .in(this)
+        .select("#living")
+        .fields({ node: true })
+        .exec((res) => {
+          const canvas = res?.[0]?.node;
+          if (!canvas || ticket !== this.renderTicket) return;
+          canvas.width = 900;
+          canvas.height = 450;
+          this.player = Living.mount(canvas, {
+            gone: () => false,
+            hidden: () => false,
+            reduced: () => false,
+            request: (fn) => canvas.requestAnimationFrame(fn),
+            cancel: (n) => canvas.cancelAnimationFrame(n),
+          });
+          this.player.update(this.data.buddy, this.data.reaction.action);
+        }),
+    );
+  },
+  replay(e) {
+    const target = Number(e.currentTarget.dataset.stage);
+    if (target > 1 && this.data.buddy.forms[target - 1]?.unlocked) {
+      this.setData({ showForms: false });
+      this.react("evolve", target);
+    }
   },
   refresh() {
     const { profile, day, task } = this.data;
@@ -82,6 +124,7 @@ Page({
           .length,
         maxDay: today,
       });
+      this.mountScene();
     } catch {
       warn("本机记录读取失败");
     }
@@ -133,6 +176,7 @@ Page({
       };
     const extra = F.kind(id) === "extra";
     this.previous = previous;
+    this.stopScene();
     this.setData({
       task: { ...task, extra },
       body: previous?.body || "",
@@ -188,7 +232,13 @@ Page({
       return;
     this.react(e.currentTarget.dataset.id);
   },
-  react(action) {
+  react(action, target) {
+    this.player?.update(this.data.buddy, action, target);
+    clearTimeout(this.bubble);
+    this.bubble = setTimeout(
+      () => this.setData({ "reaction.text": "摸摸我", "reaction.action": "" }),
+      action === "evolve" ? 4100 : 2300,
+    );
     this.setData({
       reaction: Companion.response(this.data.buddy, action, this.data.reaction),
     });

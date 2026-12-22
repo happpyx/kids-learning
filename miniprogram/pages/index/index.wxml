@@ -11,18 +11,9 @@
   </view>
   <view class="habitat">
     <view class="greet" data-scene="1" bindtap="greet" data-id="pat" aria-label="摸摸{{buddy.name}}">
-      <image class="vista" mode="aspectFill" src="/art/{{buddy.form.stage>1||buddy.id!=='evening'?buddy.form.image:tab==='daily'?'morning':tab==='study'?'library':pet.fed?'supper':'evening'}}.jpg" aria-label="{{buddy.name}} · {{buddy.form.name}}"/>
-      <view class="actor" wx:for="{{[reaction]}}" wx:key="beat">
-        <view class="whisper {{reaction.action?'talking':''}}">{{reaction.text}}</view>
-        <block wx:if="{{reaction.special}}"><view wx:for="{{buddy.form.stage+2}}" wx:key="*this" class="mote m{{index}} beat{{reaction.beat}}">{{buddy.mark}}</view></block>
-        <view class="sprite {{buddy.id}} beat{{reaction.beat}} phase{{buddy.form.stage}} {{reaction.special?'perform':''}}">
-          <view class="crest">{{buddy.form.stage===3?'♛':buddy.form.stage===2?'✦':''}}</view>
-          <view class="ear left"></view><view class="ear right"></view>
-          <view class="face"><view class="eyes"></view><view class="nose"></view></view>
-          <view class="paw left"></view><view class="paw right"></view>
-        </view>
-        <view wx:if="{{reaction.action}}" class="spark beat{{reaction.beat}}">{{reaction.action==='feed'?'🍎':reaction.action==='play'?'⚽':reaction.action==='pat'?'♥':buddy.symbol}}</view>
-      </view>
+      <image class="vista" mode="aspectFill" src="/art/realm-{{buddy.id}}.jpg" aria-label="{{buddy.name}} · {{buddy.form.name}}"/>
+      <canvas id="living" type="2d" class="living"></canvas>
+      <view class="whisper {{reaction.action?'talking':''}}">{{reaction.action==='evolve'?'进化时刻':reaction.text}}</view>
     </view>
     <view wx:if="{{reaction.stars>=0 && reaction.stars<3}}" class="star spot{{reaction.stars}}" bindtap="greet" data-id="star">★</view>
   </view>
@@ -33,7 +24,7 @@
     <view class="muted">{{buddy.goal}}</view>
     <view class="evo-book" wx:if="{{showForms}}">
       <view wx:for="{{buddy.forms}}" wx:key="level" class="evo-card {{item.stage===buddy.form.stage?'now':''}}">
-       <image mode="aspectFill" class="evo-art" src="/art/{{item.image}}.jpg"/><view>Lv.{{item.level}} · {{item.name}}<view class="muted">{{item.stage===buddy.form.stage?'当前形态':item.unlocked?'已解锁':'未解锁'}} · {{item.move}}</view></view>
+       <image mode="aspectFill" class="evo-art" src="/art/{{item.image}}.jpg"/><view>Lv.{{item.level}} · {{item.name}}<view class="muted">{{item.stage===buddy.form.stage?'当前形态':item.unlocked?'已解锁':'未解锁'}} · {{item.move}}</view><view class="replay" wx:if="{{item.unlocked && item.stage>1}}" data-stage="{{item.stage}}" bindtap="replay">▷ 回放进化</view></view>
       </view>
     </view>
     <view class="friends"><view class="touch" bindtap="greet" data-id="signature">{{buddy.form.move}}</view><view class="touch" bindtap="greet" data-id="pat">摸摸头</view><view class="touch" bindtap="greet" data-id="start">✦ 摘星星</view></view>
