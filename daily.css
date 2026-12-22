@@ -1228,3 +1228,7 @@ body:has(.assignment),#sheet:has(.assignment){background:linear-gradient(var(--m
 #sheet .assignment .primary{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:1}
 #sheet .assignment .primary:disabled{background:#e3e0df;color:#716967;opacity:1}
 #sheet .assignment .work-actions .album{font-weight:600;color:var(--tone)}
+#sheet .week-log button,.english + .week-log button{cursor:pointer;border:none}
+.week-log .feedback-form input{font-size:16px}
+#sheet .math-check textarea{min-height:108px}
+.assignment:has(+ .week-log) .primary{position:static}

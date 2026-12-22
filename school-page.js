@@ -1,10 +1,21 @@
-function schoolPage(previous) {
+const importsInProgress = new Map();
+async function schoolPage(previous) {
   const child = profile,
     date = previous?.day || day;
   const work = Daily.schoolwork(child, date, records, previous);
   const review =
     !!previous || Family.plan(child, date).review.includes("homework");
-  let selected = work.subjects.find((s) => s.name === work.subject),
+  const key = Daily.draftKey(child, date, previous);
+  await importsInProgress.get(key);
+  const database = await db;
+  const saved = await new Promise((ok, fail) => {
+    const req = database.transaction("drafts").objectStore("drafts").get(key);
+    req.onsuccess = () => ok(req.result);
+    req.onerror = () => fail(req.error);
+  });
+  if (child !== profile) return;
+  const initial = Daily.restoreWork(work, saved);
+  let selected = work.subjects.find((s) => s.name === initial),
     stream,
     pending = false,
     cameraTarget,
@@ -14,6 +25,7 @@ function schoolPage(previous) {
     "学校作业",
     `<form class="assignment check-form">
  ${previous ? `<p class="work-hint">修改建议 · ${escapeHTML(previous.note || "请重新上传")}</p>` : ""}
+ <div class="draft-status" role="status">该设备自动保存草稿</div>
  <section class="work-block">
  <div class="work-heading"><b>选择科目</b><span>已提交 ${work.count} 页</span></div>
  <p class="work-hint">${work.required ? "必交科目 · " + escapeHTML(work.required) : "先选科目，再拍照或从相册多选"}</p>
@@ -42,6 +54,26 @@ function schoolPage(previous) {
     camera = q(".camera-tools"),
     video = q("video"),
     fallback = q(".fallback");
+  const signal = q(".draft-status");
+  if (saved) signal.textContent = "已恢复本机草稿";
+  let saveTicket = 0;
+  function persist() {
+    const ticket = ++saveTicket;
+    signal.textContent = "正在保存草稿…";
+    try {
+      const tx = database.transaction("drafts", "readwrite");
+      tx.objectStore("drafts").put(Daily.draftData(work, selected.name), key);
+      tx.oncomplete = () => {
+        if (ticket === saveTicket) signal.textContent = "草稿已自动保存到本机";
+      };
+      tx.onabort = () => {
+        if (ticket === saveTicket)
+          signal.textContent = "草稿未保存，请检查本机空间";
+      };
+    } catch {
+      signal.textContent = "草稿未保存，请检查本机空间";
+    }
+  }
   const buttons = [...form.querySelectorAll("[data-subject]")];
   function update() {
     const active = work.subjects.filter((s) => s.photos.length);
@@ -63,7 +95,7 @@ function schoolPage(previous) {
       active
         .map(
           (s) =>
-            `<div class="work-group" data-group="${s.name}"><div class="group-title">${s.name} · ${s.photos.length} 页${s.suffix ? "　" + escapeHTML(s.suffix) : ""}</div><div class="work-pages">${s.photos.map((_, i) => `<div class="paper" data-page="${i}"><button type="button" class="paper-preview" aria-expanded="false"><img alt="${s.name}第 ${i + 1} 页，点击放大"><span>${i + 1}</span></button><div class="paper-actions"><button type="button" data-action="retake">重拍</button><button type="button" data-action="remove">删除</button></div></div>`).join("")}</div></div>`,
+            `<div class="work-group" data-group="${s.name}"><div class="group-title">${s.name} · ${s.photos.length} 页${s.suffix ? "　" + escapeHTML(s.suffix) : ""}</div><div class="work-pages">${s.photos.map((_, i) => `<div class="paper" data-page="${i}"><button type="button" class="paper-preview" aria-expanded="false"><img alt="${s.name}第 ${i + 1} 页，点击放大"><span>${i + 1}</span></button><div class="paper-actions"><button type="button" data-action="retake">重拍</button><button type="button" data-action="remove">删除</button></div>${s.name === "数学" ? '<button type="button" class="check-paper" data-action="math">检查算式</button>' : ""}</div>`).join("")}</div><div class="math-host"></div></div>`,
         )
         .join("") ||
       '<div class="empty-work">还没有照片，添加后可在这里检查每一页</div>';
@@ -100,15 +132,21 @@ function schoolPage(previous) {
   function put(target, photo) {
     if (target.index == null) target.group.photos.push(photo);
     else target.group.photos[target.index] = photo;
+    persist();
   }
-  async function importFiles(input, target) {
+  function importFiles(input, target) {
+    if (pending) return;
+    const job = processFiles(input, target);
+    importsInProgress.set(key, job);
+    job.finally(() => importsInProgress.delete(key));
+  }
+  async function processFiles(input, target) {
     const files = Array.from(input.files);
     input.value = "";
     if (!files.length || pending) return;
     lock(true);
     let failed = 0;
     for (const [i, file] of files.entries()) {
-      if (!form.isConnected) return;
       error.textContent = "正在处理 " + (i + 1) + " / " + files.length + " 页…";
       try {
         put(target, await compress(file));
@@ -182,7 +220,10 @@ function schoolPage(previous) {
       q(".shutter").textContent = "再拍一页 · 已拍 " + selected.photos.length;
     update();
   };
-  title.oninput = () => (selected.suffix = title.value);
+  title.oninput = () => {
+    selected.suffix = title.value;
+    persist();
+  };
   title.onchange = () => {
     const label = gallery.querySelector(
       '[data-group="' + selected.name + '"] .group-title',
@@ -200,6 +241,7 @@ function schoolPage(previous) {
       (button.onclick = () => {
         stop();
         selected = work.subjects[i];
+        persist();
         update();
       }),
   );
@@ -211,9 +253,16 @@ function schoolPage(previous) {
         (s) => s.name === tile.closest(".work-group").dataset.group,
       ),
       index = Number(tile.dataset.page);
+    if (button.dataset.action === "math") {
+      const host = tile.closest(".work-group").querySelector(".math-host");
+      mathPanel(host, group.photos[index], child, date);
+      host.scrollIntoView({ block: "nearest" });
+      return;
+    }
     if (button.dataset.action === "remove") {
       stop();
       group.photos.splice(index, 1);
+      persist();
       update();
     } else if (button.dataset.action === "retake") {
       selected = group;
@@ -232,7 +281,7 @@ function schoolPage(previous) {
     lock(true);
     try {
       const batch = Daily.schoolBatch(child, date, work, previous);
-      await storage({ batch, revision: previous?.id });
+      await storage({ batch, draft: key, revision: previous?.id });
       if (form.isConnected) sheet.close();
       await home();
     } catch (err) {
@@ -243,4 +292,5 @@ function schoolPage(previous) {
     }
   };
   update();
+  mountWeek(sheet, "homework", date);
 }

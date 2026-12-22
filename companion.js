@@ -269,7 +269,7 @@ const Companion = (() => {
       next: day,
       lastReview: "",
     };
-    save("errors-v1-" + p, [item, ...rows.filter((r) => r !== old)]);
+    return save("errors-v1-" + p, [item, ...rows.filter((r) => r !== old)]);
   }
   function retry(p, q, index, day) {
     if (index !== q.answer) return miss(p, q, q.options[index], day);

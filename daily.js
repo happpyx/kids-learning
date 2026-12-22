@@ -30,7 +30,7 @@ const Daily = (() => {
       id: "sport",
       name: "运动锻炼",
       hint: "记录运动时长",
-      options: ["跳绳", "跑步", "骑车", "球类"],
+      options: ["跳绳", "跑步", "骑车", "球类", "摸高"],
     },
     {
       id: "dictation",
@@ -61,6 +61,61 @@ const Daily = (() => {
     const d = new Date(day + "T12:00:00");
     d.setDate(d.getDate() + n);
     return date(d);
+  }
+  function week(anchor, offset = 0) {
+    const start = shift(
+      anchor,
+      offset * 7 - ((new Date(anchor + "T12:00:00").getDay() + 6) % 7),
+    );
+    const end = shift(start, 6);
+    return {
+      start,
+      end,
+      caption: start + " 至 " + end.slice(5),
+      last: end >= date(),
+    };
+  }
+  function weekRows(rows, child, type, range) {
+    return rows
+      .filter(
+        (r) =>
+          r.profile === child &&
+          r.type === type &&
+          r.day >= range.start &&
+          r.day <= range.end,
+      )
+      .sort((a, b) => (b.day + b.time).localeCompare(a.day + a.time))
+      .map((r) => ({
+        ...r,
+        label: F.label(r),
+        writing: ["diary", "quote"].includes(r.type),
+        math: r.type === "homework" && r.title.startsWith("数学"),
+      }));
+  }
+  function draftKey(child, day, previous) {
+    return "school-v1:" + child + ":" + day + ":" + (previous?.id || "new");
+  }
+  function restoreWork(work, draft) {
+    if (!draft) return work.subject;
+    for (const s of work.subjects) {
+      const stored = draft.groups[s.name];
+      if (stored) {
+        s.photos = stored.photos.slice();
+        s.suffix = stored.suffix;
+      }
+    }
+    return draft.selected || work.subject;
+  }
+  function draftData(work, selected) {
+    return {
+      selected,
+      groups: Object.fromEntries(
+        work.subjects.map((s) => [
+          s.name,
+          { photos: s.photos.slice(), suffix: s.suffix },
+        ]),
+      ),
+    };
   }
   const menus = [
     { id: "daily", name: "每日打卡" },
@@ -647,6 +702,11 @@ const Daily = (() => {
     tasks,
     date,
     shift,
+    week,
+    weekRows,
+    draftKey,
+    restoreWork,
+    draftData,
     summary,
     taskBook,
     record,

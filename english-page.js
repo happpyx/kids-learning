@@ -108,6 +108,7 @@ function drawEnglish(s) {
       );
   }
   root.innerHTML = `<section class="english">${body}<p class="sounderror" role="alert">${s.error}</p></section>`;
+  if (read || summary) mountWeek(root, "dictation", day);
   const form = root.querySelector("#spellform"),
     select = root.querySelector("#audio-topic");
   if (form) {

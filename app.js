@@ -18,14 +18,16 @@ const escapeHTML = (s) =>
     .replaceAll('"', "&quot;");
 // Use index keys for the ledger. Only fetch full photos for the open day.
 const db = new Promise((resolve, reject) => {
-  const request = indexedDB.open("kids-learning-diary", 3);
+  const request = indexedDB.open("kids-learning-diary", 4);
   request.onupgradeneeded = (e) => {
     const entries =
       e.oldVersion === 0
         ? request.result.createObjectStore("entries", { keyPath: "id" })
         : request.transaction.objectStore("entries");
     if (e.oldVersion === 0) entries.createIndex("byDay", ["profile", "day"]);
-    entries.createIndex("status", "status");
+    if (!entries.indexNames.contains("status"))
+      entries.createIndex("status", "status");
+    request.result.createObjectStore("drafts");
     if (e.oldVersion < 2)
       entries.createIndex("ledger", ["profile", "day", "type"]);
   };
@@ -44,7 +46,10 @@ async function storage(op) {
     selected = day,
     panel = tab;
   return new Promise((resolve, reject) => {
-    const tx = database.transaction("entries", op ? "readwrite" : "readonly");
+    const tx = database.transaction(
+      op?.draft ? ["entries", "drafts"] : "entries",
+      op ? "readwrite" : "readonly",
+    );
     const store = tx.objectStore("entries");
     const all = [];
     if (!op || op.care) {
@@ -133,6 +138,7 @@ async function storage(op) {
     } else if (op.batch) {
       const write = () => {
         try {
+          if (op.draft) tx.objectStore("drafts").delete(op.draft);
           for (const entry of op.batch) {
             if (entry.id === op.revision) store.put(entry);
             else store.add(entry);
@@ -169,6 +175,16 @@ async function storage(op) {
           return;
         }
         store.delete(r.id);
+      };
+    } else if (op.comment) {
+      const request = store.get(op.comment.id);
+      request.onsuccess = () => {
+        const r = request.result;
+        if (!r || r.profile !== child || !["diary", "quote"].includes(r.type)) {
+          tx.abort();
+          return;
+        }
+        store.put({ ...r, comment: op.comment.text });
       };
     } else if (op.replace) {
       const q = store.get(op.replace.id);
@@ -244,7 +260,7 @@ function showBook(m) {
       ? `<div class="task-squares">${b.entries
           .map((t) => {
             const revise = t.revise >= 0;
-            return `<button class="square-entry is-${t.state} kind-${t.kind} ${revise ? "needs-edit" : ""}" data-do="${revise ? "revise" : t.id === "dictation" ? "dictation" : "new"}" data-id="${escapeHTML(String(revise ? t.revise : t.id))}" ${m.today || revise ? "" : "disabled"} aria-label="${escapeHTML(t.name + " " + t.mark + " " + t.detail)}">
+            return `<button class="square-entry is-${t.state} kind-${t.kind} ${revise ? "needs-edit" : ""}" data-do="${revise ? "revise" : t.id === "dictation" ? "dictation" : "new"}" data-id="${escapeHTML(String(revise ? t.revise : t.id))}" aria-label="${escapeHTML(t.name + " " + t.mark + " " + t.detail)}">
  <span class="square-icon">${icon(t.id)}<span class="status-dot" aria-hidden="true" title="${escapeHTML(t.mark)}"></span></span>
  <span class="square-copy">${escapeHTML(t.title)}</span>
  </button>`;
@@ -308,8 +324,12 @@ function deck(m) {
     </section>
     ${!study ? `<div id="task-book" class="book-paper">${book}</div>` : ""}
   </div>
-  <h2>${study ? "学习" : "打卡"}记录 <small>${study ? records.length + " 条" : "已完成 " + m.count + " / " + m.total}</small><button data-do="date">查看历史 ›</button></h2>
-  <div class="list">${records.map((r, i) => `<article>${r.photo ? `<button data-do="photo" data-id="${i}"><img class="thumb" alt="查看作业" src="${r.photo}"></button>` : icon(r.type)}<div><b>${escapeHTML(r.title)}${r.minutes ? " · " + r.minutes + " 分钟" : ""}</b><small>${escapeHTML(r.taskName ? "家长任务" : task(r.type).name)} · ${r.time} ${r.score || ""} ${Family.label(r)} ${escapeHTML(r.note || "")}</small>${r.body || r.source ? `<details><summary>展开全文</summary><div class="written">${escapeHTML(r.body)}${r.source ? " — " + escapeHTML(r.source) : ""}</div></details>` : ""}</div>${r.status === "returned" ? `<button data-do="revise" data-id="${i}">修改</button>` : ""}<button data-do="delete" aria-label="${r.status === "pending" ? "撤回" : "删除"}${escapeHTML(r.title)}" data-id="${i}">${r.status === "pending" ? "撤回" : "删除"}</button></article>`).join("") || "<p>还没有记录</p>"}</div>`;
+${
+  study
+    ? `<h2>学习记录 <small>${records.length} 条</small><button data-do="date">查看历史 ›</button></h2>
+  <div class="list">${records.map((r, i) => `<article>${r.photo ? `<button data-do="photo" data-id="${i}"><img class="thumb" alt="查看作业" src="${r.photo}"></button>` : icon(r.type)}<div><b>${escapeHTML(r.title)}${r.minutes ? " · " + r.minutes + " 分钟" : ""}</b><small>${escapeHTML(r.taskName ? "家长任务" : task(r.type).name)} · ${r.time} ${r.score || ""} ${Family.label(r)} ${escapeHTML(r.note || "")}</small>${r.body || r.source ? `<details><summary>展开全文</summary><div class="written">${escapeHTML(r.body)}${r.source ? " — " + escapeHTML(r.source) : ""}</div></details>` : ""}</div>${r.status === "returned" ? `<button data-do="revise" data-id="${i}">修改</button>` : ""}<button data-do="delete" aria-label="${r.status === "pending" ? "撤回" : "删除"}${escapeHTML(r.title)}" data-id="${i}">${r.status === "pending" ? "撤回" : "删除"}</button></article>`).join("") || "<p>还没有记录</p>"}</div>`
+    : ""
+}`;
 }
 async function home() {
   practice = false;
@@ -497,9 +517,10 @@ function editor(type, finished, previous = null) {
  ${t.writing ? `<label>${type === "quote" ? "摘抄原文" : "日记正文"}<textarea name="body" maxlength="3000" placeholder="${type === "quote" ? "哪一句话打动了你？" : "今天发生了什么？当时你有什么感受？"}">${escapeHTML(previous?.body || "")}</textarea></label>${type === "quote" ? `<label>出处（选填）<input name="source" maxlength="100" placeholder="书名、作者或页码" value="${escapeHTML(previous?.source || "")}"></label>` : ""}<small>可输入文字或上传手写照片，同一设备上的使用者可查看。</small>` : ""}
  <div class="options">${t.options.map((s) => `<button type="button" data-do="option" aria-pressed="${preset === s}">${escapeHTML(s)}</button>`).join("")}</div>
  ${type === "sport" ? '<label>运动时长（分钟）<input type="number" name="minutes" min="1" max="1440" value="${previous?.minutes||""}" required placeholder="实际运动了几分钟？"></label>' : ""}
- ${t.writing || Family.kind(type) === "extra" ? `<div class="options pick-photo"><label>拍照<input class="photo-input" type="file" accept="image/*" capture="environment"></label><label>从相册选择<input class="photo-input" type="file" accept="image/*"></label></div><img ${previous?.photo ? `src="${previous.photo}"` : "hidden"} class="preview" alt="作业预览"><small>每条记录一张照片，请避开姓名和人脸。</small>` : ""}
+ ${type === "house" || t.writing || Family.kind(type) === "extra" ? `<div class="options pick-photo"><label>拍照<input class="photo-input" type="file" accept="image/*" capture="environment"></label><label>从相册选择<input class="photo-input" type="file" accept="image/*"></label></div><img ${previous?.photo ? `src="${previous.photo}"` : "hidden"} class="preview" alt="作业预览"><small>每条记录一张照片，请避开姓名和人脸。</small>` : ""}
  <p role="alert"></p><button class="primary">${review ? "提交家长审核" : "确认打卡"}</button></form>`,
   );
+  if (type !== "study") mountWeek(sheet, type, previous?.day || day);
   const form = sheet.querySelector("form"),
     error = form.querySelector('[role="alert"]'),
     submit = form.querySelector(".primary");
@@ -748,8 +769,8 @@ document.addEventListener("click", async (e) => {
       return editor(records[id].type, false, records[id]);
     case "new":
       if (day !== Daily.date()) {
-        day = Daily.date();
-        break;
+        openPage(escapeHTML(task(id).name), "");
+        return mountWeek(sheet, id, day);
       }
       return editor(id, false);
     case "close":
@@ -762,8 +783,8 @@ document.addEventListener("click", async (e) => {
     case "ear":
     case "dictation":
       if (day !== Daily.date()) {
-        day = Daily.date();
-        break;
+        openPage("打卡记录", "");
+        return mountWeek(sheet, action, day);
       }
       return openEnglish(action === "ear" ? "ear" : "read");
     case "model":
