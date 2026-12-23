@@ -691,7 +691,10 @@ const Daily = (() => {
     const pageCount = Math.max(1, Math.ceil(entries.length / slots));
     const page = Math.min(prev.page || 0, pageCount - 1);
     const earned = m.pet.ledger.reduce(
-      (sum, r) => (r.day === m.day ? sum + Math.max(0, Number(r.delta)) : sum),
+      (sum, r) =>
+        r.day === m.day
+          ? sum + (r.delta.startsWith("+") ? Number(r.delta) : 0)
+          : sum,
       0,
     );
     const gain =
@@ -776,7 +779,10 @@ const Daily = (() => {
     );
     const pet = wallet(all, profile);
     pet.todayEarned = pet.ledger.reduce(
-      (n, x) => (x.day === date() ? n + Math.max(0, Number(x.delta)) : n),
+      (n, x) =>
+        x.day === date()
+          ? n + (x.delta.startsWith("+") ? Number(x.delta) : 0)
+          : n,
       0,
     );
     return {

@@ -136,7 +136,7 @@ function parentPanel(child, rows) {
     <div class="pet-current"><img src="art/${current.id}.jpg" alt=""><b>${current.name}<small>${current.kind}</small></b>
     <button type="button" aria-expanded="false">更换灵宠</button></div>
     <small role="status">${esc(message)}</small>
-    <div hidden class="pet-options"><small>选一只新伙伴替换当前灵宠。等级、成长值和积分全部保留。</small>
+    <div hidden class="pet-options"><small>选择陪伴的灵宠，原伙伴仍在。等级、成长值和积分全部保留。</small>
     <div class="pet-grid">${Companion.pets
       .filter((b) => b.id !== current.id)
       .map(
@@ -144,7 +144,7 @@ function parentPanel(child, rows) {
           `<button type="button" data-pet="${b.id}"><img src="art/${b.id}.jpg" alt="">${b.name}<small>${b.kind}</small></button>`,
       )
       .join("")}</div></div>`
-        : "<small>还没有认领灵宠。请先在「灵宠与积分」选择一只。</small>");
+        : "<small>还没有领养灵宠。请先在「灵宠与积分」选择一只。</small>");
     if (!current) return;
     const trigger = manager.querySelector(".pet-current button"),
       options = manager.querySelector(".pet-options");
@@ -160,7 +160,7 @@ function parentPanel(child, rows) {
       const next = Companion.pets.find((b) => b.id === button.dataset.pet);
       if (
         !(await confirmPage(
-          `把${name}的灵宠从${current.name}换成${next.name}（${next.kind}）？只保留新伙伴，等级、成长值和积分不变。`,
+          `把${name}的灵宠从${current.name}换成${next.name}（${next.kind}）？原伙伴仍在，未领养的会加入，等级、成长值和积分不变。`,
         ))
       )
         return;

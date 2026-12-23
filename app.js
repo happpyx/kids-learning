@@ -345,19 +345,28 @@ function deck(m) {
 
   const scene = scenery(buddy);
   const book = tab === "daily" ? showBook(m) : "";
+  const team = Companion.pack(profile);
   if (tab === "pet")
     return `<div class="expanse">${scene}<section class="contents">
   <div class="headline"><h2>${buddy.name} <span>${buddy.kind}</span></h2><b>Lv.${p.level} · ${p.mood}</b></div>
   <div class="growth"><progress max="30" value="${p.xp}" aria-label="成长值"></progress><small>${p.xp} / 30</small></div>
-  <div class="evo-line"><b>${buddy.form.name}</b><button data-do="forms">进化图鉴 ›</button></div>
+  <div class="evo-line"><b>第${buddy.form.stage}阶 · ${buddy.form.name}</b><button data-do="pack">换伙伴 ›</button><button data-do="forms">进化图鉴 ›</button></div>
   <small class="evo-goal">${buddy.goal}</small>
   <div class="friends"><button class="touch" data-do="pat">摸摸头</button><button class="touch" data-do="start">✦ 摘星星</button></div>
-  ${Companion.bound(profile) ? `<p class="guide">已认领 · ${buddy.name} 是你的专属灵宠。家长可在家长中心更换。</p>` : `<button class="adoption" data-do="adopt" data-id="${buddy.id}">认领${buddy.name} · ${buddy.kind}</button><small>点下方画像预览主题。每人限选一只，认领后仅家长可更换。</small><div class="pet-pick">${Companion.pets.map((b) => `<button class="pet-item ${b.id === buddy.id ? "chosen" : ""}" aria-pressed="${b.id === buddy.id}" data-do="preview" data-id="${b.id}"><img class="portrait" alt="" src="art/${b.id}.jpg">${b.name}<small>${b.kind}</small></button>`).join("")}</div>`}
+  ${team.length ? "" : `<button class="adoption" data-do="adopt" data-id="${buddy.id}">领养${buddy.name} · ${buddy.kind}</button>`}
   <div class="nest">
     <p aria-live="polite">${notice || "喂过 " + p.feeds + " 次灵果，陪玩 " + p.plays + " 次"}</p>
     <div class="care">${p.care.map((a) => `<button class="primary" data-do="care" data-id="${a.id}" ${!Companion.bound(profile) || p.balance < a.cost ? "disabled" : ""}>${icon(a.id === "feed" ? "apple" : "orb")}<b>${a.name}</b><small>${a.cost} 积分</small></button>`).join("")}</div>
     <small>每花 1 积分增加 1 点成长值，满 30 点升级。</small>
   </div>
+  <div class="pack-title"><b>我的灵宠</b><span>${team.length} / ${Companion.pets.length}</span></div>
+  <small>${team.length ? "点已领养的伙伴切换陪伴，大家共享等级和积分。" : "点画像预览主题，可以领养多只伙伴。"}</small>
+  <div class="pet-pick">${Companion.roster(profile)
+    .map(
+      (b) =>
+        `<button class="pet-item ${b.id === buddy.id ? "chosen" : ""}" aria-pressed="${b.id === buddy.id}" data-do="${!team.length ? "preview" : b.owned ? "partner" : "adopt"}" data-id="${b.id}"><img class="portrait" alt="" src="art/${b.id}.jpg">${b.name}<small class="${b.active ? "with-me" : ""}">${!team.length ? b.kind : b.active ? "陪伴中" : b.owned ? "换陪伴" : "＋ 领养"}</small></button>`,
+    )
+    .join("")}</div>
   </section></div>
   <h2>积分明细 <small>今日 +${p.todayEarned} 分</small></h2>
   <div class="list ledger">
@@ -795,12 +804,44 @@ document.addEventListener("click", async (e) => {
       }
       return;
     }
+    case "pack":
+      root.querySelector(".pack-title")?.scrollIntoView({block:"center"})
+      return
     case "forms": {
       const b = root.querySelector(".habitat").buddy;
       openPage(
         b.name + "的进化图鉴",
-        `<section class="evo-book">${b.forms.map((f) => `<article class="evo-card ${b.form === f ? "now" : ""}"><img src="art/${f.image}.jpg" alt="${f.name}"><div><b>Lv.${f.level} · ${f.name}</b><small>${b.form === f ? "当前形态" : f.unlocked ? "已解锁" : "未解锁"} · ${f.move}</small>${f.unlocked && f.stage > 1 ? `<button class="replay" data-do="replay" data-id="${f.stage}">▷ 回放进化</button>` : ""}</div></article>`).join("")}<p>${b.goal}</p></section>`,
+        `<section class="evo-book"><b>已解锁 ${b.form.stage} / 6 阶</b><p>${b.goal}</p>${b.forms.map((f) => `<article class="evo-card ${b.form === f ? "now" : ""}"><div class="stage-art"><img src="art/${f.image}.jpg" alt="${f.name}"><canvas width="400" height="200"></canvas><span>${f.title}</span></div><div><b>Lv.${f.level} · ${f.name}</b><small>${b.form === f ? "当前形态" : f.unlocked ? "已解锁" : "未解锁"} · ${f.move}</small>${f.unlocked && f.stage > 1 ? `<button class="replay" data-do="replay" data-id="${f.stage}">▷ 回放进化</button>` : ""}</div></article>`).join("")}</section>`,
       );
+      sheet.querySelectorAll(".stage-art canvas").forEach((canvas, i) => {
+        const f = b.forms[i],
+          img = canvas.previousElementSibling;
+        const render = () => {
+          const c = canvas.getContext("2d"),
+            frames = [];
+          frames[i] = img;
+          Living.frame(
+            c,
+            400,
+            200,
+            b.id,
+            f.stage,
+            0,
+            "",
+            9,
+            f.stage,
+            f.name,
+            b.stars,
+          );
+          c.save();
+          c.globalCompositeOperation = "destination-over";
+          Portrait.fallback(c, 400, 200, frames, b.id, f.stage, 0, "", 9, null);
+          c.restore();
+          img.style.opacity = 0;
+        };
+        if (img.naturalWidth) render();
+        else img.onload = render;
+      });
       sheet.scrollTop = 0;
       return;
     }
@@ -816,20 +857,34 @@ document.addEventListener("click", async (e) => {
       await home();
       window.scrollTo(0, 0);
       return;
-    case "adopt":
-      if (Companion.bound(profile)) break;
+    case "partner":
+    case "adopt": {
+      const owner = profile,
+        active = Companion.bound(owner)?.id,
+        b = Companion.pets.find((x) => x.id === id);
+      if (!b || id === active) return;
       if (
+        action === "adopt" &&
         !(await confirmPage(
-          Daily.label(profile) +
-            " · 确认认领" +
-            Companion.pets.find((t) => t.id === id).name +
-            "？每个孩子只能选一只，认领后仅家长可更换。",
+          Daily.label(owner) +
+            " · 领养" +
+            b.name +
+            "（" +
+            b.kind +
+            "）并让它陪伴你？已有伙伴都会留下，等级和积分不变。",
         ))
       )
         return;
-      Companion.choose(profile, id);
-      notice = "";
-      break;
+      if (
+        owner !== profile ||
+        !Companion.accompany(owner, active, id, action === "adopt")
+      )
+        return;
+      notice = b.name + "来陪你啦！";
+      await home();
+      window.scrollTo(0, 0);
+      return;
+    }
     case "studyLog":
       openPage(
         "学习记录",
