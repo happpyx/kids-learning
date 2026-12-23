@@ -49,11 +49,11 @@
   <block wx:if="{{current}}">
    <view class="pet-current"><image mode="aspectFill" src="/art/{{current.id}}.jpg"/><view>{{current.name}}<view class="hint">{{current.kind}}</view></view><button size="mini" bindtap="togglePets">{{showPets?'收起':'更换灵宠'}}</button></view>
    <block wx:if="{{showPets}}">
-    <view class="hint">选一只新伙伴替换当前灵宠。等级、成长值和积分全部保留。</view>
+    <view class="hint">选择陪伴的灵宠，原伙伴仍在。等级、成长值和积分全部保留。</view>
     <view class="pet-grid"><view wx:for="{{alternatives}}" wx:key="id" data-id="{{item.id}}" bindtap="swapPet"><image mode="aspectFill" src="/art/{{item.id}}.jpg"/>{{item.name}}<view class="hint">{{item.kind}}</view></view></view>
    </block>
   </block>
-  <view wx:else class="hint">还没有认领灵宠。请先在「灵宠与积分」选择一只。</view>
+  <view wx:else class="hint">还没有领养灵宠。请先在「灵宠与积分」选择一只。</view>
  </view>
  <form class="box plan" bindsubmit="save">
  <view>{{grade}} · 今日起生效</view>

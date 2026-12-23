@@ -48,10 +48,10 @@ test("跨周、查看历史和切换档案不会串用抵达动画，刷新不�
   );
   delete global.wx;
 });
-test("八只灵宠三种形态均使用原画，地图退出后停止绘制", () => {
+test("八只灵宠六阶形态均使用原画，地图退出后停止绘制", () => {
   const ctx = new Proxy({}, { get: (o, k) => o[k] || (() => {}) });
   for (const b of C.pets)
-    for (const level of [1, 3, 6]) {
+    for (const level of [1,2,3,4,5,6]) {
       const buddy = C.evolve(b, { level, xp: 0 }),
         img = {};
       let draws = 0;

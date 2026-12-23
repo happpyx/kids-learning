@@ -134,25 +134,66 @@ const Companion = (() => {
     return bound(p) || pets.find((b) => b.id === previews.get(p)) || pet(p);
   }
   const paths = {
-    evening: ["桃花幼狐 三尾灵狐 九尾天狐", "摇尾撒花 旋舞飞花 九尾花雨", "✿"],
-    dragon: ["溪水幼龙 金角蛟龙 破云苍龙", "潜水探头 腾浪入云 御雷巡天", "ϟ"],
-    deer: ["星斑鹿 花枝灵鹿 星河神鹿", "轻轻点头 鹿角开花 踏星许愿", "✧"],
-    phoenix: ["丹穴雏凤 朝霞火凤 烈日神凰", "扑翅 起舞迎霞 浴火展翼", "🔥"],
-    tiger: ["竹林虎崽 翠玉白虎 飞翼神虎", "伸爪试探 飞扑竹叶 振翼出击", "🐾"],
-    rabbit: ["软耳玉兔 捣药灵兔 月华仙兔", "蹦蹦跳 玉杵捣药 跃月飞天", "☾"],
-    turtle: ["浅海幼龟 珊瑚灵龟 负山神龟", "吐泡泡 潜游珊瑚 驮山逐浪", "○"],
-    lion: ["赤枫幼狮 绣球瑞狮 金甲神狮", "摇鬃毛 翻滚戏球 醒狮贺岁", "❂"],
+    evening: [
+      "桃花幼狐 花铃小狐 三尾灵狐 流霞灵狐 星梦天狐 九尾天狐",
+      "摇尾撒花 花铃轻跃 旋舞飞花 桃雨穿云 引星追月 九尾花雨",
+      "✿",
+    ],
+    dragon: [
+      "溪水幼龙 碧珠小龙 金角蛟龙 乘风蛟龙 云海苍龙 破云苍龙",
+      "潜水探头 戏珠跃涧 腾浪入云 穿雾行风 翻云唤雨 御雷巡天",
+      "ϟ",
+    ],
+    deer: [
+      "星斑鹿 芽角鹿 花枝灵鹿 月桂灵鹿 逐光神鹿 星河神鹿",
+      "轻轻点头 踏露寻芽 鹿角开花 桂影摇风 衔光越溪 踏星许愿",
+      "✧",
+    ],
+    phoenix: [
+      "丹穴雏凤 晨曦幼凤 朝霞火凤 流焰火凤 金翎神凰 烈日神凰",
+      "扑翅 抖羽迎晨 起舞迎霞 飞焰掠空 金翎舒展 浴火展翼",
+      "🔥",
+    ],
+    tiger: [
+      "竹林虎崽 青芽小虎 翠玉白虎 飞泉白虎 云纹神虎 飞翼神虎",
+      "伸爪试探 扑萤探草 飞扑竹叶 跨涧听泉 纵跃云间 振翼出击",
+      "🐾",
+    ],
+    rabbit: [
+      "软耳玉兔 露珠小兔 捣药灵兔 桂香灵兔 银辉仙兔 月华仙兔",
+      "蹦蹦跳 追露摇耳 玉杵捣药 踏桂寻香 携月穿星 跃月飞天",
+      "☾",
+    ],
+    turtle: [
+      "浅海幼龟 贝壳小龟 珊瑚灵龟 碧浪灵龟 玄海神龟 负山神龟",
+      "吐泡泡 逐贝戏水 潜游珊瑚 拨浪探海 浮岛巡游 驮山逐浪",
+      "○",
+    ],
+    lion: [
+      "赤枫幼狮 红缨小狮 绣球瑞狮 流金瑞狮 耀阳神狮 金甲神狮",
+      "摇鬃毛 踏枫追影 翻滚戏球 腾跃采青 昂首迎阳 醒狮贺岁",
+      "❂",
+    ],
   };
   function evolve(b, wallet) {
     const [names, moves, mark] = paths[b.id];
-    const forms = [1, 3, 6].map((level, i) => ({
-      level,
-      stage: i + 1,
-      name: names.split(" ")[i],
-      move: moves.split(" ")[i],
-      image: b.id + (i ? "-" + (i + 1) : ""),
-      unlocked: wallet.level >= level,
-    }));
+    const stars = Math.max(0, wallet.level - 6);
+    const forms = ["初遇", "灵印", "化形", "流光", "觉醒", "神冠"].map(
+      (title, i) => {
+        const level = i + 1,
+          rig = 1 + Math.floor(i / 2);
+        return {
+          level,
+          stage: level,
+          title,
+          rig,
+          name: names.split(" ")[i],
+          move: moves.split(" ")[i],
+          image: b.id + (rig === 1 ? "" : "-" + rig),
+          unlocked: wallet.level >= level,
+        };
+      },
+    );
     const form = forms.filter((f) => f.unlocked).pop(),
       next = forms[form.stage];
     const remaining = next ? (next.level - wallet.level) * 30 - wallet.xp : 0;
@@ -162,9 +203,14 @@ const Companion = (() => {
       form,
       mark,
       remaining,
+      stars,
       goal: next
         ? "再获 " + remaining + " 点成长值，进化为" + next.name
-        : "已解锁全部形态，仍可继续升级",
+        : "六阶圆满 · 已集 " +
+          stars +
+          " 颗星辉，再获 " +
+          (30 - wallet.xp) +
+          " 点亮下一颗",
     };
   }
   function response(b, action, previous = {}) {
@@ -235,25 +281,46 @@ const Companion = (() => {
       return false;
     }
   }
-  const bound = (p) => pets.find((t) => t.id === read("adopted-v1-" + p, ""));
+  // A one-id legacy save is already a valid pack. First id is the companion.
+  function pack(p) {
+    const raw = read("adopted-v1-" + p, "");
+    return typeof raw === "string"
+      ? [...new Set(raw.split(","))]
+          .map((id) => pets.find((b) => b.id === id))
+          .filter(Boolean)
+      : [];
+  }
+  function roster(p) {
+    const ids = pack(p).map((b) => b.id);
+    return pets.map((b) => ({
+      ...b,
+      owned: ids.includes(b.id),
+      active: ids[0] === b.id,
+    }));
+  }
+  const bound = (p) => pack(p)[0];
   const pet = (p) =>
     bound(p) || pets.find((t) => t.id === read("pet-" + p, "")) || pets[0];
-  const choose = (p, id) =>
-    !bound(p) && pets.some((t) => t.id === id) && save("adopted-v1-" + p, id);
-  // Parent screens already require the family PIN. Replace only the binding,
-  // rejecting confirmations made against a different or outdated selection.
-  function replacePet(p, expected, id) {
-    const current = bound(p);
+  function accompany(p, expected, id, adopt) {
+    const group = pack(p).map((b) => b.id);
     if (
-      !current ||
-      current.id !== expected ||
-      id === expected ||
-      !pets.some((b) => b.id === id)
+      group[0] !== expected ||
+      group[0] === id ||
+      !pets.some((b) => b.id === id) ||
+      group.includes(id) === adopt
     )
       return false;
-    if (!save("adopted-v1-" + p, id)) return false;
+    const updated = [id, ...group.filter((old) => old !== id)];
+    if (!save("adopted-v1-" + p, updated.join(","))) return false;
     previews.delete(p);
     return true;
+  }
+  const choose = (p, id) => accompany(p, undefined, id, true);
+  function replacePet(p, expected, id) {
+    return (
+      !!expected &&
+      accompany(p, expected, id, !pack(p).some((b) => b.id === id))
+    );
   }
   const entries = (p) => read("errors-v1-" + p, []);
   function miss(p, q, choice, day) {
@@ -1381,6 +1448,9 @@ const Companion = (() => {
     pet,
     choose,
     replacePet,
+    pack,
+    roster,
+    accompany,
     bound,
     entries,
     miss,

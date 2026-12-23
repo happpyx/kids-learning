@@ -167,6 +167,18 @@ Page({
       }
       const quest = m.tab === "daily" ? Daily.quest(m, records) : null;
       const buddy = Companion.evolve(Companion.look(profile), m.pet);
+      if (m.tab === "pet")
+        for (const f of buddy.forms) {
+          const [x, y, , h] = require("../../utils/portrait").poses[buddy.id][
+            f.rig - 1
+          ][0];
+          f.pin =
+            "left:" +
+            x / 4 +
+            "%;top:" +
+            Math.max(10, (y - h * 0.74) / 2) +
+            "%;";
+        }
       const icon = (id) =>
         ({
           hanzi: "learn-writing",
@@ -198,6 +210,8 @@ Page({
         showForms: false,
         reaction: Companion.response(buddy, ""),
         adopted: !!Companion.bound(profile),
+        pets: Companion.roster(profile),
+        packCount: Companion.pack(profile).length,
         maxDay: today,
       });
       this.mountScene();
@@ -353,10 +367,20 @@ Page({
     this.today();
     wx.pageScrollTo({ scrollTop: 0, duration: 0 });
   },
+  chooseBuddy(e) {
+    return this.data.adopted ? this.adopt(e) : this.tryPet(e);
+  },
   tryPet(e) {
     Companion.preview(this.data.profile, e.currentTarget.dataset.id);
     this.refresh();
     wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+  },
+  scrollPack() {
+    wx.pageScrollTo({
+      selector: ".pack-title",
+      offsetTop: -100,
+      duration: 200,
+    });
   },
   forms() {
     this.setData({ showForms: !this.data.showForms });
@@ -389,19 +413,28 @@ Page({
   adopt(e) {
     const profile = this.data.profile,
       id = e.currentTarget.dataset.id;
-    if (Companion.bound(profile)) return;
+    const b = Companion.roster(profile).find((t) => t.id === id),
+      current = Companion.bound(profile)?.id;
+    if (!b || b.active) return;
+    const select = () => {
+      if (
+        profile === this.data.profile &&
+        Companion.accompany(profile, current, id, !b.owned)
+      ) {
+        this.setData({ notice: b.name + "来陪你啦！" });
+        this.refresh();
+        wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+      }
+    };
+    if (b.owned) return select();
     confirmPage({
-      title: "确认认领" + Companion.pets.find((t) => t.id === id).name + "？",
+      title: "领养" + b.name + "（" + b.kind + "）？",
       content:
         Daily.label(profile) +
-        "只能认领一只，认领后仅家长可更换。等级和积分保留。",
-      confirmText: "确认认领",
+        " · 让它陪伴你，已有伙伴都会留下，等级和积分不变。",
+      confirmText: "确认领养",
       success: (r) => {
-        if (r.confirm && profile === this.data.profile) {
-          Companion.choose(profile, id);
-          this.setData({ notice: "" });
-          this.refresh();
-        }
+        if (r.confirm) select();
       },
     });
   },

@@ -46,6 +46,8 @@ test("切换年级保留本人灵宠、积分、历史年级，学习进度和�
   assert.equal(E.lesson(p, day, "read", () => {}, {}).s.topic.words.length, 6);
 });
 test("两端加密备份互通，密码错误或文件损坏不恢复，不包含原家长码，不允许覆盖", async () => {
+  assert.ok(C.accompany(p, "dragon", "rabbit", true));
+  assert.ok(C.accompany(p, "rabbit", "dragon", false));
   const photo = "data:image/jpeg;base64,/9j/AA==";
   const snapshot = A.snapshot(
     [D.record(p, day, "homework", "英语", 0, photo)],
@@ -72,6 +74,10 @@ test("两端加密备份互通，密码错误或文件损坏不恢复，不包�
   assert.equal(D.label(p), "晨晨");
   F.verify("123456");
   assert.equal(C.pet(p).id, "dragon");
+  assert.deepEqual(
+    C.pack(p).map((b) => b.id),
+    ["dragon", "rabbit"],
+  );
   undo();
   assert.equal(F.read().plans[p], undefined);
 });

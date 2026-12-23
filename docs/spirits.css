@@ -422,3 +422,12 @@
 .upper-door{display:flex;align-items:center;text-align:left;gap:8px;padding:13px 12px;margin:14px 0 4px;width:100%;background:white;border-radius:17px;font-size:15px;font-weight:700;color:var(--tone);line-height:1.5}
 .upper-door img,.upper-door image{width:28px;height:28px;flex-shrink:0}
 .upper-door small,.upper-sub{font-size:12px;margin-left:auto;text-align:right;font-weight:500}
+.pack-title{display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:700;margin:22px 0 6px;color:var(--tone)}
+.pack-title+small{color:#6b6360;line-height:1.6}
+.world .pack-title~.pet-pick{margin-top:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}
+.world .pet-item .with-me{color:white;background:var(--tone);border-radius:20px}
+.stage-art{width:43%;position:relative;flex:none;overflow:hidden;background:linear-gradient(155deg,var(--mist),var(--sky));border-radius:12px}
+.stage-art:before{content:"";display:block;padding-bottom:50%}
+.evo-book .stage-art img,.stage-art .evo-art,.stage-art canvas{position:absolute;top:0;left:0;width:100%;height:100%}
+.stage-art span,.stage-art .rank{position:absolute;left:0;bottom:0;font-size:10px;padding:1px 5px;background:var(--tone);border-top-right-radius:9px;color:white}
+.stage-art .sigil{position:absolute;transform:translate(-50%,-50%);color:#ffd35b;text-shadow:0 1px 2px #722806;font-size:13px}

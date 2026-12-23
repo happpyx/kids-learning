@@ -598,7 +598,7 @@ lion:[
     pair,
   ) {
     for (const [n, alpha] of layers(stage, age, pair)) {
-      const p = motion(id, n, t, action, age);
+      const rig = Math.ceil(n / 2), p = motion(id, rig, t, action, age);
       if (!frames[n - 1]) continue;
       ctx.save();
       ctx.scale(width / 400, height / 200);
@@ -606,7 +606,7 @@ lion:[
       ctx.rotate(p.roll);
       ctx.scale(p.dir * p.s * (0.73 + 0.27 * Math.abs(p.heading)), p.s);
       ctx.translate(-p.cx, -p.cy);
-      paintFallback(ctx, frames[n - 1], id, n, p, action, alpha);
+      paintFallback(ctx, frames[n - 1], id, rig, p, action, alpha);
       ctx.restore();
     }
   }
@@ -817,7 +817,7 @@ void main(){
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       for (const [n, alpha, sign] of layers(stage, age, pair)) {
         const source = pair ? pair.frames[n - 1] : img;
-        if (source) layer(source, id, n, t, action, age, alpha, sign);
+        if (source) layer(source, id, Math.ceil(n / 2), t, action, age, alpha, sign);
       }
     }
     function layer(img, id, stage, t, action, age, alpha, sign) {

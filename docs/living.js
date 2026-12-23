@@ -25,6 +25,7 @@ const Living = (() => {
     age = 9,
     target = level,
     formName = "",
+    stars = 0,
   ) {
     const fox = id === "evening",
       dragon = id === "dragon",
@@ -303,10 +304,188 @@ const Living = (() => {
         );
       }
     }
-    const [face] = Rig.poses[id][stage - 1],
-      p = Rig.motion(id, stage, t, action, age),
+    const rig = Math.ceil(stage / 2),
+      [face] = Rig.poses[id][rig - 1],
+      p = Rig.motion(id, rig, t, action, age),
       x = 1.5 * (p.x + (face[0] - p.cx) * p.s * p.dir),
       y = 1.5 * (p.y + (face[1] - p.cy) * p.s);
+    // Gem, feather tiara and solar crown follow the head, including changes of direction.
+    if (stage % 2 === 0) {
+      const k = stage / 2,
+        dx = (face[0] - p.cx) * p.dir * (0.73 + 0.27 * abs(p.heading)),
+        dy = face[1] - p.cy - face[3] * 0.74;
+      const fx = 1.5 * (p.x + p.s * (dx * cos(p.roll) - dy * sin(p.roll))),
+        fy = 1.5 * (p.y + p.s * (dy * cos(p.roll) + dx * sin(p.roll)));
+      const size =
+        Math.min(1.35, (face[2] * p.s) / 43) *
+        (scene ? Math.min(1, abs(age - 2) * 3) : 1);
+      group(
+        fx,
+        fy,
+        p.roll,
+        () => {
+          c.shadowBlur = 7;
+          c.shadowColor = light;
+          if (k === 1)
+            for (const side of [-1, 1]) {
+              oval(14 * side, 0, 9, 3.5, gold, cream, -side * 0.39);
+              oval(22 * side, -4, 3, 3, light, deep);
+            }
+          if (k > 1)
+            for (const sign of [-1, 1])
+              group(
+                0,
+                0,
+                0,
+                () => {
+                  for (let i = 0; i < k - 1; i++) {
+                    const end = 22 + i * 9;
+                    shape(
+                      [
+                        [3, 2],
+                        [14, -3, end, -17 + i * 11],
+                        [end, 1 + i * 3, 4, 5],
+                      ],
+                      grad(-16, 21, cream, gold, deep),
+                      cream,
+                      1,
+                    );
+                  }
+                  oval(17, 5, 2.5, 3.5, light, gold);
+                },
+                sign,
+                1,
+              );
+          if (k === 3) {
+            shape(
+              [
+                [-9, -5],
+                [0, -27],
+                [9, -5],
+              ],
+              grad(-26, 21, cream, gold, deep),
+              cream,
+              1.3,
+            );
+            star(0, -27, 5, cream);
+          }
+          shape(
+            [
+              [0, -13],
+              [10, -2],
+              [0, 10],
+              [-10, -2],
+            ],
+            deep,
+            gold,
+            2,
+          );
+          motif(0, -2, 7, t * 0.45);
+        },
+        size,
+        size,
+      );
+    }
+    // Side streamers stay outside the face and unroll after the reveal.
+    if (stage % 2 === 0) {
+      const spread = scene ? Math.min(1, abs(age - 2) * 2.5) : 1;
+      const radius = Math.min(178, Math.max(96, p.radius * 1.62)),
+        rank = stage / 2;
+      for (const side of [-1, 1]) {
+        group(
+          p.x * 1.5,
+          p.y * 1.5,
+          0,
+          () => {
+            c.globalAlpha *= 0.88 * spread;
+            c.shadowBlur = 8;
+            c.shadowColor = light;
+            const drift = sin(t * 2 + side) * 9;
+            if (rank > 1) {
+              const ribbon = [
+                [radius * 0.56, 100],
+                [
+                  radius * 1.62,
+                  63,
+                  radius * 0.79,
+                  -29,
+                  radius * 1.32,
+                  -63 + drift,
+                ],
+                [radius * 0.9, -23, radius * 1.68, 71, radius * 0.56, 100],
+              ];
+              shape(
+                ribbon,
+                grad(-68, 170, cream, rank === 3 ? gold : light, deep),
+                cream,
+                1.6,
+              );
+            }
+            if (rank === 3) {
+              for (let j = 0; j < 5; j++) {
+                const a = 0.52 * j + 0.44;
+                group(radius * 0.97 * sin(a), -122 * cos(a), a, () => {
+                  shape(
+                    [
+                      [0, -20],
+                      [-5, 0],
+                      [0, 16],
+                      [5, 0],
+                    ],
+                    gold,
+                    cream,
+                    1.4,
+                  );
+                  star(0, 0, 5, white);
+                });
+              }
+            }
+            const y0 = rank === 1 ? drift : drift - 68,
+              x0 = radius * (rank === 1 ? 1 : 1.32);
+            group(x0, y0, sin(t * 1.8) * 0.21, () => {
+              shape(
+                [
+                  [0, 3],
+                  [0, 33],
+                ],
+                null,
+                gold,
+                2,
+              );
+              oval(0, 20, 4, 4, gold, cream);
+              oval(0, 32, 3, 5, light, gold);
+              oval(0, 0, 13, 13, deep, gold);
+              motif(0, 0, 9, t * 0.6);
+            });
+          },
+          side,
+          1,
+        );
+      }
+    }
+    if (stage >= 4) {
+      const n = stage === 4 ? 4 : stage === 5 ? 6 : 8,
+        r = p.radius * 1.58;
+      for (let i = 0; i < n; i++) {
+        const a = t * 0.7 + (i * tau) / n;
+        motif(
+          p.x * 1.5 + r * cos(a),
+          p.y * 1.5 + sin(a) * 87,
+          4 + 2 * sin(t * 2 + i),
+          a,
+        );
+      }
+      if (stage === 6 && !scene)
+        for (let i = 0; i < 1 + ((stars - 1) % 12); i++) {
+          const a = t * 0.42 + (i * tau) / (1 + ((stars - 1) % 12));
+          star(
+            p.x * 1.5 + r * 1.14 * cos(a),
+            p.y * 1.5 + 112 * sin(a),
+            6 + sin(i + t),
+            [gold, light, cream][Math.floor((stars - 1) / 12) % 3],
+          );
+        }
+    }
     if (eat) {
       const scale = p.fruitSize;
       // Three small bites follow the jaw; crumbs fall away from the contact point.
@@ -489,6 +668,7 @@ const Living = (() => {
           age,
           target,
           buddy.forms[target - 1].name,
+          buddy.stars,
         );
         if (!model && image) {
           ctx.save();

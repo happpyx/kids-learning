@@ -163,7 +163,7 @@ test("家长更换只替换一个档案的当前灵宠，拒绝失效确认和�
   assert.equal(C.replacePet(p, "lion", "deer"), false);
   assert.equal(C.choose(p, "tiger"), false);
   assert.equal(C.look(p).id, "rabbit");
-  before.set("adopted-v1-" + p, JSON.stringify("rabbit"));
+  before.set("adopted-v1-" + p, JSON.stringify("rabbit,lion"));
   assert.deepEqual(cache, before);
   assert.deepEqual(D.wallet(records, p), old);
 });
@@ -176,12 +176,15 @@ test("八只灵宠的形态、动作与双端图片完整，升级和换宠沿�
     moves = new Set();
   for (const b of C.pets) {
     for (const [spent, stage, remaining] of [
-      [0, 1, 60],
-      [55, 1, 5],
-      [60, 2, 90],
-      [145, 2, 5],
-      [150, 3, 0],
-      [310, 3, 0],
+      [0, 1, 30],
+      [30, 2, 30],
+      [55, 2, 5],
+      [60, 3, 30],
+      [90, 4, 30],
+      [120, 5, 30],
+      [145, 5, 5],
+      [150, 6, 0],
+      [310, 6, 0],
     ]) {
       const ledger = Array.from({ length: spent / 5 }, () => ({
         type: "play",
@@ -205,6 +208,30 @@ test("八只灵宠的形态、动作与双端图片完整，升级和换宠沿�
         );
     }
   }
-  assert.equal(names.size, 24);
-  assert.equal(moves.size, 24);
+  assert.equal(names.size, 48);
+  assert.equal(moves.size, 48);
+});
+test("旧伙伴保留，逐只领养、换陪伴、重载后保留且各档案独立", () => {
+  const p = "preschool",
+    backup = cache.get("adopted-v1-grade5");
+  cache.set("adopted-v1-" + p, JSON.stringify("evening"));
+  assert.deepEqual(
+    C.pack(p).map((b) => b.id),
+    ["evening"],
+  );
+  assert.equal(C.accompany(p, "evening", "lion", false), false);
+  for (const b of C.pets.slice(1))
+    assert.ok(C.accompany(p, C.bound(p).id, b.id, true));
+  assert.equal(C.accompany(p, "lion", "evening", true), false);
+  assert.ok(C.accompany(p, "lion", "evening", false));
+  assert.equal(C.accompany(p, "lion", "dragon", false), false);
+  assert.equal(C.roster(p).filter((x) => x.owned).length, 8);
+  assert.deepEqual(
+    C.roster(p)
+      .filter((x) => x.active)
+      .map((x) => x.id),
+    ["evening"],
+  );
+  assert.equal(cache.get("adopted-v1-grade5"), backup);
+  assert.equal(C.evolve(C.pet(p), { level: 12, xp: 5 }).stars, 6);
 });

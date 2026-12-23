@@ -57,7 +57,7 @@ test("八种灵宠双端场景完整，互动与进化的每一帧坐标有效�
       assert.equal(pose.length, 6);
       for (const point of pose) assert.ok(point.every(Number.isFinite));
     }
-    for (let stage = 1; stage <= 3; stage++) {
+    for (let stage = 1; stage <= 6; stage++) {
       for (const action of ["", "pat", "feed", "play", "star"]) {
         positions = [];
         Living.frame(ctx, 900, 450, b.id, stage, 1, action, 0.45);
@@ -131,7 +131,7 @@ test("进化回放只读取原图，切换到新形态后恢复当前灵宠，�
     },
   );
   const pet = C.evolve(C.pets[0], { level: 6, xp: 0 });
-  player.update(pet, "evolve", 2);
+  player.update(pet, "evolve", 3);
   assert.deepEqual(Object.keys(pending), [
     "art/evening.jpg",
     "art/evening-2.jpg",
@@ -147,7 +147,7 @@ test("进化回放只读取原图，切换到新形态后恢复当前灵宠，�
   now += 2000;
   next();
   assert.equal(shown, "art/evening-3.jpg");
-  player.update(pet, "evolve", 2);
+  player.update(pet, "evolve", 3);
   player.update(pet, "pat");
   await new Promise(setImmediate);
   now += 100;

@@ -113,3 +113,15 @@ test("幼儿园有四项且不含作业；学习独立；每类每天只得一�
   assert.equal(Daily.wallet(list.slice(1), child).balance, 0);
   assert.equal(Daily.wallet(list.slice(2), child).balance, -10);
 });
+test("喂食和陪玩不影响今日获得的积分和历练进度", () => {
+  const p = "grade3";
+  const records = ["study", "house", "feed", "play"].map((type) => ({
+    profile: p,
+    day,
+    type,
+  }));
+  const m = Daily.summary(day, p, records, "daily");
+  assert.equal(m.pet.todayEarned, 20);
+  assert.equal(m.pet.balance, 5);
+  assert.equal(Daily.taskBook(m).earned, 20);
+});

@@ -63,7 +63,7 @@ const Trail = (() => {
     const ctx = canvas.getContext("2d"),
       img = env.image(),
       { id, form } = buddy,
-      stage = form.stage;
+      stage = form.rig;
     const p = rig.motion(id, stage, 0, "", 0),
       walk = journey(q, profile);
     const extent = Math.max(...p.paths.flat().filter((_, i) => i % 2)) - p.cy;
@@ -169,6 +169,25 @@ const Trail = (() => {
         ctx.shadowBlur = 0;
       }
       rig.paintFallback(ctx, img, id, stage, p, "play", 1);
+      if (form.stage % 2 === 0) {
+        const [x, y, , h] = rig.poses[id][stage - 1][0];
+        ctx.translate(x, y - h * 0.74);
+        ctx.beginPath();
+        const size = 5 + form.stage;
+        ctx.moveTo(-size, -size * 0.6);
+        ctx.lineTo(-size * 0.35, 0);
+        ctx.lineTo(0, -size * 1.35);
+        ctx.lineTo(size * 0.35, 0);
+        ctx.lineTo(size, -size * 0.6);
+        ctx.lineTo(size * 0.72, size * 0.48);
+        ctx.lineTo(-size * 0.72, size * 0.48);
+        ctx.closePath();
+        ctx.fillStyle = "#ffdf6b";
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = "#965022";
+        ctx.stroke();
+      }
       ctx.restore();
       if (a < 1) {
         const [u, v] = point(hit * 25);

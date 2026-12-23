@@ -104,7 +104,7 @@ Page({
     if (!next) return;
     confirmPage({
       title: "确认更换灵宠",
-      content: `把${childLabel}的灵宠从${current.name}换成${next.name}（${next.kind}）？只保留新伙伴，等级、成长值和积分不变。`,
+      content: `把${childLabel}的灵宠从${current.name}换成${next.name}（${next.kind}）？原伙伴仍在，未领养的会加入，等级、成长值和积分不变。`,
       confirmText: "确认更换",
       success: (r) => {
         if (
