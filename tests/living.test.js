@@ -290,3 +290,22 @@ test("48 张原画逐阶独立，40 组过渡共享头部锚点且收势复位",
   }
   assert.equal(images.size, 48);
 });
+test("八只灵宠六阶头像均保留眼睛和取景边距", () => {
+  const R = require("../docs/portrait");
+  for (const { id } of C.pets)
+    for (let n = 1; n <= 6; n++) {
+      const [w, h, l, t] = R.portraitStyle(id, n)
+        .match(/-?\d+(?:\.\d+)?/g)
+        .map(Number);
+      const eyes = R.poses[id][n - 1][3];
+      assert.ok(eyes.length >= 3);
+      for (let j = 0; j < eyes.length; j += 3) {
+        let x = l + (w * eyes[j]) / 400,
+          y = t + (h * eyes[j + 1]) / 200;
+        assert.ok(
+          x > 5 && x < 95 && y > 10 && y < 90,
+          id + n + " " + x + "," + y,
+        );
+      }
+    }
+});

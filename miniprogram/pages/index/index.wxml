@@ -12,7 +12,7 @@
   <view class="habitat">
     <view class="greet" data-scene="1" bindtap="greet" data-id="pat" aria-label="摸摸{{buddy.name}}">
       <image class="vista" mode="aspectFill" src="/art/realm-{{buddy.id}}.jpg" aria-label="{{buddy.name}} · {{buddy.form.name}}"/>
-      <canvas id="portrait" type="webgl" class="living"></canvas>
+      <canvas id="portrait" type="webgl" class="living model"></canvas>
       <canvas id="living" type="2d" class="living"></canvas>
       <view class="whisper {{reaction.action?'talking':''}}">{{reaction.action==='evolve'?'进化时刻':reaction.text}}</view>
     </view>
@@ -43,7 +43,7 @@
     </view>
     <view class="pack-title">我的灵宠<text>{{packCount}} / {{pets.length}}</text></view>
     <view class="muted">{{adopted?'点已领养的伙伴切换陪伴，大家共享等级和积分。':'点画像预览主题，可以领养多只伙伴。'}}</view>
-    <view class="pet-pick"><view wx:for="{{pets}}" wx:key="id" class="pet-item {{buddy.id===item.id?'chosen':''}}" data-id="{{item.id}}" bindtap="chooseBuddy"><image webp class="portrait" mode="aspectFit" src="/art/growth/{{item.id}}-{{item.owned?buddy.form.stage:1}}.webp"/>{{item.name}}<view class="species {{item.active?'with-me':''}}">{{!adopted?item.kind:item.active?'陪伴中':item.owned?'换陪伴':'＋ 领养'}}</view></view></view>
+    <view class="pet-pick"><view wx:for="{{pets}}" wx:key="id" class="pet-item {{buddy.id===item.id?'chosen':''}}" data-id="{{item.id}}" bindtap="chooseBuddy"><view class="pet-face" style="{{item.style}}"><image webp mode="scaleToFill" style="{{item.crop}}" src="/art/growth/{{item.id}}-{{item.owned?buddy.form.stage:1}}.webp"/></view>{{item.name}}<view class="species {{item.active?'with-me':''}}">{{!adopted?item.kind:item.active?'陪伴中':item.owned?'换陪伴':'＋ 领养'}}</view></view></view>
     <view class="section heading">积分明细 · 今日 +{{pet.todayEarned}} 分</view>
     <view class="panel">
       <view class="line totals"><text>获得 {{pet.earned}}</text><text>已用 {{pet.spent}}</text><text>结余 {{pet.balance>0?pet.balance:0}}</text></view>

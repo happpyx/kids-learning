@@ -198,7 +198,13 @@ Page({
         showForms: false,
         reaction: Companion.response(buddy, ""),
         adopted: !!Companion.bound(profile),
-        pets: Companion.roster(profile),
+        pets: Companion.roster(profile).map((b) => ({
+          ...b,
+          crop: require("../../utils/portrait").portraitStyle(
+            b.id,
+            b.owned ? buddy.form.stage : 1,
+          ),
+        })),
         packCount: Companion.pack(profile).length,
         maxDay: today,
       });

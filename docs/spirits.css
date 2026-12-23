@@ -436,3 +436,12 @@
 
 .growth-film{margin:12px 0;display:block;width:100%;background:var(--tone);color:white;border-radius:14px;font-weight:700;text-align:center;padding:12px 0;font-size:15px;box-sizing:border-box}
 .evo-book .stage-art img{object-fit:contain}
+/* Keep the original landscape at the edges and soften the focal plane. */
+.habitat .vista{transform:scale(1.025);filter:blur(1px) saturate(.89) brightness(.92)}
+.habitat .greet:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#ffebcc38,transparent 62%,#31204426)}
+.habitat .living{z-index:1}
+.habitat .living.model{filter:drop-shadow(0 3px 3px #381a2744) drop-shadow(0 0 1px #fff3dca1)}
+.habitat .whisper,.habitat .star{z-index:2}
+.world .pet-face{position:relative;display:block;width:100%;overflow:hidden;border-radius:13px;margin-bottom:5px;background:radial-gradient(ellipse at 50% 38%,#fffaf1,var(--mist) 82%)}
+.world .pet-face:before{content:"";display:block;padding-top:83.333%}
+.world .pet-face img,.world .pet-face image{position:absolute;max-width:none;display:block;filter:drop-shadow(0 2px 3px #43291429)}
