@@ -260,7 +260,11 @@ function interact(action, sceneTap = false, target, before) {
       bubble.textContent = "摸摸我";
       bubble.classList.remove("talking");
     },
-    action === "evolve" ? (before === "feed" ? 7300 : 4100) : 2300,
+    action === "evolve"
+      ? before === "feed"
+        ? 7300
+        : 4100 + (target ? 2000 * (b.form.stage - target) : 0)
+      : 2300,
   );
   star.hidden = r.stars < 0 || r.stars >= 3;
   star.className = "star spot" + r.stars;
@@ -364,7 +368,7 @@ function deck(m) {
   <div class="pet-pick">${Companion.roster(profile)
     .map(
       (b) =>
-        `<button class="pet-item ${b.id === buddy.id ? "chosen" : ""}" aria-pressed="${b.id === buddy.id}" data-do="${!team.length ? "preview" : b.owned ? "partner" : "adopt"}" data-id="${b.id}"><img class="portrait" alt="" src="art/${b.id}.jpg">${b.name}<small class="${b.active ? "with-me" : ""}">${!team.length ? b.kind : b.active ? "陪伴中" : b.owned ? "换陪伴" : "＋ 领养"}</small></button>`,
+        `<button class="pet-item ${b.id === buddy.id ? "chosen" : ""}" aria-pressed="${b.id === buddy.id}" data-do="${!team.length ? "preview" : b.owned ? "partner" : "adopt"}" data-id="${b.id}"><img class="portrait" alt="" src="art/growth/${b.id}-${b.owned ? buddy.form.stage : 1}.webp">${b.name}<small class="${b.active ? "with-me" : ""}">${!team.length ? b.kind : b.active ? "陪伴中" : b.owned ? "换陪伴" : "＋ 领养"}</small></button>`,
     )
     .join("")}</div>
   </section></div>
@@ -805,43 +809,14 @@ document.addEventListener("click", async (e) => {
       return;
     }
     case "pack":
-      root.querySelector(".pack-title")?.scrollIntoView({block:"center"})
-      return
+      root.querySelector(".pack-title")?.scrollIntoView({ block: "center" });
+      return;
     case "forms": {
       const b = root.querySelector(".habitat").buddy;
       openPage(
         b.name + "的进化图鉴",
-        `<section class="evo-book"><b>已解锁 ${b.form.stage} / 6 阶</b><p>${b.goal}</p>${b.forms.map((f) => `<article class="evo-card ${b.form === f ? "now" : ""}"><div class="stage-art"><img src="art/${f.image}.jpg" alt="${f.name}"><canvas width="400" height="200"></canvas><span>${f.title}</span></div><div><b>Lv.${f.level} · ${f.name}</b><small>${b.form === f ? "当前形态" : f.unlocked ? "已解锁" : "未解锁"} · ${f.move}</small>${f.unlocked && f.stage > 1 ? `<button class="replay" data-do="replay" data-id="${f.stage}">▷ 回放进化</button>` : ""}</div></article>`).join("")}</section>`,
+        `<section class="evo-book"><b>已解锁 ${b.form.stage} / 6 阶</b><p>${b.goal}</p>${b.form.stage > 1 ? `<button class="growth-film" data-do="replay" data-id="2">▷ 从幼崽看到第 ${b.form.stage} 阶</button>` : ""}${b.forms.map((f) => `<article class="evo-card ${b.form === f ? "now" : ""}"><div class="stage-art"><img src="art/${f.image}.webp" alt="${f.name}"><span>${f.title}</span></div><div><b>Lv.${f.level} · ${f.name}</b><small>${b.form === f ? "当前形态" : f.unlocked ? "已解锁" : "未解锁"} · ${f.move}</small>${f.unlocked && f.stage > 1 ? `<button class="replay" data-do="replay" data-id="${f.stage}">▷ 从这里回放</button>` : ""}</div></article>`).join("")}</section>`,
       );
-      sheet.querySelectorAll(".stage-art canvas").forEach((canvas, i) => {
-        const f = b.forms[i],
-          img = canvas.previousElementSibling;
-        const render = () => {
-          const c = canvas.getContext("2d"),
-            frames = [];
-          frames[i] = img;
-          Living.frame(
-            c,
-            400,
-            200,
-            b.id,
-            f.stage,
-            0,
-            "",
-            9,
-            f.stage,
-            f.name,
-            b.stars,
-          );
-          c.save();
-          c.globalCompositeOperation = "destination-over";
-          Portrait.fallback(c, 400, 200, frames, b.id, f.stage, 0, "", 9, null);
-          c.restore();
-          img.style.opacity = 0;
-        };
-        if (img.naturalWidth) render();
-        else img.onload = render;
-      });
       sheet.scrollTop = 0;
       return;
     }

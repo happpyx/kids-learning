@@ -178,10 +178,10 @@ const Companion = (() => {
   function evolve(b, wallet) {
     const [names, moves, mark] = paths[b.id];
     const stars = Math.max(0, wallet.level - 6);
-    const forms = ["初遇", "灵印", "化形", "流光", "觉醒", "神冠"].map(
+    const forms = ["初生", "幼年", "成长", "蜕变", "觉醒", "神兽"].map(
       (title, i) => {
         const level = i + 1,
-          rig = 1 + Math.floor(i / 2);
+          rig = level;
         return {
           level,
           stage: level,
@@ -189,7 +189,7 @@ const Companion = (() => {
           rig,
           name: names.split(" ")[i],
           move: moves.split(" ")[i],
-          image: b.id + (rig === 1 ? "" : "-" + rig),
+          image: "growth/" + b.id + "-" + level,
           unlocked: wallet.level >= level,
         };
       },
