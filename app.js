@@ -368,7 +368,7 @@ function deck(m) {
   <div class="pet-pick">${Companion.roster(profile)
     .map(
       (b) =>
-        `<button class="pet-item ${b.id === buddy.id ? "chosen" : ""}" aria-pressed="${b.id === buddy.id}" data-do="${!team.length ? "preview" : b.owned ? "partner" : "adopt"}" data-id="${b.id}"><img class="portrait" alt="" src="art/growth/${b.id}-${b.owned ? buddy.form.stage : 1}.webp">${b.name}<small class="${b.active ? "with-me" : ""}">${!team.length ? b.kind : b.active ? "陪伴中" : b.owned ? "换陪伴" : "＋ 领养"}</small></button>`,
+        `<button class="pet-item ${b.id === buddy.id ? "chosen" : ""}" aria-pressed="${b.id === buddy.id}" data-do="${!team.length ? "preview" : b.owned ? "partner" : "adopt"}" data-id="${b.id}"><span class="pet-face" style="${b.style}"><img alt="" style="${Portrait.portraitStyle(b.id, b.owned ? buddy.form.stage : 1)}" src="art/growth/${b.id}-${b.owned ? buddy.form.stage : 1}.webp"></span>${b.name}<small class="${b.active ? "with-me" : ""}">${!team.length ? b.kind : b.active ? "陪伴中" : b.owned ? "换陪伴" : "＋ 领养"}</small></button>`,
     )
     .join("")}</div>
   </section></div>
