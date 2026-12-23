@@ -167,18 +167,6 @@ Page({
       }
       const quest = m.tab === "daily" ? Daily.quest(m, records) : null;
       const buddy = Companion.evolve(Companion.look(profile), m.pet);
-      if (m.tab === "pet")
-        for (const f of buddy.forms) {
-          const [x, y, , h] = require("../../utils/portrait").poses[buddy.id][
-            f.rig - 1
-          ][0];
-          f.pin =
-            "left:" +
-            x / 4 +
-            "%;top:" +
-            Math.max(10, (y - h * 0.74) / 2) +
-            "%;";
-        }
       const icon = (id) =>
         ({
           hanzi: "learn-writing",
@@ -399,7 +387,11 @@ Page({
     clearTimeout(this.bubble);
     this.bubble = setTimeout(
       () => this.setData({ "reaction.text": "摸摸我", "reaction.action": "" }),
-      action === "evolve" ? (before === "feed" ? 7300 : 4100) : 2300,
+      action === "evolve"
+        ? before === "feed"
+          ? 7300
+          : 4100 + (target ? 2000 * (this.data.buddy.form.stage - target) : 0)
+        : 2300,
     );
     this.setData({
       reaction: {

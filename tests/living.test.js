@@ -52,7 +52,7 @@ test("八种灵宠双端场景完整，互动与进化的每一帧坐标有效�
   const titles = new Set();
   for (const b of C.pets) {
     const poses = require("../docs/portrait").poses[b.id];
-    assert.equal(poses.length, 3);
+    assert.equal(poses.length, 6);
     for (const pose of poses) {
       assert.equal(pose.length, 6);
       for (const point of pose) assert.ok(point.every(Number.isFinite));
@@ -133,36 +133,40 @@ test("进化回放只读取原图，切换到新形态后恢复当前灵宠，�
   const pet = C.evolve(C.pets[0], { level: 6, xp: 0 });
   player.update(pet, "evolve", 3);
   assert.deepEqual(Object.keys(pending), [
-    "art/evening.jpg",
-    "art/evening-2.jpg",
-    "art/evening-3.jpg",
+    "art/growth/evening-2.webp",
+    "art/growth/evening-3.webp",
+    "art/growth/evening-4.webp",
+    "art/growth/evening-5.webp",
+    "art/growth/evening-6.webp",
   ]);
   Object.values(pending).forEach((img) => img.onload());
   await new Promise(setImmediate);
   next();
-  assert.equal(shown, "art/evening.jpg");
+  assert.equal(shown, "art/growth/evening-2.webp");
   now += 2100;
   next();
-  assert.equal(shown, "art/evening-2.jpg");
-  now += 2000;
-  next();
-  assert.equal(shown, "art/evening-3.jpg");
+  assert.equal(shown, "art/growth/evening-3.webp");
+  for (let i = 3; i <= 6; i++) {
+    now += 2000;
+    next();
+    assert.equal(shown, "art/growth/evening-" + i + ".webp");
+  }
   player.update(pet, "evolve", 3);
   player.update(pet, "pat");
   await new Promise(setImmediate);
   now += 100;
   next();
-  assert.equal(shown, "art/evening-3.jpg");
+  assert.equal(shown, "art/growth/evening-6.webp");
   player.stop();
 });
 
 test("陪玩留在原位，喂食时主动靠近灵果并归位", () => {
   const rig = require("../docs/portrait");
   for (const { id } of C.pets)
-    for (let stage = 1; stage <= 3; stage++) {
+    for (let stage = 1; stage <= 6; stage++) {
       const at = (mode, time) => rig.motion(id, stage, time, mode, time);
       const rest = at("", 0);
-      assert.ok(rest.paths[0].length > 20);
+      assert.ok(rest.paths[0].length >= 8);
       for (const t of [0.4, 1.1, 2.2, 3.3, 4.4]) {
         const play = at("play", t);
         assert.deepEqual([play.x, play.y, play.heading], [rest.x, rest.y, 1]);
@@ -189,7 +193,7 @@ test("陪玩留在原位，喂食时主动靠近灵果并归位", () => {
 
 test("进化中途新旧形态共同绘制，前后只保留对应形态", () => {
   const { layers } = require("../docs/portrait");
-  for (const target of [2, 3]) {
+  for (const target of [2, 3, 4, 5, 6]) {
     const at = (t) => layers(target, t, { target });
     assert.deepEqual(at(0.5), [[target - 1, 1, -1]]);
     for (const t of [1.5, 1.9, 2, 2.1, 2.5]) {
@@ -210,7 +214,7 @@ test("跑步时前后足交替支撑，双翼在不同相位展开和折回", ()
     return R.articulate(id, n, { ...p, stride: phase }, "feed");
   };
   for (const { id } of C.pets)
-    for (let n = 1; n <= 3; n++) {
+    for (let n = 1; n <= 6; n++) {
       const kind = R.route(id, n);
       const start = stroke(id, n, 0),
         end = stroke(id, n, Math.PI);
@@ -227,7 +231,7 @@ test("跑步时前后足交替支撑，双翼在不同相位展开和折回", ()
           assert.ok(Number.isFinite(start[i].bend));
         }
       }
-      if (id === "phoenix" || (id === "tiger" && n === 3)) {
+      if (id === "phoenix" || (id === "tiger" && n >= 5)) {
         const up = stroke(id, n, Math.PI * 1.5),
           down = stroke(id, n, Math.PI * 0.5);
         assert.equal(up.length, 2);
@@ -241,7 +245,7 @@ test("跑步时前后足交替支撑，双翼在不同相位展开和折回", ()
 test("转向经过正面，灵果随三次咬合缩小，进食后恢复", () => {
   const R = require("../docs/portrait");
   for (const { id } of C.pets)
-    for (let n = 1; n <= 3; n++) {
+    for (let n = 1; n <= 6; n++) {
       const at = (a, t) => R.motion(id, n, t, a, t);
       for (const t of [2.305, 3.035]) {
         assert.ok(Math.abs(at("feed", t).heading) < 1e-6);
@@ -257,4 +261,32 @@ test("转向经过正面，灵果随三次咬合缩小，进食后恢复", () =>
       assert.ok(eat(1.35).jaw > eat(1.5).jaw);
       assert.equal(eat(3.3).jaw, 0);
     }
+});
+test("48 张原画逐阶独立，40 组过渡共享头部锚点且收势复位", () => {
+  const R = require("../docs/portrait"),
+    images = new Set();
+  for (const { id } of C.pets) {
+    for (let n = 1; n <= 6; n++) {
+      const file = "growth/" + id + "-" + n + ".webp";
+      const bytes = fs.readFileSync(path.join(__dirname, "../docs/art", file));
+      assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+      images.add(bytes.toString("base64"));
+      if (n === 1) continue;
+      for (const t of [1.3, 1.7, 2, 2.35, 2.7]) {
+        const pts = [n - 1, n].map((stage) => {
+          const p = R.transition(id, stage, t, "evolve", t, { target: n });
+          const [x, y] = R.poses[id][stage - 1][0];
+          return [p.x + (x - p.cx) * p.s, p.y + (y - p.cy) * p.s];
+        });
+        assert.ok(
+          Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1]) < 0.001,
+        );
+      }
+      assert.deepEqual(
+        R.transition(id, n, 4, "evolve", 4, { target: n }),
+        R.motion(id, n, 4, "", 4),
+      );
+    }
+  }
+  assert.equal(images.size, 48);
 });

@@ -133,7 +133,7 @@ function parentPanel(child, rows) {
       `<h3>${esc(name)}的灵宠</h3>` +
       (current
         ? `
-    <div class="pet-current"><img src="art/${current.id}.jpg" alt=""><b>${current.name}<small>${current.kind}</small></b>
+    <div class="pet-current"><img src="art/growth/${current.id}-1.webp" alt=""><b>${current.name}<small>${current.kind}</small></b>
     <button type="button" aria-expanded="false">更换灵宠</button></div>
     <small role="status">${esc(message)}</small>
     <div hidden class="pet-options"><small>选择陪伴的灵宠，原伙伴仍在。等级、成长值和积分全部保留。</small>
@@ -141,7 +141,7 @@ function parentPanel(child, rows) {
       .filter((b) => b.id !== current.id)
       .map(
         (b) =>
-          `<button type="button" data-pet="${b.id}"><img src="art/${b.id}.jpg" alt="">${b.name}<small>${b.kind}</small></button>`,
+          `<button type="button" data-pet="${b.id}"><img src="art/growth/${b.id}-1.webp" alt="">${b.name}<small>${b.kind}</small></button>`,
       )
       .join("")}</div></div>`
         : "<small>还没有领养灵宠。请先在「灵宠与积分」选择一只。</small>");

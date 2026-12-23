@@ -50,7 +50,6 @@ const Living = (() => {
     const power = scene ? sin((pi * age) / 4) : active ? pulse : 0,
       beat = scene ? age * 5 : u * tau * (stage === 2 ? 1.5 : 1);
 
-    const flash = scene ? Math.max(0, 1 - abs(age - 2) * 2.3) : 0;
     const group = (x, y, a, draw, sx = 1, sy = 1) => {
       c.save();
       c.translate(x, y);
@@ -165,326 +164,32 @@ const Living = (() => {
         cream,
       );
     if (scene) {
-      c.fillStyle = "rgba(12,15,57," + 0.51 * power + ")";
-      c.fillRect(-300, -300, 1200, 900);
+      // Each species leaves a pair of rising trails. Keep the growing silhouette clear.
       c.save();
-      c.shadowBlur = 14;
-      c.shadowColor = light;
-      for (let i = 0; i < 3; i++) {
-        let r = 120 + 20 * i - 95 * flash;
-        c.setLineDash([4 + i * 8, 7]);
-        group(300, 150, age * (i % 2 ? 1 : -1), () =>
-          oval(0, 0, r, r * 0.75, null, i === 1 ? gold : light),
-        );
+      for (let j = 0; j < 24; j++) {
+        const f = (age * 0.45 + j / 12) % 1,
+          side = j < 12 ? -1 : 1;
+        const x = 300 + side * (142 + 46 * sin(f * pi) + (j % 4) * 9);
+        c.globalAlpha = power * sin(pi * f);
+        motif(x, 276 - 252 * f, 5 + (j % 5), age + j);
       }
       c.restore();
-      if (lion)
-        for (const s of [-1, 1])
-          for (let j = 0; j < 3; j++)
-            group(
-              300 + s * (164 + j * 42),
-              260 - ((age * 59 + j * 71) % 250),
-              0.14 * sin(beat + j),
-              () => {
-                oval(0, 0, 20, 26, "#dc4126", gold);
-                shape(
-                  [
-                    [0, 26],
-                    [0, 43],
-                  ],
-                  null,
-                  gold,
-                  4,
-                );
-                star(0, 0, 13, gold, 5);
-              },
-            );
-      if (fox)
-        for (let i = 0; i < 9; i++) {
-          let a = age * 0.8 + (i * tau) / 9;
-          shape(
-            [
-              [300, 151],
-              [
-                300 + 260 * cos(a),
-                145 + 170 * sin(a),
-                300 + 200 * cos(a + 0.45),
-                150 + 122 * sin(a + 0.45),
-              ],
-            ],
-            null,
-            light,
-            4,
-          );
-        }
-      if (bird)
-        for (let i = 0; i < 12; i++) {
-          let h = 70 + 45 * sin(beat + i);
-          group(i * 52, 295, 0, () =>
-            shape(
-              [
-                [0, 0],
-                [-20, -h * 0.6, 28, -h * 0.6, 32, -h],
-                [55, -h * 0.45, 65, -20, 55, 0],
-              ],
-              grad(-h, h, "#ffdb59", "#f34220"),
-              gold,
-            ),
-          );
-        }
-      if (bunny) {
-        c.save();
-        c.globalAlpha = 0.6;
-        oval(300, 138, 117, 117, "#fff5bf");
-        oval(326, 123, 104, 104, "#8d73bc");
-        c.restore();
-      }
-      if (dragon) bothSky();
-      if (cat)
-        for (let i = 0; i < 18; i++) {
-          let xx = ((age * 330 + i * 79) % 740) - 70;
-          shape(
-            [
-              [xx, i * 16],
-              [xx - 77, i * 16 + 20],
-            ],
-            null,
-            light,
-            3,
-          );
-        }
-      if (turtle)
-        for (let i = 0; i < 4; i++)
-          oval(
-            300,
-            235,
-            130 + 45 * i + 35 * sin(beat),
-            20 + i * 10,
-            null,
-            light,
-          );
-      if (deer)
-        for (let i = 0; i < 7; i++) {
-          const xx = 40 + i * 80;
-          shape(
-            [
-              [xx, 55 + 20 * sin(i)],
-              [xx + 80, 55 + 20 * sin(i + 1)],
-            ],
-            null,
-            light,
-          );
-          star(xx, 55 + 20 * sin(i), 8, white);
-        }
     }
-    function bothSky() {
-      for (const s of [-1, 1]) {
-        const x = 300 + s * 200;
-        shape(
-          [
-            [x, 0],
-            [x - s * 54, 79],
-            [x, 66],
-            [x - s * 90, 190],
-          ],
-          null,
-          light,
-          8,
-        );
-        shape(
-          [
-            [x, 0],
-            [x - s * 54, 79],
-            [x, 66],
-            [x - s * 90, 190],
-          ],
-          null,
-          white,
-          3,
-        );
-      }
-    }
-    const rig = Math.ceil(stage / 2),
-      [face] = Rig.poses[id][rig - 1],
-      p = Rig.motion(id, rig, t, action, age),
+    const [face] = Rig.poses[id][stage - 1],
+      p = Rig.transition(id, stage, t, action, age, scene ? { target } : null),
       x = 1.5 * (p.x + (face[0] - p.cx) * p.s * p.dir),
       y = 1.5 * (p.y + (face[1] - p.cy) * p.s);
-    // Gem, feather tiara and solar crown follow the head, including changes of direction.
-    if (stage % 2 === 0) {
-      const k = stage / 2,
-        dx = (face[0] - p.cx) * p.dir * (0.73 + 0.27 * abs(p.heading)),
-        dy = face[1] - p.cy - face[3] * 0.74;
-      const fx = 1.5 * (p.x + p.s * (dx * cos(p.roll) - dy * sin(p.roll))),
-        fy = 1.5 * (p.y + p.s * (dy * cos(p.roll) + dx * sin(p.roll)));
-      const size =
-        Math.min(1.35, (face[2] * p.s) / 43) *
-        (scene ? Math.min(1, abs(age - 2) * 3) : 1);
-      group(
-        fx,
-        fy,
-        p.roll,
-        () => {
-          c.shadowBlur = 7;
-          c.shadowColor = light;
-          if (k === 1)
-            for (const side of [-1, 1]) {
-              oval(14 * side, 0, 9, 3.5, gold, cream, -side * 0.39);
-              oval(22 * side, -4, 3, 3, light, deep);
-            }
-          if (k > 1)
-            for (const sign of [-1, 1])
-              group(
-                0,
-                0,
-                0,
-                () => {
-                  for (let i = 0; i < k - 1; i++) {
-                    const end = 22 + i * 9;
-                    shape(
-                      [
-                        [3, 2],
-                        [14, -3, end, -17 + i * 11],
-                        [end, 1 + i * 3, 4, 5],
-                      ],
-                      grad(-16, 21, cream, gold, deep),
-                      cream,
-                      1,
-                    );
-                  }
-                  oval(17, 5, 2.5, 3.5, light, gold);
-                },
-                sign,
-                1,
-              );
-          if (k === 3) {
-            shape(
-              [
-                [-9, -5],
-                [0, -27],
-                [9, -5],
-              ],
-              grad(-26, 21, cream, gold, deep),
-              cream,
-              1.3,
-            );
-            star(0, -27, 5, cream);
-          }
-          shape(
-            [
-              [0, -13],
-              [10, -2],
-              [0, 10],
-              [-10, -2],
-            ],
-            deep,
-            gold,
-            2,
-          );
-          motif(0, -2, 7, t * 0.45);
-        },
-        size,
-        size,
-      );
-    }
-    // Side streamers stay outside the face and unroll after the reveal.
-    if (stage % 2 === 0) {
-      const spread = scene ? Math.min(1, abs(age - 2) * 2.5) : 1;
-      const radius = Math.min(178, Math.max(96, p.radius * 1.62)),
-        rank = stage / 2;
-      for (const side of [-1, 1]) {
-        group(
-          p.x * 1.5,
-          p.y * 1.5,
-          0,
-          () => {
-            c.globalAlpha *= 0.88 * spread;
-            c.shadowBlur = 8;
-            c.shadowColor = light;
-            const drift = sin(t * 2 + side) * 9;
-            if (rank > 1) {
-              const ribbon = [
-                [radius * 0.56, 100],
-                [
-                  radius * 1.62,
-                  63,
-                  radius * 0.79,
-                  -29,
-                  radius * 1.32,
-                  -63 + drift,
-                ],
-                [radius * 0.9, -23, radius * 1.68, 71, radius * 0.56, 100],
-              ];
-              shape(
-                ribbon,
-                grad(-68, 170, cream, rank === 3 ? gold : light, deep),
-                cream,
-                1.6,
-              );
-            }
-            if (rank === 3) {
-              for (let j = 0; j < 5; j++) {
-                const a = 0.52 * j + 0.44;
-                group(radius * 0.97 * sin(a), -122 * cos(a), a, () => {
-                  shape(
-                    [
-                      [0, -20],
-                      [-5, 0],
-                      [0, 16],
-                      [5, 0],
-                    ],
-                    gold,
-                    cream,
-                    1.4,
-                  );
-                  star(0, 0, 5, white);
-                });
-              }
-            }
-            const y0 = rank === 1 ? drift : drift - 68,
-              x0 = radius * (rank === 1 ? 1 : 1.32);
-            group(x0, y0, sin(t * 1.8) * 0.21, () => {
-              shape(
-                [
-                  [0, 3],
-                  [0, 33],
-                ],
-                null,
-                gold,
-                2,
-              );
-              oval(0, 20, 4, 4, gold, cream);
-              oval(0, 32, 3, 5, light, gold);
-              oval(0, 0, 13, 13, deep, gold);
-              motif(0, 0, 9, t * 0.6);
-            });
-          },
-          side,
-          1,
-        );
-      }
-    }
-    if (stage >= 4) {
-      const n = stage === 4 ? 4 : stage === 5 ? 6 : 8,
-        r = p.radius * 1.58;
+    if (stage === 6 && !scene && stars > 0) {
+      const n = 1 + ((stars - 1) % 12);
       for (let i = 0; i < n; i++) {
-        const a = t * 0.7 + (i * tau) / n;
-        motif(
-          p.x * 1.5 + r * cos(a),
-          p.y * 1.5 + sin(a) * 87,
-          4 + 2 * sin(t * 2 + i),
-          a,
+        const a = t * 0.42 + (i * tau) / n;
+        star(
+          p.x * 1.5 + p.radius * 1.65 * cos(a),
+          p.y * 1.5 + 112 * sin(a),
+          5 + sin(i + t),
+          [gold, light, cream][Math.floor((stars - 1) / 12) % 3],
         );
       }
-      if (stage === 6 && !scene)
-        for (let i = 0; i < 1 + ((stars - 1) % 12); i++) {
-          const a = t * 0.42 + (i * tau) / (1 + ((stars - 1) % 12));
-          star(
-            p.x * 1.5 + r * 1.14 * cos(a),
-            p.y * 1.5 + 112 * sin(a),
-            6 + sin(i + t),
-            [gold, light, cream][Math.floor((stars - 1) / 12) % 3],
-          );
-        }
     }
     if (eat) {
       const scale = p.fruitSize;
@@ -538,8 +243,8 @@ const Living = (() => {
           pat,
           pat,
         );
-    if (power > 0) {
-      const count = scene ? 38 : 6 + stage * 2;
+    if (!scene && power > 0) {
+      const count = 6 + stage * 2;
       for (let i = 0; i < count; i++) {
         let a = (tau * i) / count + beat * (lion ? 0.21 : 0.39),
           r = scene
@@ -561,32 +266,7 @@ const Living = (() => {
       }
     }
     if (scene) {
-      // Keep the moving face visible inside the surrounding particle layer.
-      c.save();
-      c.globalCompositeOperation = "destination-out";
-      const windowRadius = Math.max(66, face[2] * 1.5);
-      const clear = c.createRadialGradient(
-        x,
-        y,
-        windowRadius * 0.32,
-        x,
-        y,
-        windowRadius * 1.5,
-      );
-      clear.addColorStop(0, "rgba(0,0,0,.99)");
-      clear.addColorStop(0.44, "rgba(0,0,0,.90)");
-      clear.addColorStop(1, "rgba(0,0,0,0)");
-      c.fillStyle = clear;
-      c.fillRect(0, 0, 600, 300);
-      c.restore();
-      if (flash) {
-        const halo = c.createRadialGradient(300, 126, 0, 300, 126, 155);
-        halo.addColorStop(0, "rgba(255,249,211," + flash * 0.17 + ")");
-        halo.addColorStop(0.53, "rgba(255,214,138," + flash * 0.59 + ")");
-        halo.addColorStop(1, "rgba(255,230,175,0)");
-        c.fillStyle = halo;
-        c.fillRect(-300, -300, 1200, 900);
-      }
+      c.globalAlpha = Math.min(1, age * 4, (4 - age) * 4);
       c.fillStyle = "rgba(38,21,54,.76)";
       c.fillRect(0, 260, 600, 40);
       c.fillStyle = cream;
@@ -622,7 +302,7 @@ const Living = (() => {
           image.onerror = () => resolve(null);
         });
         images.set(name, pending);
-        image.src = env.path + name + ".jpg";
+        image.src = env.path + name + ".webp";
       }
       return images.get(name);
     }
@@ -637,16 +317,26 @@ const Living = (() => {
       if (frames && now - last >= 1 / 30 && !env.hidden()) {
         last = now;
         const reduced = env.reduced(),
-          elapsed = reduced ? 12 : now - start,
+          elapsed = reduced ? 30 : now - start,
           intro = lead === "feed" ? 3.2 : 0,
           action = elapsed < intro ? lead : current,
-          age = elapsed < intro ? elapsed : elapsed - intro,
+          clock = elapsed < intro ? elapsed : elapsed - intro,
+          // Watch the selected evolution at full speed, then flow through later
+          // unlocked stages at double speed until we catch up with the live pet.
+          timeline =
+            action === "evolve" && clock > 4 ? 4 + 2 * (clock - 4) : clock,
+          step =
+            action === "evolve"
+              ? Math.min(buddy.form.stage - target, Math.floor(timeline / 4))
+              : 0,
+          to = target + step,
+          age = timeline - step * 4,
           t = reduced ? 0 : now % 3600;
         const level = elapsed < intro ? target - 1 : buddy.form.stage,
           scene = action === "evolve" && age < 4;
-        const stage = scene ? (age < 2 ? target - 1 : target) : level;
+        const stage = scene ? (age < 2 ? to - 1 : to) : level;
         const image = frames[stage - 1],
-          pair = scene ? { target, frames } : null;
+          pair = scene ? { target: to, frames } : null;
         if (model && image) {
           try {
             model.draw(image, buddy.id, stage, t, action, age, pair);
@@ -666,8 +356,8 @@ const Living = (() => {
           t,
           action,
           age,
-          target,
-          buddy.forms[target - 1].name,
+          to,
+          buddy.forms[to - 1].name,
           buddy.stars,
         );
         if (!model && image) {
@@ -709,7 +399,7 @@ const Living = (() => {
         const token = ++version;
         const needed = b.forms.map((f) =>
           f.stage === b.form.stage ||
-          (a === "evolve" && (f.stage === stage || f.stage === stage - 1))
+          (a === "evolve" && f.stage >= stage - 1 && f.unlocked)
             ? load(f.image)
             : null,
         );

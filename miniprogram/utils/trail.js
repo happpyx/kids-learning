@@ -152,42 +152,9 @@ const Trail = (() => {
       ctx.translate(-p.cx, -p.cy);
       p.drive = k < 1 ? Math.sin(Math.PI * k) : jump / 45;
       p.stride = gait;
-      if (!p.drive) {
-        ctx.beginPath();
-        for (const path of p.paths) {
-          ctx.moveTo(path[0], path[1]);
-          for (let i = 2; i < path.length; i += 2)
-            ctx.lineTo(path[i], path[i + 1]);
-          ctx.closePath();
-        }
-        ctx.lineJoin = "round";
-        ctx.shadowColor = "#492d32";
-        ctx.shadowBlur = 7;
-        ctx.strokeStyle = "#fffbdb";
-        ctx.lineWidth = 5 / scale;
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-      }
+      ctx.shadowColor = "#50312488";
+      ctx.shadowBlur = 4;
       rig.paintFallback(ctx, img, id, stage, p, "play", 1);
-      if (form.stage % 2 === 0) {
-        const [x, y, , h] = rig.poses[id][stage - 1][0];
-        ctx.translate(x, y - h * 0.74);
-        ctx.beginPath();
-        const size = 5 + form.stage;
-        ctx.moveTo(-size, -size * 0.6);
-        ctx.lineTo(-size * 0.35, 0);
-        ctx.lineTo(0, -size * 1.35);
-        ctx.lineTo(size * 0.35, 0);
-        ctx.lineTo(size, -size * 0.6);
-        ctx.lineTo(size * 0.72, size * 0.48);
-        ctx.lineTo(-size * 0.72, size * 0.48);
-        ctx.closePath();
-        ctx.fillStyle = "#ffdf6b";
-        ctx.fill();
-        ctx.lineWidth = 1.8;
-        ctx.strokeStyle = "#965022";
-        ctx.stroke();
-      }
       ctx.restore();
       if (a < 1) {
         const [u, v] = point(hit * 25);
@@ -230,7 +197,7 @@ const Trail = (() => {
       loaded = true;
       draw();
     };
-    img.src = env.path + form.image + ".jpg";
+    img.src = env.path + form.image + ".webp";
     return {
       tap(i) {
         if (!disposed && q.nodes[i]?.open) {

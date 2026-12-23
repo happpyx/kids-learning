@@ -72,7 +72,7 @@ test("八只灵宠六阶形态均使用原画，地图退出后停止绘制", ()
         "grade3",
         { path: "docs/art/", image: () => img, reduced: true },
       );
-      assert.equal(img.src, "docs/art/" + buddy.form.image + ".jpg");
+      assert.equal(img.src, "docs/art/" + buddy.form.image + ".webp");
       assert.ok(fs.existsSync(img.src));
       img.onload();
       assert.equal(draws, 1);

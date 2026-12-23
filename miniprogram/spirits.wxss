@@ -428,6 +428,11 @@
 .world .pet-item .with-me{color:white;background:var(--tone);border-radius:20px}
 .stage-art{width:43%;position:relative;flex:none;overflow:hidden;background:linear-gradient(155deg,var(--mist),var(--sky));border-radius:12px}
 .stage-art:before{content:"";display:block;padding-bottom:50%}
-.evo-book .stage-art img,.stage-art .evo-art,.stage-art canvas{position:absolute;top:0;left:0;width:100%;height:100%}
+.evo-book .stage-art img,.stage-art .evo-art{position:absolute;top:0;left:0;width:100%;height:100%}
 .stage-art span,.stage-art .rank{position:absolute;left:0;bottom:0;font-size:10px;padding:1px 5px;background:var(--tone);border-top-right-radius:9px;color:white}
-.stage-art .sigil{position:absolute;transform:translate(-50%,-50%);color:#ffd35b;text-shadow:0 1px 2px #722806;font-size:13px}
+.world .pet-item img.portrait,.pet-current img,.pet-options img{object-fit:contain;background:linear-gradient(155deg,var(--sky),var(--mist))}
+.world .pet-item img.portrait{width:100%;height:auto;aspect-ratio:1.3}
+.evo-book .stage-art{background:radial-gradient(ellipse at 45% 72%,#fffdf8 0%,var(--mist) 85%)}
+
+.growth-film{margin:12px 0;display:block;width:100%;background:var(--tone);color:white;border-radius:14px;font-weight:700;text-align:center;padding:12px 0;font-size:15px;box-sizing:border-box}
+.evo-book .stage-art img{object-fit:contain}

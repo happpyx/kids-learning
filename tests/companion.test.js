@@ -203,7 +203,7 @@ test("八只灵宠的形态、动作与双端图片完整，升级和换宠沿�
       for (const dir of ["docs", "miniprogram"])
         assert.ok(
           fs.existsSync(
-            path.join(__dirname, "..", dir, "art", pet.form.image + ".jpg"),
+            path.join(__dirname, "..", dir, "art", pet.form.image + ".webp"),
           ),
         );
     }

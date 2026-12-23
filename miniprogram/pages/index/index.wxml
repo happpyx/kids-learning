@@ -24,8 +24,9 @@
     <view class="evo-line"><text>第{{buddy.form.stage}}阶 · {{buddy.form.name}}</text><text bindtap="scrollPack">换伙伴 ›</text><text bindtap="forms">{{showForms?'收起图鉴':'进化图鉴 ›'}}</text></view>
     <view class="muted">{{buddy.goal}}</view>
     <view class="evo-book" wx:if="{{showForms}}">
+      <view class="growth-film" bindtap="replay" data-stage="2" wx:if="{{buddy.form.stage>1}}">▷ 从幼崽看到第 {{buddy.form.stage}} 阶</view>
       <view wx:for="{{buddy.forms}}" wx:key="level" class="evo-card {{item.stage===buddy.form.stage?'now':''}}">
-       <view class="stage-art"><image mode="aspectFit" class="evo-art" src="/art/{{item.image}}.jpg"/><text class="sigil" wx:if="{{item.stage%2===0}}" style="{{item.pin}}">{{item.stage===2?'◆':item.stage===4?'✦◆✦':'♛'}}</text><text class="rank">{{item.title}}</text></view><view>Lv.{{item.level}} · {{item.name}}<view class="muted">{{item.stage===buddy.form.stage?'当前形态':item.unlocked?'已解锁':'未解锁'}} · {{item.move}}</view><view class="replay" wx:if="{{item.unlocked && item.stage>1}}" data-stage="{{item.stage}}" bindtap="replay">▷ 回放进化</view></view>
+       <view class="stage-art"><image webp mode="aspectFit" class="evo-art" src="/art/{{item.image}}.webp"/><text class="rank">{{item.title}}</text></view><view>Lv.{{item.level}} · {{item.name}}<view class="muted">{{item.stage===buddy.form.stage?'当前形态':item.unlocked?'已解锁':'未解锁'}} · {{item.move}}</view><view class="replay" wx:if="{{item.unlocked && item.stage>1}}" data-stage="{{item.stage}}" bindtap="replay">▷ 从这里回放</view></view>
       </view>
     </view>
     <view class="friends"><view class="touch" bindtap="greet" data-id="pat">摸摸头</view><view class="touch" bindtap="greet" data-id="start">✦ 摘星星</view></view>
@@ -42,7 +43,7 @@
     </view>
     <view class="pack-title">我的灵宠<text>{{packCount}} / {{pets.length}}</text></view>
     <view class="muted">{{adopted?'点已领养的伙伴切换陪伴，大家共享等级和积分。':'点画像预览主题，可以领养多只伙伴。'}}</view>
-    <view class="pet-pick"><view wx:for="{{pets}}" wx:key="id" class="pet-item {{buddy.id===item.id?'chosen':''}}" data-id="{{item.id}}" bindtap="chooseBuddy"><image class="portrait" mode="aspectFill" src="/art/{{item.id}}.jpg"/>{{item.name}}<view class="species {{item.active?'with-me':''}}">{{!adopted?item.kind:item.active?'陪伴中':item.owned?'换陪伴':'＋ 领养'}}</view></view></view>
+    <view class="pet-pick"><view wx:for="{{pets}}" wx:key="id" class="pet-item {{buddy.id===item.id?'chosen':''}}" data-id="{{item.id}}" bindtap="chooseBuddy"><image webp class="portrait" mode="aspectFit" src="/art/growth/{{item.id}}-{{item.owned?buddy.form.stage:1}}.webp"/>{{item.name}}<view class="species {{item.active?'with-me':''}}">{{!adopted?item.kind:item.active?'陪伴中':item.owned?'换陪伴':'＋ 领养'}}</view></view></view>
     <view class="section heading">积分明细 · 今日 +{{pet.todayEarned}} 分</view>
     <view class="panel">
       <view class="line totals"><text>获得 {{pet.earned}}</text><text>已用 {{pet.spent}}</text><text>结余 {{pet.balance>0?pet.balance:0}}</text></view>
